@@ -82,10 +82,11 @@ export async function GET() {
       totalInGame: allCards.length,
       allVariants: allVariants.map(v => ({
         cardId: v.cardId,
-        card: { ...v.card, illustrationUrl: (v as any).illustrationUrl || v.card.illustrationUrl },
         rarity: v.rarity,
         maxSupply: v.maxSupply,
-        illustrationUrl: (v as any).illustrationUrl || null,
+        // stock restant (null = illimité) — sert à l'atelier de fabrication
+        remaining: v.maxSupply === null ? null : Math.max(0, v.maxSupply - v.currentSupply),
+        // pas d'infos de carte ici : les cartes non possédées restent sans spoil
       })),
       missingVariants: missingVariants.map(v => ({
         cardId: v.cardId,

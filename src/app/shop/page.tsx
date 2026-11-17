@@ -35,7 +35,7 @@ export default function ShopPage(){
         <div className={styles.dustBadge}>✨ {dust}</div>
       </header>
       <div className={styles.content}>
-        <p className={styles.hint}>Dépense ta poussière obtenue en recyclant des doublons.</p>
+        <p className={styles.hint}>Dépense ta poussière obtenue en recyclant des doublons. Pour viser une carte précise, fabrique-la depuis ta <a href="/collection" style={{textDecoration:'underline'}}>Collection</a> 🔨</p>
         <div className={styles.grid}>
           <div className={`${styles.shopCard} ${styles.standard}`}>
             <div className={styles.cardIcon}>📦</div>

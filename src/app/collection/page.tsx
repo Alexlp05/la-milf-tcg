@@ -16,6 +16,61 @@ interface CollectionItem {
 }
 
 type ViewMode = 'all' | 'owned' | 'missing';
+type CraftCosts = Partial<Record<CardRarity, number | null>>;
+
+const RARITY_ORDER: CardRarity[] = ['COMMUNE', 'RARE', 'ULTRA_RARE', 'SHINY', 'GOLD'];
+const RARITY_LABELS: Record<CardRarity, string> = { COMMUNE: 'Commune', RARE: 'Rare', ULTRA_RARE: 'Ultra Rare', SHINY: 'Shiny', GOLD: 'Gold' };
+
+/** Atelier : dépense de la poussière pour fabriquer une carte précise dans la rareté voulue. */
+function CraftPanel({ cardId, costs, dust, stock, ownedQty, crafting, error, onCraft }: {
+  cardId: string;
+  costs: CraftCosts;
+  dust: number;
+  stock: Record<string, number | null>;
+  ownedQty: (cardId: string, rarity: CardRarity) => number;
+  crafting: string | null;
+  error: string | null;
+  onCraft: (cardId: string, rarity: CardRarity) => void;
+}) {
+  return (
+    <div className={styles.craftSection}>
+      <div className={styles.craftHeader}>
+        <span>🔨 FABRIQUER</span>
+        <span className={styles.craftBalance}>Solde : {dust}✨</span>
+      </div>
+      {RARITY_ORDER.map(rarity => {
+        const key = `${cardId}-${rarity}`;
+        if (!(key in stock)) return null; // variante inexistante pour cette carte
+        const cost = costs[rarity];
+        const remaining = stock[key];
+        const qty = ownedQty(cardId, rarity);
+        const craftable = cost !== null && cost !== undefined;
+        const soldOut = remaining === 0;
+        const label = !craftable ? 'À tirer uniquement' : soldOut ? 'Épuisée' : dust < cost ? `${cost}✨` : `Fabriquer ${cost}✨`;
+        return (
+          <div key={rarity} className={styles.craftRow}>
+            <div className={styles.craftRarity}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', display: 'inline-block', background: RARITY_FILTERS.find(r => r.id === rarity)?.color }} />
+              {RARITY_LABELS[rarity]}
+              <span className={styles.craftMeta}>
+                {remaining === null ? '' : `${remaining} en stock`}{qty > 0 ? `${remaining === null ? '' : ' • '}possédée x${qty}` : ''}
+              </span>
+            </div>
+            <button
+              className={styles.craftBtn}
+              disabled={!craftable || soldOut || dust < (cost ?? Infinity) || !!crafting}
+              onClick={() => onCraft(cardId, rarity)}
+              title={craftable && dust < cost ? `Il te manque ${cost - dust}✨` : undefined}
+            >
+              {crafting === key ? '...' : label}
+            </button>
+          </div>
+        );
+      })}
+      {error && <div className={styles.craftError}>{error}</div>}
+    </div>
+  );
+}
 
 const TYPE_FILTERS: { id: CardType; label: string; icon: string }[] = [
   { id: 'PERSONNAGE', label: 'Persos', icon: '👤' },
@@ -45,14 +100,47 @@ export default function CollectionPage() {
   const [loading, setLoading] = useState(true);
   const [dusting, setDusting] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [craftCosts, setCraftCosts] = useState<CraftCosts>({});
+  const [dust, setDust] = useState(0);
+  const [stock, setStock] = useState<Record<string, number | null>>({});
+  const [crafting, setCrafting] = useState<string | null>(null);
+  const [craftError, setCraftError] = useState<string | null>(null);
+  const [lockedCard, setLockedCard] = useState<CardData | null>(null);
+
+  const applyCollection = (d: any) => {
+    setCollection(d.collection||[]); setAllCards(d.allCards||[]); setMissing(d.missing||[]);
+    setStats({ totalCards:d.stats?.totalCards||0, uniqueCards:d.stats?.uniqueCards||0, totalInGame:d.totalInGame||0 });
+    setStock(Object.fromEntries((d.allVariants||[]).map((v:any)=> [`${v.cardId}-${v.rarity}`, v.remaining ?? null])));
+    return (d.collection||[]) as CollectionItem[];
+  };
+  const reload = async () => {
+    const [col, craft] = await Promise.all([
+      fetch('/api/collection').then(r=>r.json()),
+      fetch('/api/craft').then(r=>r.json()).catch(()=>null),
+    ]);
+    if (craft?.costs) { setCraftCosts(craft.costs); setDust(craft.dustBalance ?? 0); }
+    return applyCollection(col);
+  };
 
   useEffect(() => {
-    fetch('/api/collection').then(r=>r.json()).then(d=>{
-      setCollection(d.collection||[]); setAllCards(d.allCards||[]); setMissing(d.missing||[]);
-      setStats({ totalCards:d.stats?.totalCards||0, uniqueCards:d.stats?.uniqueCards||0, totalInGame:d.totalInGame||0 });
-      setLoading(false);
-    }).catch(()=>setLoading(false));
+    reload().catch(()=>{}).finally(()=>setLoading(false));
   }, []);
+
+  const ownedQty = (cardId: string, rarity: CardRarity) => collection.find(c => c.card.id === cardId && c.rarity === rarity)?.quantity ?? 0;
+
+  const handleCraft = async (cardId: string, rarity: CardRarity) => {
+    const cost = craftCosts[rarity];
+    if (!confirm(`Fabriquer ${cardId} en ${RARITY_LABELS[rarity]} pour ${cost}✨ ?`)) return;
+    setCrafting(`${cardId}-${rarity}`); setCraftError(null);
+    try {
+      const r = await fetch('/api/craft', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ cardId, rarity }) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.error);
+      const fresh = await reload();
+      setLockedCard(null);
+      setSelectedCard(fresh.find(c => c.card.id === cardId && c.rarity === rarity) ?? null);
+    } catch (e: any) { setCraftError(e.message || 'Erreur'); } finally { setCrafting(null); }
+  };
+  const closeModals = () => { setSelectedCard(null); setLockedCard(null); setCraftError(null); };
 
   const toggleType = (t: CardType) => setActiveTypes(prev => prev.includes(t) ? prev.filter(x=>x!==t) : [...prev, t]);
   const toggleRarity = (r: CardRarity) => setActiveRarities(prev => prev.includes(r) ? prev.filter(x=>x!==r) : [...prev, r]);
@@ -91,9 +179,7 @@ export default function CollectionPage() {
     try{
       const r=await fetch('/api/collection/dust',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instanceId})});
       const d=await r.json(); if(!r.ok) throw new Error(d.error);
-      const fresh=await fetch('/api/collection').then(r=>r.json());
-      setCollection(fresh.collection); setAllCards(fresh.allCards); setMissing(fresh.missing);
-      setStats({ totalCards:fresh.stats.totalCards, uniqueCards:fresh.stats.uniqueCards, totalInGame:fresh.totalInGame });
+      await reload();
       setSelectedCard(null);
     }catch(e:any){ alert(e.message); } finally{ setDusting(null); }
   };
@@ -168,7 +254,7 @@ export default function CollectionPage() {
             if(entry.type==='missingCard'){
               const c=entry.card as CardData;
               return (
-                <div key={`missCard-${c.id}`} className={styles.cardItem} style={{opacity:0.9}}>
+                <div key={`missCard-${c.id}`} className={styles.cardItem} style={{opacity:0.9,cursor:'pointer'}} onClick={()=>{ setCraftError(null); setLockedCard(c); }}>
                   <div style={{position:'relative'}}>
                     <CardFrame card={c} rarity="COMMUNE" size="small" isFlipped={false} />
                     <div style={{position:'absolute',inset:0,background:'rgba(17,14,12,0.55)',borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:4,border:'2px solid rgba(255,255,255,0.12)'}}>
@@ -192,10 +278,30 @@ export default function CollectionPage() {
         </div>
       </div>
 
-      {selectedCard && (
-        <div className={styles.modalOverlay} onClick={()=>setSelectedCard(null)}>
+      {lockedCard && (
+        <div className={styles.modalOverlay} onClick={closeModals}>
           <div className={styles.modalContent} onClick={e=>e.stopPropagation()}>
-            <button className={styles.closeBtn} onClick={()=>setSelectedCard(null)}>✕</button>
+            <button className={styles.closeBtn} onClick={closeModals}>✕</button>
+            <div className={styles.modalCardSide}>
+              <div className={styles.lockedPreview}>
+                <CardFrame card={lockedCard} rarity="COMMUNE" size="large" isFlipped={false} />
+                <div className={styles.lockedVeil}><span style={{fontSize:'2.4rem'}}>🔒</span><span>{lockedCard.id}</span></div>
+              </div>
+            </div>
+            <div className={styles.modalInfoSide}>
+              <span className={styles.infoRarity}>Carte verrouillée</span>
+              <h2 className={styles.infoTitle}>???</h2>
+              <p className={styles.infoSubtitle}>Tire-la dans un booster… ou fabrique-la avec ta poussière. Elle ne sera révélée qu’une fois obtenue.</p>
+              <CraftPanel cardId={lockedCard.id} costs={craftCosts} dust={dust} stock={stock} ownedQty={ownedQty} crafting={crafting} error={craftError} onCraft={handleCraft} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selectedCard && (
+        <div className={styles.modalOverlay} onClick={closeModals}>
+          <div className={styles.modalContent} onClick={e=>e.stopPropagation()}>
+            <button className={styles.closeBtn} onClick={closeModals}>✕</button>
             <div className={styles.modalCardSide}><CardFrame card={selectedCard.card} rarity={selectedCard.rarity} mintNumber={selectedCard.mintNumber??undefined} maxMint={selectedCard.maxMint??undefined} size="large" isFlipped revealPhase="C" /></div>
             <div className={styles.modalInfoSide}>
               <span className={styles.infoRarity}>{selectedCard.rarity.replace('_',' ')}</span>
@@ -204,6 +310,7 @@ export default function CollectionPage() {
               <div className={styles.actionSection}><div className={styles.actionDesc}>{selectedCard.card.actionDescription}</div><div className={styles.actionScore}>{selectedCard.card.actionValue}</div></div>
               <div className={styles.loreSection}><div className={styles.loreLabel}>📜 Lore</div><div className={styles.loreText}>{selectedCard.card.loreAlbum}</div></div>
               {selectedCard.quantity>1 && <div className={styles.dustAction}><div className={styles.dustInfo}>x{selectedCard.quantity} — recycler 1 pour {selectedCard.dustValue}✨</div><button className={styles.dustBtn} onClick={()=>handleDust(selectedCard.instances[0])} disabled={!!dusting}>{dusting?'...':'Recycler 1x'}</button></div>}
+              <CraftPanel cardId={selectedCard.card.id} costs={craftCosts} dust={dust} stock={stock} ownedQty={ownedQty} crafting={crafting} error={craftError} onCraft={handleCraft} />
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import styles from './admin.module.css';
+import { DEFAULT_CRAFT_COSTS, DEFAULT_PITY_THRESHOLD } from '@/lib/game-constants';
 
 interface User {
   id: string;
@@ -231,7 +232,7 @@ export default function AdminPage() {
               <div className={styles.tableContainer}><table className={styles.table}><thead><tr><th>#</th><th>Joueur</th><th>Statut</th><th>Score / Ultra / Shiny / Gold</th><th>Ressources</th><th>Actions</th></tr></thead>
                 <tbody>{users.map((u:any, idx)=>(
                   <tr key={u.id}><td style={{fontWeight:700, color: idx<3?'#c9a84c':'#888'}}>#{idx+1}</td>
-                    <td><div className={styles.userCell}><div className={styles.userAvatar}>{u.name.charAt(0)}</div><div><span className={styles.userName}>{u.name} {u.role==='ADMIN'&&'👑'}</span><span className={styles.userEmail}>{u.email}</span><div style={{fontSize:'0.7rem',color:'#888'}}>{u.stats?.unique||0} variantes • score {u.stats?.score||0}</div></div></div></td>
+                    <td><div className={styles.userCell}><div className={styles.userAvatar}>{(u.name || u.username || u.email || '?').charAt(0).toUpperCase()}</div><div><span className={styles.userName}>{u.name || u.username || u.email} {u.role==='ADMIN'&&'👑'}</span><span className={styles.userEmail}>{u.email}</span><div style={{fontSize:'0.7rem',color:'#888'}}>{u.stats?.unique||0} variantes • score {u.stats?.score||0}</div></div></div></td>
                     <td><span className={`${styles.statusBadge} ${u.status==='PENDING'?styles.statusPending:u.status==='APPROVED'?styles.statusApproved:styles.statusBanned}`}>{u.status}</span></td>
                     <td style={{fontSize:'0.8rem'}}>
                       <div>⭐ {u.stats?.score||0} pts</div>
@@ -293,6 +294,20 @@ export default function AdminPage() {
                       {['COMMUNE','RARE','ULTRA_RARE','SHINY','GOLD'].map(k=>(
                         <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" value={config.DUST_VALUES?.[k] ?? 0} onChange={e=>setConfig({...config, DUST_VALUES:{...config.DUST_VALUES,[k]:Number(e.target.value)}})} style={{width:60,padding:6,border:'1px solid #ddd',borderRadius:6,marginLeft:4}}/></label>
                       ))}
+                    </div>
+                  </div>
+                  <div style={{marginTop:12}}><label style={{fontSize:'0.8rem'}}>🎯 Anti-malchance : Ultra Rare+ garantie au plus tard tous les N boosters standard</label>
+                    <div style={{marginTop:4}}><input type="number" min={1} value={config.PITY_THRESHOLD ?? DEFAULT_PITY_THRESHOLD} onChange={e=>setConfig({...config, PITY_THRESHOLD:Math.max(1, Number(e.target.value)||1)})} style={{width:80,padding:6,border:'1px solid #ddd',borderRadius:6}}/> boosters</div>
+                  </div>
+                  <div style={{marginTop:12}}><label style={{fontSize:'0.8rem'}}>🔨 Coûts de fabrication (vide = non fabricable)</label>
+                    <div style={{display:'flex',gap:6,marginTop:4,flexWrap:'wrap'}}>
+                      {(['COMMUNE','RARE','ULTRA_RARE','SHINY','GOLD'] as const).map(k=>{
+                        const defaults = DEFAULT_CRAFT_COSTS;
+                        const current = config.CRAFT_COSTS && k in config.CRAFT_COSTS ? config.CRAFT_COSTS[k] : defaults[k];
+                        return (
+                          <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" min={0} placeholder="—" value={current ?? ''} onChange={e=>setConfig({...config, CRAFT_COSTS:{...defaults, ...config.CRAFT_COSTS, [k]: e.target.value==='' ? null : Number(e.target.value)}})} style={{width:70,padding:6,border:'1px solid #ddd',borderRadius:6,marginLeft:4}}/></label>
+                        );
+                      })}
                     </div>
                   </div>
                   <button className="btn btn-primary" style={{marginTop:12,padding:'8px 16px'}} onClick={saveConfig}>Sauvegarder drops</button>

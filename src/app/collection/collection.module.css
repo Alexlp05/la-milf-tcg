@@ -332,6 +332,98 @@
   padding: 8px 16px;
 }
 
+.craftSection {
+  margin-top: var(--space-md);
+  background: var(--color-bg-secondary);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+}
+
+.craftHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.craftBalance {
+  font-weight: 700;
+  color: var(--color-accent-gold-dark);
+}
+
+.craftRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(26, 22, 18, 0.06);
+}
+
+.craftRarity {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.craftMeta {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.craftBtn {
+  composes: btn from global;
+  background: var(--color-bg-card);
+  border: 1px solid rgba(201, 168, 76, 0.5);
+  color: var(--color-accent-gold-dark);
+  font-size: 0.78rem;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+.craftBtn:hover:not(:disabled) {
+  background: var(--color-accent-gold);
+  color: white;
+}
+
+.craftBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.craftError {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--color-accent-crimson);
+}
+
+.lockedPreview {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.lockedVeil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: white;
+  font-weight: 800;
+  background: rgba(17, 14, 12, 0.55);
+  border-radius: 14px;
+}
+
 .dustBtn:hover {
   border-color: var(--color-accent-crimson);
   color: var(--color-accent-crimson);

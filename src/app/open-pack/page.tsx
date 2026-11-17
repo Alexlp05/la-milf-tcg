@@ -30,9 +30,10 @@ export default function OpenPackPage() {
   const [phases, setPhases] = useState<RevealPhase[]>(['NONE','NONE','NONE']);
   const [active, setActive] = useState<number>(0);
   const [selectedFinished, setSelectedFinished] = useState<PulledCard | null>(null);
+  const [pity, setPity] = useState<{ remaining: number; threshold: number; triggered?: boolean } | null>(null);
 
   useEffect(() => {
-    fetch('/api/boosters/open').then(r=>r.json()).then(d=> setPacks(d.packs||[])).catch(()=>{});
+    fetch('/api/boosters/open').then(r=>r.json()).then(d=> { setPacks(d.packs||[]); if (d.pity) setPity(d.pity); }).catch(()=>{});
   }, []);
 
   const handleOpenPack = async () => {
@@ -43,6 +44,7 @@ export default function OpenPackPage() {
       const d = await r.json();
       if (!r.ok) throw new Error(d.error||'Erreur');
       setPulledCards(d.cards);
+      if (d.pity) setPity(d.pity);
       setFlipped(Array(d.cards.length).fill(false)); setPhases(Array(d.cards.length).fill('NONE')); setActive(0); setSelectedFinished(null);
       setTimeout(()=> setPackState('PILE'), 1100);
     } catch(e:any){ setError(e.message); setPackState('SELECTING'); }
@@ -66,6 +68,7 @@ export default function OpenPackPage() {
   };
 
   const packLabels: Record<string,string> = { STANDARD:'Standard', PREMIUM:'Premium', WELCOME:'Bienvenue' };
+  const remainingPacks = packs.filter(p => p.id !== selectedPackId);
 
   return (
     <main className={styles.openPackPage}>
@@ -84,6 +87,11 @@ export default function OpenPackPage() {
         {packState==='SELECTING' && (
           <div className={styles.packSelection}>
             <h2 className={styles.selectionTitle}>Choisis ton booster</h2>
+            {pity && (
+              <div style={{textAlign:'center',fontSize:'0.78rem',color:'rgba(255,255,255,0.75)',background:'rgba(255,255,255,0.08)',border:'1px solid rgba(255,255,255,0.12)',borderRadius:999,padding:'6px 14px',margin:'0 auto 12px',width:'fit-content'}}>
+                🎯 Ultra Rare ou mieux garantie {pity.remaining <= 1 ? 'au prochain booster' : `d’ici ${pity.remaining} boosters`}
+              </div>
+            )}
             {error && <div className={styles.error}>{error}</div>}
             {packs.length===0 ? <div className={styles.emptyState}><p>Aucun booster disponible.</p><p className={styles.emptySub}>Demande à un admin via /admin</p></div> : (
               <div className={styles.packList}>
@@ -197,7 +205,15 @@ export default function OpenPackPage() {
             <span style={{fontSize:'0.7rem',color:'rgba(255,255,255,0.45)'}}>{active+1} / {pulledCards.length}</span>
           </div>
         )}
-        {packState==='FINISHED' && <button className={styles.finishBtn} onClick={()=>router.push('/collection')}>Voir la collection</button>}
+        {packState==='FINISHED' && (
+          <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:8}}>
+            {pity?.triggered && <div style={{fontSize:'0.75rem',fontWeight:700,color:'#e8d48b'}}>🎯 Garantie anti-malchance déclenchée !</div>}
+            <div style={{display:'flex',gap:8}}>
+              {remainingPacks.length>0 && <button className={styles.finishBtn} onClick={()=>{ setPacks(remainingPacks); setPackState('SELECTING'); setSelectedPackId(null); setPulledCards([]); }}>Booster suivant ({remainingPacks.length})</button>}
+              <button className={styles.finishBtn} onClick={()=>router.push('/collection')}>Voir la collection</button>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );
