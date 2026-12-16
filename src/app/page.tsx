@@ -4,6 +4,7 @@ import { useSession, signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import ActivityFeed from '@/components/social/ActivityFeed';
 import styles from './home.module.css';
 
 export default function HomePage() {
@@ -74,6 +75,7 @@ export default function HomePage() {
                 <div className={styles.userMenuItem} style={{ fontWeight: 600, pointerEvents: 'none' }}>{user.username || user.name}</div>
                 <div className={styles.userMenuItem} style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', pointerEvents: 'none' }}>{user.email}</div>
                 <div className={styles.userMenuDivider} />
+                <Link href={`/players/${user.id}`} className={styles.userMenuItem}>👤 Mon profil</Link>
                 {user.role === 'ADMIN' && <Link href="/admin" className={styles.userMenuItem}>⚙️ Administration</Link>}
                 <button className={`${styles.userMenuItem} ${styles.userMenuDanger}`} onClick={() => signOut({ callbackUrl: '/login' })}>Se déconnecter</button>
               </div>
@@ -120,6 +122,9 @@ export default function HomePage() {
             <Link href="/trades" className={`${styles.quickAction} surface`}>
               <div className={styles.quickActionIcon}>🤝</div><div className={styles.quickActionLabel}>Échanges</div>
             </Link>
+            <Link href="/leaderboard" className={`${styles.quickAction} surface`}>
+              <div className={styles.quickActionIcon}>🏆</div><div className={styles.quickActionLabel}>Classement</div>
+            </Link>
           </div>
         </section>
 
@@ -129,6 +134,13 @@ export default function HomePage() {
             <div className={styles.statItem}><div className={styles.statValue}>{totalCards}</div><div className={styles.statLabel}>Cartes</div></div>
             <div className={styles.statItem}><div className={styles.statValue}>{uniqueCards}</div><div className={styles.statLabel}>Uniques</div></div>
             <div className={styles.statItem}><div className={styles.statValue}>{dust}</div><div className={styles.statLabel}>Poussière</div></div>
+          </div>
+        </section>
+
+        <section>
+          <div className={styles.sectionHeader}><h2 className={styles.sectionTitle}>📣 Dans la bande</h2></div>
+          <div className="surface" style={{ padding: '4px var(--space-md)' }}>
+            <ActivityFeed />
           </div>
         </section>
       </div>

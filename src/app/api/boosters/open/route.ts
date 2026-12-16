@@ -7,6 +7,7 @@ import {
   DEFAULT_DUST_VALUES, GameError, HIT_RARITIES, Tx, errorResponse, getConfig, getPackOdds, getPityThreshold,
   mintCard, packsSinceLastHit, pityRemaining, withTransaction,
 } from '@/lib/game';
+import { isFeedWorthy, recordFamilyCompletions } from '@/lib/social';
 
 type Weights = Partial<Record<Rarity, number>>;
 type ScarcityRow = Awaited<ReturnType<typeof loadScarcity>>[number];
@@ -158,6 +159,14 @@ export async function POST(req: NextRequest) {
           isNewCard,
         };
       });
+
+      // Fil d'activité : les beaux tirages, puis les familles que ce booster vient de compléter.
+      for (const c of cards) {
+        if (isFeedWorthy(c.rarity)) {
+          await tx.activity.create({ data: { type: 'PULL', userId, cardId: c.card.id, rarity: c.rarity, mintNumber: c.mintNumber, maxMint: c.maxMint, createdAt: now } });
+        }
+      }
+      await recordFamilyCompletions(tx, userId, cards.filter((c) => c.isNewCard).map((c) => c.card.id));
 
       const gotHit = cards.some((c) => HIT_RARITIES.includes(c.rarity));
       const nextSinceHit = gotHit ? 0 : sinceHit + (countsForPity ? 1 : 0);

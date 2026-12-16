@@ -2,7 +2,7 @@ import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
 
 /** Pages de jeu : réservées aux comptes approuvés. */
-const GAME_PATHS = ['/open-pack', '/collection', '/shop', '/trades'];
+const GAME_PATHS = ['/open-pack', '/collection', '/shop', '/trades', '/leaderboard', '/players'];
 const isGamePath = (path: string) => path === '/' || GAME_PATHS.some((p) => path.startsWith(p));
 
 // Next 16 : l'ancien « middleware » s'appelle désormais « proxy ».
@@ -28,5 +28,5 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ['/', '/admin/:path*', '/open-pack/:path*', '/collection/:path*', '/shop/:path*', '/trades/:path*'],
+  matcher: ['/', '/admin/:path*', '/open-pack/:path*', '/collection/:path*', '/shop/:path*', '/trades/:path*', '/leaderboard/:path*', '/players/:path*'],
 };

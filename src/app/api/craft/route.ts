@@ -4,6 +4,7 @@ import { Rarity } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { DEFAULT_DUST_VALUES, GameError, errorResponse, getConfig, getCraftCosts, mintCard, withTransaction } from '@/lib/game';
+import { isFeedWorthy, recordFamilyCompletions } from '@/lib/social';
 
 const RARITIES: Rarity[] = ['COMMUNE', 'RARE', 'ULTRA_RARE', 'SHINY', 'GOLD'];
 
@@ -58,6 +59,11 @@ export async function POST(req: NextRequest) {
 
       const minted = await mintCard(tx, { cardId, rarity, ownerId: userId, dustValue: dustValues?.[rarity as Rarity] ?? 0 });
       if (!minted) throw new GameError('Stock épuisé pour cette carte', 409);
+
+      if (isFeedWorthy(rarity as Rarity)) {
+        await tx.activity.create({ data: { type: 'CRAFT', userId, cardId, rarity: rarity as Rarity, mintNumber: minted.mintNumber, maxMint: minted.maxMint } });
+      }
+      await recordFamilyCompletions(tx, userId, [cardId]);
 
       const { dustBalance } = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { dustBalance: true } });
       return { minted, dustBalance };

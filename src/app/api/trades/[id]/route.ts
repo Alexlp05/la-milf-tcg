@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { GameError, errorResponse, withTransaction } from '@/lib/game';
+import { recordFamilyCompletions } from '@/lib/social';
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -58,6 +59,23 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
           });
           if (requested.count !== 1) throw new GameError('Ta carte demandée plus disponible');
         }
+
+        // Fil d'activité : l'échange, puis les familles que chacun vient éventuellement de compléter.
+        const moved = await tx.userCard.findMany({
+          where: { instanceId: { in: [trade.offeredInstanceId, trade.requestedInstanceId].filter((x): x is string => !!x) } },
+          select: { instanceId: true, cardId: true, pulledRarity: true, mintNumber: true, maxMint: true },
+        });
+        const given = moved.find((m) => m.instanceId === trade.offeredInstanceId)!;
+        const received = trade.requestedInstanceId ? moved.find((m) => m.instanceId === trade.requestedInstanceId) : undefined;
+        await tx.activity.create({
+          data: {
+            type: 'TRADE', userId: trade.fromUserId, otherUserId: trade.toUserId,
+            cardId: given.cardId, rarity: given.pulledRarity, mintNumber: given.mintNumber, maxMint: given.maxMint,
+            otherCardId: received?.cardId ?? null, otherRarity: received?.pulledRarity ?? null,
+          },
+        });
+        await recordFamilyCompletions(tx, trade.toUserId, [given.cardId]);
+        if (received) await recordFamilyCompletions(tx, trade.fromUserId, [received.cardId]);
       });
 
       return NextResponse.json({ trade: await prisma.trade.findUnique({ where: { id } }) });

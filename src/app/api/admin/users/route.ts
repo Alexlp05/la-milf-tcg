@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { releaseOwnedCardsToStock, withTransaction } from '@/lib/game';
+import { PRESTIGE_BONUS } from '@/lib/social';
 import { UserStatus, UserRole } from '@prisma/client';
 
 async function requireAdmin() {
@@ -34,7 +35,7 @@ export async function GET() {
     let score = 0;
     for (const c of cards) {
       byRarity[c.pulledRarity] = (byRarity[c.pulledRarity] || 0) + 1;
-      score += c.card.overallScore + (c.pulledRarity==='GOLD'?500:c.pulledRarity==='SHINY'?250:c.pulledRarity==='ULTRA_RARE'?100:c.pulledRarity==='RARE'?25:5);
+      score += c.card.overallScore + PRESTIGE_BONUS[c.pulledRarity];
     }
     const unique = new Set(cards.map(c=> `${c.cardId}-${c.pulledRarity}`)).size;
     return { ...u, stats: { byRarity, score, total: cards.length, unique } };
@@ -102,7 +103,9 @@ export async function POST(req: NextRequest) {
     const n = await releaseOwnedCardsToStock(tx, userId);
     await tx.userCard.deleteMany({ where: { ownerId: userId } });
     await tx.boosterPack.deleteMany({ where: { ownerId: userId } });
-    await tx.user.update({ where: { id: userId }, data: { dustBalance: 0 } });
+    await tx.user.update({ where: { id: userId }, data: { dustBalance: 0, showcase: [] } });
+    // Son historique dans le fil d'activité part avec ses cartes.
+    await tx.activity.deleteMany({ where: { OR: [{ userId }, { otherUserId: userId }] } });
     // Ses offres en attente portent sur des cartes qui n'existent plus : on les annule.
     await tx.trade.updateMany({
       where: { status: 'PENDING', OR: [{ fromUserId: userId }, { toUserId: userId }] },

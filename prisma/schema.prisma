@@ -37,6 +37,7 @@ model User {
   role          UserRole   @default(PLAYER)
   status        UserStatus @default(PENDING)
   dustBalance   Int        @default(0) @map("dust_balance")
+  showcase      String[]   @default([]) // vitrine du profil : jusqu'à 3 instanceId, dans l'ordre
   createdAt     DateTime   @default(now()) @map("created_at")
   approvedAt    DateTime?  @map("approved_at")
 
@@ -47,6 +48,8 @@ model User {
   sessions     Session[]
   tradesFrom   Trade[] @relation("TradeFrom")
   tradesTo     Trade[] @relation("TradeTo")
+  activities   Activity[] @relation("ActivityUser")
+  activitiesWith Activity[] @relation("ActivityOther")
 
   @@map("users")
 }
@@ -240,4 +243,38 @@ model GameConfig {
   value String @db.Text // JSON string for complex values
 
   @@map("game_config")
+}
+
+// ============================================================
+// FIL D'ACTIVITÉ
+// ============================================================
+
+enum ActivityType {
+  PULL            // un beau tirage (Ultra Rare et plus)
+  CRAFT           // une fabrication
+  TRADE           // un échange conclu
+  FAMILY_COMPLETE // toutes les cartes d'une famille réunies
+}
+
+// Les cartes citées ne sont dévoilées qu'aux joueurs qui les possèdent (anti-spoil).
+model Activity {
+  id          String       @id @default(uuid())
+  type        ActivityType
+  userId      String       @map("user_id")
+  otherUserId String?      @map("other_user_id") // échange : celui qui a accepté
+  cardId      String?      @map("card_id") // tirage, fabrication ; échange : la carte offerte
+  rarity      Rarity?
+  mintNumber  Int?         @map("mint_number")
+  maxMint     Int?         @map("max_mint")
+  otherCardId String?      @map("other_card_id") // échange : la carte reçue en retour (vide = don)
+  otherRarity Rarity?      @map("other_rarity")
+  family      String?
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  user      User  @relation("ActivityUser", fields: [userId], references: [id], onDelete: Cascade)
+  otherUser User? @relation("ActivityOther", fields: [otherUserId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([userId, type])
+  @@map("activities")
 }
