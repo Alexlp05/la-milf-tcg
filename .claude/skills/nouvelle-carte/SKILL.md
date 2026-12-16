@@ -1,0 +1,89 @@
+---
+name: nouvelle-carte
+description: Crée des cartes de La Milf TCG à partir de photos et d'une anecdote déposées dans cartes/a-faire — texte de la carte, illustrations générées avec Gemini (Nano Banana), variantes Shiny et Gold, puis publication en base. À utiliser quand l'utilisateur tape /nouvelle-carte ou demande de créer, générer, illustrer ou publier une nouvelle carte du jeu.
+argument-hint: "[dossier… | tout]"
+---
+
+# /nouvelle-carte — l'atelier de cartes
+
+Réponds en français et tutoie l'utilisateur. Arguments : un ou plusieurs noms de dossiers de `cartes/a-faire/`, ou `tout` (toutes les cartes en préparation). Sans argument, affiche l'état de l'atelier et demande par quelles cartes commencer.
+
+## Organisation des fichiers
+
+```
+cartes/                      ignoré par Git (dépôt public) : photos privées et images générées
+  _style/refs/               2-3 illustrations validées, envoyées à chaque génération (cohérence de la série)
+  a-faire/<dossier>/         une carte en préparation
+    idee.md                  l'anecdote (modèle : .claude/skills/nouvelle-carte/idee-modele.md)
+    *.jpg|png|webp           les photos de la ou des personnes
+    carte.json               le texte de la carte, écrit par toi (format plus bas)
+    propositions/N.webp      illustrations proposées, au format carte 5:7
+    variantes/SHINY-N.webp   variantes Shiny et Gold
+  publiees/<dossier>/        rangé automatiquement après publication
+  planche.html               planche-contact pour choisir
+```
+
+Guide de style des illustrations : `.claude/skills/nouvelle-carte/style.md` (lu par le script ; à modifier pour faire évoluer le style).
+
+## Prérequis (vérifie-les au premier lancement)
+
+- `GEMINI_API_KEY` dans `.env.local` (clé Google AI Studio, facturation activée). Ne lis ni n'affiche jamais sa valeur : en cas d'erreur « clé manquante », demande à l'utilisateur de l'ajouter lui-même.
+- La base de production a les colonnes `family` et `series` sur `cards` (sinon `list.mjs` échoue sur une colonne inconnue : signale-le, ne modifie pas la base de toi-même).
+- Si `cartes/a-faire` n'existe pas, crée-le avec un dossier `_exemple` contenant une copie de `idee-modele.md`, et explique comment préparer une carte.
+
+## Déroulé
+
+1. **État des lieux** — `node scripts/cartes/list.mjs --full` : cartes en jeu (ton, familles, prochain identifiant libre) et cartes en préparation.
+2. **Texte** — pour chaque dossier ciblé : lis `idee.md` et regarde les photos (outil Read). Écris `carte.json`. Les identifiants se suivent à partir du prochain libre ; ne réutilise jamais un identifiant existant. Présente ensuite toutes les cartes du lot dans un tableau compact (identifiant, nom, titre, type, famille, action, lore) et ajuste selon les retours avant de générer la moindre image.
+3. **Illustrations** — `node scripts/cartes/generate.mjs <dossier> --n 4` pour chaque carte (environ 0,05 $ l'image en 2K ; annonce le coût total avant un lot de plus de 5 cartes). Pour un lot, lance les cartes l'une après l'autre en tâche de fond et continue pendant ce temps.
+4. **Choix** — `node scripts/cartes/planche.mjs [dossiers]`, puis montre `cartes/planche.html` à l'utilisateur. Il répond par exemple « tmax 2, kebab 4, canape refais ». Note le choix dans `illustration.choice`. Retouche : `generate.mjs <dossier> --edit N "consigne en anglais"` ; nouvelle série : relance avec `--n 4` (la numérotation continue). Si rien ne va, retravaille `illustration.scene` plutôt que d'enchaîner les essais.
+5. **Variantes** — pour chaque carte choisie : `generate.mjs <dossier> --variant SHINY` et `--variant GOLD` (à partir de `illustration.choice`). Montre la planche, puis note les retenues dans `illustration.variants`, par exemple `{ "SHINY": "variantes/SHINY-1.webp", "GOLD": "variantes/GOLD-1.webp" }`. Les autres raretés utilisent l'illustration principale.
+6. **Références de style** — après les 2 ou 3 premières cartes validées, propose de copier les meilleures illustrations dans `cartes/_style/refs/` : les suivantes leur ressembleront.
+7. **Publication** — `node scripts/cartes/publish.mjs <dossier> --dry-run` pour chaque carte, montre le résumé, puis **demande une confirmation explicite** : la publication écrit dans la base de production et rend la carte tirable par tous les joueurs. Après accord : `publish.mjs <dossier>`. Pour corriger une carte déjà publiée, remets son dossier dans `cartes/a-faire/` puis lance `publish.mjs <dossier> --update` (les stocks existants ne sont jamais modifiés).
+
+## Format de `carte.json`
+
+```json
+{
+  "id": "card_011",
+  "name": "T-Max",
+  "title": "Le bouffeur de fumigène",
+  "type": "PERSONNAGE",
+  "overallScore": 94,
+  "actionDescription": "Écarte les bras dans la passion pour récupérer le rare.",
+  "actionValue": 15,
+  "loreAlbum": "Les savants disent qu'il n'existe pas meilleur crâne rasé que celui de Ludo.",
+  "family": "Biarritz 2026",
+  "series": 1,
+  "scarcity": { "COMMUNE": null, "RARE": null, "ULTRA_RARE": 20, "SHINY": 3, "GOLD": 1 },
+  "illustration": {
+    "scene": "In English: who does what, where, with which expression and key props.",
+    "people": ["ludo-1.jpg", "ludo-2.jpg"],
+    "choice": null,
+    "variants": {}
+  }
+}
+```
+
+- `scarcity` : `null` = illimité, un nombre = exemplaires numérotés ; une rareté absente n'existe pas pour cette carte. Par défaut : Commune et Rare illimitées, Ultra Rare 20, Shiny 3, Gold 1.
+- `series` : 1 pour toutes les cartes du lancement du 2 janvier 2027.
+- `illustration.people` : facultatif (par défaut, toutes les photos du dossier, dans l'ordre alphabétique). Avec plusieurs personnes, désigne-les dans `scene` par leur rang dans cette liste, par exemple « the bald man with a beard from people photo 1 ».
+
+## Le ton des cartes
+
+Inspire-toi des cartes en jeu (`list.mjs --full`) :
+- **name** : court, comme la bande appelle la personne ou la chose (« T-Max », « Le Kebab du Dimanche »).
+- **title** : un surnom épique de 2 à 5 mots (« Le bouffeur de fumigène », « Maître de la Playlist », « Zone de Non-Droit »).
+- **actionDescription** : une phrase, un faux effet de jeu absurde, souvent chiffré (« Restaure 30 points de dignité après une soirée trop arrosée. »). Le chiffre cité est égal à `actionValue`.
+- **actionValue** : entier de 1 à 50.
+- **overallScore** : de 50 à 99, selon le statut de légende dans la bande (les incontournables au-dessus de 85).
+- **loreAlbum** : une ou deux phrases de fausse légende (« On raconte que… », « Les savants disent… », « Certains affirment… »). Varie les tournures d'une carte à l'autre.
+- **family** : celle de `idee.md`. Réutilise exactement l'orthographe d'une famille existante.
+- Humour complice, jamais humiliant, jamais sexuel ni vulgaire, même si l'anecdote s'y prête. Respecte la rubrique « À éviter » de `idee.md`.
+
+## Garde-fous
+
+- Ne commite jamais rien de `cartes/`, et n'envoie aucune photo ailleurs qu'à l'API Gemini.
+- Rappelle une fois, au premier lot, que chaque pote doit être d'accord pour que sa photo serve à générer une carte.
+- Si Gemini refuse une image (photo d'une vraie personne, contenu jugé sensible), reformule `scene` de façon plus neutre. Ne tente pas de contourner le filtre.
+- Les images générées portent un filigrane invisible SynthID : c'est normal.

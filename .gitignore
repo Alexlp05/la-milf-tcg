@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# atelier de cartes : photos des potes et images générées (le dépôt est public)
+/cartes/

@@ -7,10 +7,10 @@ import CardFrame, { CardData, CardRarity, CardType, LockedCardFrame } from '@/co
 import { useFeedback } from '@/components/ui/Feedback';
 
 /** Ce que l'API dévoile d'une carte de l'album : rien d'autre tant qu'elle n'est pas possédée. */
-interface AlbumCard { id: string; type: CardType }
+interface AlbumCard { id: string; type: CardType; family: string | null }
 
 interface CollectionItem {
-  card: CardData & { loreAlbum: string };
+  card: CardData & { loreAlbum: string; family?: string | null };
   rarity: CardRarity;
   mintNumber: number | null;
   maxMint: number | null;
@@ -95,6 +95,7 @@ export default function CollectionPage() {
   const router = useRouter();
   const [activeTypes, setActiveTypes] = useState<CardType[]>([]);
   const [activeRarities, setActiveRarities] = useState<CardRarity[]>([]);
+  const [activeFamilies, setActiveFamilies] = useState<string[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>('all');
   const [selectedCard, setSelectedCard] = useState<CollectionItem | null>(null);
   const [collection, setCollection] = useState<CollectionItem[]>([]);
@@ -155,10 +156,13 @@ export default function CollectionPage() {
 
   const toggleType = (t: CardType) => setActiveTypes(prev => prev.includes(t) ? prev.filter(x=>x!==t) : [...prev, t]);
   const toggleRarity = (r: CardRarity) => setActiveRarities(prev => prev.includes(r) ? prev.filter(x=>x!==r) : [...prev, r]);
-  const clearFilters = () => { setActiveTypes([]); setActiveRarities([]); setSearch(''); };
-  const matchesFilters = (cardType: CardType, rarity: CardRarity | null) => {
+  const toggleFamily = (f: string) => setActiveFamilies(prev => prev.includes(f) ? prev.filter(x=>x!==f) : [...prev, f]);
+  const clearFilters = () => { setActiveTypes([]); setActiveRarities([]); setActiveFamilies([]); setSearch(''); };
+  const families = [...new Set(allCards.map(c => c.family).filter((f): f is string => !!f))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const matchesFilters = (cardType: CardType, rarity: CardRarity | null, family: string | null | undefined) => {
     if (activeTypes.length > 0 && !activeTypes.includes(cardType)) return false;
     if (activeRarities.length > 0 && rarity && !activeRarities.includes(rarity)) return false;
+    if (activeFamilies.length > 0 && (!family || !activeFamilies.includes(family))) return false;
     return true;
   };
 
@@ -175,13 +179,13 @@ export default function CollectionPage() {
   let display: any[] = [];
   if (viewMode==='owned') display = collection.filter(item=>{
     if(!matchesSearch(`${item.card.name} ${item.card.title} ${item.card.id} ${item.rarity}`)) return false;
-    return matchesFilters(item.card.type, item.rarity);
+    return matchesFilters(item.card.type, item.rarity, item.card.family);
   }).map(item=>({type:'owned', item}));
   else if (viewMode==='missing') {
-    display = missing.filter(c=> matchesSearch(c.id) && matchesFilters(c.type, null))
+    display = missing.filter(c=> matchesSearch(c.id) && matchesFilters(c.type, null, c.family))
       .map(c=>({type:'missingCard', card: c}));
   } else {
-    display = allCards.filter(c=> matchesSearch(searchText(c)) && matchesFilters(c.type, null)).map(c=>{
+    display = allCards.filter(c=> matchesSearch(searchText(c)) && matchesFilters(c.type, null, c.family)).map(c=>{
       const owned = ownedOf(c.id);
       return owned ? {type:'owned', item:owned} : {type:'missingCard', card: c};
     });
@@ -239,6 +243,23 @@ export default function CollectionPage() {
 
         <input placeholder="Rechercher nom, titre, card_00x..." value={search} onChange={e=>setSearch(e.target.value)} style={{width:'100%',padding:'10px 14px',borderRadius:999,border:'1px solid rgba(26,22,18,0.12)',marginBottom:12,fontSize:'0.9rem'}}/>
 
+        {families.length > 0 && (
+          <div style={{marginBottom:8}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
+              <div style={{fontSize:'0.75rem',fontWeight:700,color:'var(--color-text-muted)',letterSpacing:'0.04em'}}>FAMILLE {activeFamilies.length>0 && `• ${activeFamilies.length}`}</div>
+              {activeFamilies.length>0 && <button onClick={()=>setActiveFamilies([])} style={{fontSize:'0.7rem',color:'var(--color-accent-gold-dark)',textDecoration:'underline',background:'none',border:'none',cursor:'pointer'}}>Effacer</button>}
+            </div>
+            <div className={styles.filters} style={{marginBottom:0}}>
+              {families.map(f=> {
+                const on = activeFamilies.includes(f);
+                const total = allCards.filter(c=>c.family===f).length;
+                const owned = total - missing.filter(c=>c.family===f).length;
+                return <button key={f} className={`${styles.filterBtn} ${on?styles.active:''}`} onClick={()=>toggleFamily(f)} style={on?{background:'var(--color-accent-gold-dark)',color:'white',borderColor:'var(--color-accent-gold-dark)'}:{}}>{f} <span style={{opacity:0.7}}>{owned}/{total}</span> {on?'✓':''}</button>
+              })}
+            </div>
+          </div>
+        )}
+
         <div style={{marginBottom:8}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
             <div style={{fontSize:'0.75rem',fontWeight:700,color:'var(--color-text-muted)',letterSpacing:'0.04em'}}>TYPE {activeTypes.length>0 && `• ${activeTypes.length}`}</div>
@@ -267,8 +288,8 @@ export default function CollectionPage() {
             })}
           </div>
         </div>
-        {(activeTypes.length>0 || activeRarities.length>0 || search) && (
-          <button onClick={clearFilters} style={{width:'100%',padding:'8px',borderRadius:999,border:'1px solid rgba(26,22,18,0.12)',background:'white',fontSize:'0.8rem',marginBottom:12}}>↺ Réinitialiser tous les filtres ({activeTypes.length+activeRarities.length + (search?1:0)})</button>
+        {(activeTypes.length>0 || activeRarities.length>0 || activeFamilies.length>0 || search) && (
+          <button onClick={clearFilters} style={{width:'100%',padding:'8px',borderRadius:999,border:'1px solid rgba(26,22,18,0.12)',background:'white',fontSize:'0.8rem',marginBottom:12}}>↺ Réinitialiser tous les filtres ({activeTypes.length+activeRarities.length+activeFamilies.length + (search?1:0)})</button>
         )}
 
         <div className={styles.grid}>
@@ -311,7 +332,7 @@ export default function CollectionPage() {
               </div>
             </div>
             <div className={styles.modalInfoSide}>
-              <span className={styles.infoRarity}>Carte verrouillée</span>
+              <span className={styles.infoRarity}>Carte verrouillée{lockedCard.family ? ` · ${lockedCard.family}` : ''}</span>
               <h2 className={styles.infoTitle}>???</h2>
               <p className={styles.infoSubtitle}>Tire-la dans un booster… ou fabrique-la avec ta poussière. Elle ne sera révélée qu’une fois obtenue.</p>
               <CraftPanel cardId={lockedCard.id} costs={craftCosts} dust={dust} stock={stock} ownedQty={ownedQty} crafting={crafting} error={craftError} onCraft={handleCraft} />
@@ -328,7 +349,7 @@ export default function CollectionPage() {
             <div className={styles.modalInfoSide}>
               <span className={styles.infoRarity}>{selectedCard.rarity.replace('_',' ')}</span>
               <h2 className={styles.infoTitle}>{selectedCard.card.name}</h2>
-              <p className={styles.infoSubtitle}>{selectedCard.card.title} — {selectedCard.card.id}</p>
+              <p className={styles.infoSubtitle}>{selectedCard.card.title} — {selectedCard.card.id}{selectedCard.card.family ? ` · ${selectedCard.card.family}` : ''}</p>
               <div className={styles.actionSection}><div className={styles.actionDesc}>{selectedCard.card.actionDescription}</div><div className={styles.actionScore}>{selectedCard.card.actionValue}</div></div>
               <div className={styles.loreSection}><div className={styles.loreLabel}>📜 Lore</div><div className={styles.loreText}>{selectedCard.card.loreAlbum}</div></div>
               {selectedCard.quantity>1 && <div className={styles.dustAction}><div className={styles.dustInfo}>x{selectedCard.quantity} — recycler 1 pour {selectedCard.dustValue}✨</div><button className={styles.dustBtn} onClick={()=>handleDust(selectedCard)} disabled={!!dusting}>{dusting?'...':'Recycler 1x'}</button></div>}

@@ -1,0 +1,155 @@
+// Outils communs de l'atelier de cartes (skill /nouvelle-carte).
+// Les photos et les images générées vivent dans /cartes (ignoré par Git : le dépôt est public).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const CARTES = path.join(ROOT, 'cartes');
+export const A_FAIRE = path.join(CARTES, 'a-faire');
+export const PUBLIEES = path.join(CARTES, 'publiees');
+export const STYLE_REFS = path.join(CARTES, '_style', 'refs');
+export const STYLE_GUIDE = path.join(ROOT, '.claude', 'skills', 'nouvelle-carte', 'style.md');
+
+// .env.local d'abord (prioritaire, comme Next.js), puis .env ; aucune valeur n'est jamais affichée.
+for (const f of ['.env.local', '.env']) {
+  const p = path.join(ROOT, f);
+  if (fs.existsSync(p)) process.loadEnvFile(p);
+}
+
+export const RARITIES = ['COMMUNE', 'RARE', 'ULTRA_RARE', 'SHINY', 'GOLD'];
+export const TYPES = ['PERSONNAGE', 'SOUVENIR', 'LIEU', 'OBJET', 'REFERENCE'];
+export const DEFAULT_SCARCITY = { COMMUNE: null, RARE: null, ULTRA_RARE: 20, SHINY: 3, GOLD: 1 };
+
+// Format des cartes : 5:7 (CardFrame 280×392). Exporté en 1000×1400 (net jusqu'à ~3,5× sur mobile).
+export const CARD_W = 1000;
+export const CARD_H = 1400;
+
+export const DEFAULT_MODEL = 'gemini-nano-banana-3';
+// Prix indicatifs par image générée (USD, doc Google, décembre 2026) : pour estimer le coût d'un lot.
+const PRICES = {
+  'gemini-nano-banana-3': { '1K': 0.0336, '2K': 0.0504, '4K': 0.113 },
+  'gemini-3-pro-image': { '1K': 0.134, '2K': 0.134, '4K': 0.24 },
+};
+export const priceOf = (model, size) => PRICES[model]?.[size] ?? null;
+
+export function die(msg) {
+  console.error(`\n✖ ${msg}`);
+  process.exit(1);
+}
+
+/** Lit les options --cle valeur / --drapeau d'une ligne de commande. */
+export function parseArgs(argv) {
+  const args = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next === undefined || next.startsWith('--')) args[key] = true;
+      else { args[key] = next; i++; }
+    } else args._.push(a);
+  }
+  return args;
+}
+
+export function cardDir(slug) {
+  const dir = path.join(A_FAIRE, slug);
+  if (!fs.existsSync(dir)) die(`Dossier introuvable : cartes/a-faire/${slug}`);
+  return dir;
+}
+
+export function readCard(dir) {
+  const p = path.join(dir, 'carte.json');
+  if (!fs.existsSync(p)) die(`Pas de carte.json dans ${path.relative(ROOT, dir)} : rédige d'abord le texte de la carte.`);
+  return JSON.parse(fs.readFileSync(p, 'utf8'));
+}
+
+export function writeCard(dir, card) {
+  fs.writeFileSync(path.join(dir, 'carte.json'), JSON.stringify(card, null, 2) + '\n');
+}
+
+const IMG_EXT = /\.(jpe?g|png|webp)$/i;
+/** Photos sources d'une carte : les images posées à la racine de son dossier. */
+export function listPhotos(dir) {
+  return fs.readdirSync(dir).filter((f) => IMG_EXT.test(f)).sort().map((f) => path.join(dir, f));
+}
+export function listStyleRefs() {
+  if (!fs.existsSync(STYLE_REFS)) return [];
+  return fs.readdirSync(STYLE_REFS).filter((f) => IMG_EXT.test(f)).sort().map((f) => path.join(STYLE_REFS, f));
+}
+
+/** Prochain numéro libre dans un dossier de sortie (1.webp, 2.webp… ou SHINY-1.webp…). */
+export function nextIndex(dir, prefix = '') {
+  if (!fs.existsSync(dir)) return 1;
+  const re = new RegExp(`^${prefix}(\\d+)\\.webp$`);
+  const nums = fs.readdirSync(dir).map((f) => f.match(re)?.[1]).filter(Boolean).map(Number);
+  return nums.length ? Math.max(...nums) + 1 : 1;
+}
+
+/** Charge sharp (installé avec Next.js). */
+export async function loadSharp() {
+  try { return (await import('sharp')).default; }
+  catch { die('Le module sharp est introuvable : lance « npm install » à la racine du projet.'); }
+}
+
+/** Photo → JPEG ≤ 1536 px, orientée correctement, en base64 (requête plus légère). */
+export async function toInlineImage(file) {
+  const sharp = await loadSharp();
+  const buf = await sharp(file).rotate().resize(1536, 1536, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 90 }).toBuffer();
+  return { mime_type: 'image/jpeg', data: buf.toString('base64') };
+}
+
+/** Image générée (3:4) → recadrage centré au format carte 5:7, export WebP 1000×1400. */
+export async function toCardWebp(buf, outFile) {
+  const sharp = await loadSharp();
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  await sharp(buf).resize(CARD_W, CARD_H, { fit: 'cover', position: 'centre' }).webp({ quality: 88 }).toFile(outFile);
+  return outFile;
+}
+
+/**
+ * Appelle l'API Interactions de Gemini et renvoie l'image produite (Buffer).
+ * images : [{ mime_type, data(base64) }] dans l'ordre annoncé par le texte du prompt.
+ */
+export async function generateImage({ model = DEFAULT_MODEL, prompt, images = [], aspectRatio = '3:4', imageSize = '2K' }) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) die('GEMINI_API_KEY manquante : ajoute-la dans .env.local (clé Google AI Studio, facturation activée).');
+
+  const body = {
+    model,
+    input: [{ type: 'text', text: prompt }, ...images.map((im) => ({ type: 'image', ...im }))],
+    response_format: { type: 'image', mime_type: 'image/png', aspect_ratio: aspectRatio, image_size: imageSize },
+  };
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method: 'POST',
+    headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json', 'Api-Revision': '2026-05-20' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(180_000),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`Gemini ${res.status} : ${text.slice(0, 600)}`);
+  const json = JSON.parse(text);
+
+  // Réponse attendue : steps[].content[] { type: 'image', data, mime_type } ; repli sur d'autres formes connues.
+  const contents = (json.steps ?? []).flatMap((s) => s.content ?? []);
+  const img = contents.find((c) => c.type === 'image' && c.data)
+    ?? (json.output_image?.data ? json.output_image : null)
+    ?? json.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
+  if (!img?.data) {
+    const said = contents.filter((c) => c.type === 'text').map((c) => c.text).join(' ').slice(0, 400);
+    throw new Error(`Aucune image renvoyée${said ? ` — le modèle a répondu : « ${said} »` : ''} (début de réponse : ${text.slice(0, 300)})`);
+  }
+  return Buffer.from(img.data, 'base64');
+}
+
+/** Exécute des tâches asynchrones avec au plus `limit` en parallèle. */
+export async function pool(items, limit, fn) {
+  const out = [];
+  let i = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (i < items.length) { const k = i++; out[k] = await fn(items[k], k).catch((e) => e); }
+  });
+  await Promise.all(workers);
+  return out;
+}

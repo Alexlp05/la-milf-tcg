@@ -1,0 +1,44 @@
+// État de l'atelier, en LECTURE SEULE : cartes déjà en jeu (pour le ton et la numérotation)
+// et cartes en cours dans cartes/a-faire.
+//   node scripts/cartes/list.mjs            résumé
+//   node scripts/cartes/list.mjs --full     avec le texte complet des cartes en jeu
+import fs from 'node:fs';
+import path from 'node:path';
+import { A_FAIRE, parseArgs } from './lib.mjs';
+import { PrismaClient } from '@prisma/client';
+
+const args = parseArgs(process.argv.slice(2));
+const prisma = new PrismaClient();
+
+const cards = await prisma.card.findMany({
+  select: { id: true, name: true, title: true, type: true, overallScore: true, actionDescription: true, actionValue: true, loreAlbum: true, family: true, series: true },
+  orderBy: { id: 'asc' },
+}).finally(() => prisma.$disconnect());
+
+const num = (id) => Number(/^card_(\d+)$/.exec(id ?? '')?.[1] ?? 0);
+
+// Cartes en préparation
+const drafts = fs.existsSync(A_FAIRE)
+  ? fs.readdirSync(A_FAIRE, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('_')).map((d) => {
+    const dir = path.join(A_FAIRE, d.name);
+    const p = path.join(dir, 'carte.json');
+    const card = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
+    const count = (sub) => (fs.existsSync(path.join(dir, sub)) ? fs.readdirSync(path.join(dir, sub)).filter((f) => f.endsWith('.webp')).length : 0);
+    const photos = fs.readdirSync(dir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).length;
+    return { slug: d.name, id: card?.id ?? null, name: card?.name ?? null, family: card?.family ?? null, photos, idee: fs.existsSync(path.join(dir, 'idee.md')),
+      texte: !!card, propositions: count('propositions'), choix: card?.illustration?.choice ?? null, variantes: count('variantes') };
+  })
+  : [];
+
+const maxId = Math.max(0, ...cards.map((c) => num(c.id)), ...drafts.map((d) => num(d.id)));
+const families = [...new Set(cards.map((c) => c.family).filter(Boolean))];
+
+console.log(`Cartes en jeu : ${cards.length} · prochain identifiant libre : card_${String(maxId + 1).padStart(3, '0')}`);
+console.log(`Familles existantes : ${families.length ? families.join(' · ') : '(aucune)'}`);
+if (args.full) console.log(JSON.stringify(cards, null, 2));
+else for (const c of cards) console.log(`  ${c.id} [${c.type}] ${c.name} — ${c.title}${c.family ? ` (${c.family})` : ''}`);
+
+console.log(`\nEn préparation (cartes/a-faire) : ${drafts.length}`);
+for (const d of drafts) {
+  console.log(`  ${d.slug} → ${d.id ?? '—'} ${d.name ?? ''} | photos ${d.photos} | idée ${d.idee ? 'oui' : 'NON'} | texte ${d.texte ? 'oui' : 'non'} | propositions ${d.propositions} | choix ${d.choix ?? '—'} | variantes ${d.variantes}`);
+}

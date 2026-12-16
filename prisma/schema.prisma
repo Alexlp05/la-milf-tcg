@@ -126,6 +126,8 @@ model Card {
   actionDescription String   @map("action_description")
   actionValue       Int      @map("action_value")
   loreAlbum         String   @map("lore_album") @db.Text
+  series            Int      @default(1) // vague de sortie : 1 = lancement du 2 janvier 2027
+  family            String? // famille thématique dans la série (ex. « Biarritz 2026 »), libre
   createdAt         DateTime @default(now()) @map("created_at")
 
   // Relations

@@ -22,8 +22,8 @@ export async function GET() {
     const allVariants = await prisma.cardScarcity.findMany({
       orderBy: [{ cardId: 'asc' }, { rarity: 'asc' }],
     });
-    // Seuls l'identifiant et le type sortent d'ici (voir l'anti-spoil plus bas).
-    const allCards = await prisma.card.findMany({ select: { id: true, type: true }, orderBy: { id: 'asc' } });
+    // Seuls l'identifiant, le type et la famille sortent d'ici (voir l'anti-spoil plus bas).
+    const allCards = await prisma.card.findMany({ select: { id: true, type: true, family: true }, orderBy: { id: 'asc' } });
 
     const variantMap = new Map(allVariants.map(v=> [`${v.cardId}-${v.rarity}`, v]));
 
@@ -60,7 +60,7 @@ export async function GET() {
       grouped[key].instances.push(uc.instanceId);
     }
 
-    // Anti-spoil : on n'envoie au navigateur que l'identifiant et le type des cartes.
+    // Anti-spoil : on n'envoie au navigateur que l'identifiant, le type et la famille des cartes.
     // Le contenu (nom, illustration, lore…) n'arrive que via `collection`, donc uniquement pour les cartes possédées.
     const ownedCardIds = new Set(userCards.map(u => u.cardId));
     const album = allCards;
