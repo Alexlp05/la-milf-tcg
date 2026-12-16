@@ -1,9 +1,11 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useFeedback } from '@/components/ui/Feedback';
 
 export default function TradesPage(){
   const router = useRouter();
+  const { toast } = useFeedback();
   const [trades, setTrades] = useState<any[]>([]);
   const [fee, setFee] = useState(500);
   const [loading, setLoading] = useState(true);
@@ -25,12 +27,14 @@ export default function TradesPage(){
   const propose = async()=>{
     const r=await fetch('/api/trades',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ toEmail: form.toEmail, offeredInstanceId: form.offeredId, requestedInstanceId: form.requestedId||null })});
     const d=await r.json();
-    if(!r.ok) alert(d.error); else { alert(`Offre envoyée ! Frais ${fee} poussière (brûlés à l'acceptation)`); setForm({toEmail:'',offeredId:'',requestedId:''}); load(); }
+    if(!r.ok) toast.error(d.error || 'Offre impossible');
+    else { toast.success(`Offre envoyée ! ${fee} ✨ seront brûlés à l'acceptation`); setForm({toEmail:'',offeredId:'',requestedId:''}); load(); }
   };
+  const ACT_DONE: Record<string, string> = { accept: 'Échange conclu !', reject: 'Offre refusée', cancel: 'Offre annulée' };
   const act = async(id:string, action:string)=>{
     const r=await fetch(`/api/trades/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
     const d=await r.json();
-    if(!r.ok) alert(d.error); else load();
+    if(!r.ok) toast.error(d.error || 'Action impossible'); else { toast.success(ACT_DONE[action] ?? 'C’est fait'); load(); }
   };
 
   const incoming = trades.filter(t=> t.toUserId && t.status==='PENDING' && typeof window!== 'undefined'); // filtered client side by me check via API? API returns all, we filter by status

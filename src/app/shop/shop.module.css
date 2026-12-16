@@ -20,3 +20,6 @@
 .actions{ display:flex; gap:12px; justify-content:center; margin-top:24px; flex-wrap:wrap; }
 .linkBtn{ padding:8px 16px; border:1px solid rgba(201,168,76,0.25); border-radius:999px; background:white; font-weight:600; }
 .linkBtn:hover{ border-color:var(--color-accent-gold); }
+.odds{ display:block; margin-top:6px; font-size:0.78rem; font-weight:600; color:var(--color-accent-gold-dark); }
+.shopCard .pity{ min-height:0; font-size:0.75rem; color:var(--color-text-muted); }
+.note{ margin-top:16px; text-align:center; font-size:0.75rem; color:var(--color-text-muted); }

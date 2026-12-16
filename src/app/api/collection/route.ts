@@ -20,10 +20,10 @@ export async function GET() {
 
     // Toutes les variantes (carte × rareté) = 8 × 5 = 40 à collectionner
     const allVariants = await prisma.cardScarcity.findMany({
-      include: { card: true },
       orderBy: [{ cardId: 'asc' }, { rarity: 'asc' }],
     });
-    const allCards = await prisma.card.findMany({ orderBy: { id: 'asc' } });
+    // Seuls l'identifiant et le type sortent d'ici (voir l'anti-spoil plus bas).
+    const allCards = await prisma.card.findMany({ select: { id: true, type: true }, orderBy: { id: 'asc' } });
 
     const variantMap = new Map(allVariants.map(v=> [`${v.cardId}-${v.rarity}`, v]));
 
@@ -43,7 +43,7 @@ export async function GET() {
       const cardWithVariant = {
         ...uc.card,
         // illustration par variante prioritaire
-        illustrationUrl: (variant as any)?.illustrationUrl || uc.card.illustrationUrl,
+        illustrationUrl: variant?.illustrationUrl || uc.card.illustrationUrl,
       };
       if (!grouped[key]) {
         grouped[key] = {
@@ -60,12 +60,11 @@ export async function GET() {
       grouped[key].instances.push(uc.instanceId);
     }
 
-    // missing = variantes non possédées (par rareté)
-    const ownedKeys = new Set(Object.keys(grouped)); // "card_001-COMMUNE"
-    const missingVariants = allVariants.filter(v => !ownedKeys.has(`${v.cardId}-${v.rarity}`));
-    // compat: missing par carte (ancienne UI) + missingVariants
+    // Anti-spoil : on n'envoie au navigateur que l'identifiant et le type des cartes.
+    // Le contenu (nom, illustration, lore…) n'arrive que via `collection`, donc uniquement pour les cartes possédées.
     const ownedCardIds = new Set(userCards.map(u => u.cardId));
-    const missing = allCards.filter(c => !ownedCardIds.has(c.id));
+    const album = allCards;
+    const missing = album.filter(c => !ownedCardIds.has(c.id));
 
     return NextResponse.json({
       collection: Object.values(grouped),
@@ -77,7 +76,7 @@ export async function GET() {
           return acc;
         }, {} as Record<string, number>),
       },
-      allCards,
+      allCards: album,
       missing,
       totalInGame: allCards.length,
       allVariants: allVariants.map(v => ({
@@ -86,14 +85,6 @@ export async function GET() {
         maxSupply: v.maxSupply,
         // stock restant (null = illimité) — sert à l'atelier de fabrication
         remaining: v.maxSupply === null ? null : Math.max(0, v.maxSupply - v.currentSupply),
-        // pas d'infos de carte ici : les cartes non possédées restent sans spoil
-      })),
-      missingVariants: missingVariants.map(v => ({
-        cardId: v.cardId,
-        card: { ...v.card, illustrationUrl: (v as any).illustrationUrl || v.card.illustrationUrl },
-        rarity: v.rarity,
-        maxSupply: v.maxSupply,
-        illustrationUrl: (v as any).illustrationUrl || null,
       })),
       totalVariants: allVariants.length,
     });

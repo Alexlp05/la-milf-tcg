@@ -4,6 +4,18 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './open-pack.module.css';
 import CardFrame, { CardData, CardRarity, RevealPhase } from '@/components/card/CardFrame';
+import { PackOdds, formatPercent, hitChance } from '@/lib/game-constants';
+
+/** Ligne d'info d'un booster, calculée sur les taux réellement en vigueur. */
+function packMeta(packType: BoosterPack['packType'], odds: PackOdds | null): string {
+  if (packType === 'PREMIUM') {
+    if (!odds) return '2 cartes';
+    const chance = hitChance(odds.premium);
+    return chance >= 100 ? '2 cartes • Ultra Rare ou mieux garanti' : `2 cartes • ${formatPercent(chance)} d’Ultra Rare ou mieux chacune`;
+  }
+  const base = packType === 'WELCOME' ? '3 cartes • offert' : '3 cartes';
+  return odds ? `${base} • ${formatPercent(hitChance(odds.slot3))} d’Ultra Rare ou mieux` : base;
+}
 
 interface PulledCard {
   instanceId: string;
@@ -31,9 +43,10 @@ export default function OpenPackPage() {
   const [active, setActive] = useState<number>(0);
   const [selectedFinished, setSelectedFinished] = useState<PulledCard | null>(null);
   const [pity, setPity] = useState<{ remaining: number; threshold: number; triggered?: boolean } | null>(null);
+  const [odds, setOdds] = useState<PackOdds | null>(null);
 
   useEffect(() => {
-    fetch('/api/boosters/open').then(r=>r.json()).then(d=> { setPacks(d.packs||[]); if (d.pity) setPity(d.pity); }).catch(()=>{});
+    fetch('/api/boosters/open').then(r=>r.json()).then(d=> { setPacks(d.packs||[]); if (d.pity) setPity(d.pity); if (d.odds) setOdds(d.odds); }).catch(()=>{});
   }, []);
 
   const handleOpenPack = async () => {
@@ -97,7 +110,7 @@ export default function OpenPackPage() {
               <div className={styles.packList}>
                 {packs.map(p=>{
                   const typeClass = p.packType==='PREMIUM' ? styles.packPremium : p.packType==='WELCOME' ? styles.packWelcome : '';
-                  const meta = p.packType==='PREMIUM' ? '2 cartes • min ULTRA' : p.packType==='WELCOME' ? '3 cartes • offert' : '3 cartes • 70% RARE';
+                  const meta = packMeta(p.packType, odds);
                   const icon = p.packType==='PREMIUM' ? '👑' : p.packType==='WELCOME' ? '🎁' : '📦';
                   return (
                     <button key={p.id} className={`${styles.packOption} ${typeClass} ${selectedPackId===p.id?styles.selected:''}`} onClick={()=>setSelectedPackId(p.id)} disabled={loading}>

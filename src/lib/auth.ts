@@ -21,6 +21,17 @@ export const authOptions: NextAuthOptions = {
         token.status = u.status;
         token.dustBalance = u.dustBalance;
         token.picture = u.image || u.avatarUrl || token.picture;
+      } else if (token.id && token.status !== 'APPROVED') {
+        // Le statut est figé dans le jeton à la connexion : tant qu'il n'est pas APPROVED, on le relit
+        // en base pour qu'un joueur validé par un admin entre sans devoir se déconnecter.
+        const fresh = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { status: true, role: true },
+        });
+        if (fresh) {
+          token.status = fresh.status;
+          token.role = fresh.role;
+        }
       }
       return token;
     },

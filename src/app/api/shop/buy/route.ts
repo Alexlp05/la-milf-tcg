@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
-import { GameError, errorResponse, withTransaction } from '@/lib/game';
+import { GameError, errorResponse, getPackOdds, getPityThreshold, withTransaction } from '@/lib/game';
 
 const COSTS: Record<string, number> = {
   STANDARD: 100,
@@ -49,12 +49,21 @@ export async function POST(req: NextRequest) {
   }
 }
 
+// GET : prix, pondérations de tirage et seuil anti-malchance réellement en vigueur (affichés par la boutique)
 export async function GET() {
-  const costs: Record<string, number> = { ...COSTS };
-  const cfgs = await prisma.gameConfig.findMany({ where: { key: { in: ['STANDARD_PACK_COST', 'PREMIUM_PACK_COST'] } } });
-  for (const c of cfgs) {
-    if (c.key === 'STANDARD_PACK_COST') costs.STANDARD = Number(c.value);
-    if (c.key === 'PREMIUM_PACK_COST') costs.PREMIUM = Number(c.value);
+  try {
+    const costs: Record<string, number> = { ...COSTS };
+    const [cfgs, odds, pityThreshold] = await Promise.all([
+      prisma.gameConfig.findMany({ where: { key: { in: ['STANDARD_PACK_COST', 'PREMIUM_PACK_COST'] } } }),
+      getPackOdds(),
+      getPityThreshold(),
+    ]);
+    for (const c of cfgs) {
+      if (c.key === 'STANDARD_PACK_COST') costs.STANDARD = Number(c.value);
+      if (c.key === 'PREMIUM_PACK_COST') costs.PREMIUM = Number(c.value);
+    }
+    return NextResponse.json({ costs, odds, pityThreshold });
+  } catch (e) {
+    return errorResponse(e, 'Shop info error');
   }
-  return NextResponse.json(costs);
 }

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import styles from './admin.module.css';
 import { DEFAULT_CRAFT_COSTS, DEFAULT_PITY_THRESHOLD } from '@/lib/game-constants';
+import { useFeedback } from '@/components/ui/Feedback';
 
 interface User {
   id: string;
@@ -44,6 +45,7 @@ export default function AdminPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadingRarity, setUploadingRarity] = useState<string | null>(null);
   const [viewColl, setViewColl] = useState<{ user: any, collection: any[] } | null>(null);
+  const { toast, confirm: confirmAction } = useFeedback();
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -88,7 +90,7 @@ export default function AdminPage() {
     if (!sendPack) return;
     setActionLoading('sendpack');
     const r = await fetch('/api/admin/boosters',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:userId==='all'?undefined:userId, allUsers:userId==='all', packType:sendPack.type, count:sendPack.count})});
-    if (r.ok){ await fetchUsers(); setSendPack(null); alert(`${sendPack.count} booster(s) envoyé(s) !`);} else { const e=await r.json(); alert(e.error); }
+    if (r.ok){ await fetchUsers(); setSendPack(null); toast.success(`${sendPack.count} booster${sendPack.count>1?'s':''} envoyé${sendPack.count>1?'s':''} !`);} else { const e=await r.json(); toast.error(e.error || 'Envoi impossible'); }
     setActionLoading(null);
   };
 
@@ -101,8 +103,9 @@ export default function AdminPage() {
     fd.append('cardId', form.id || `card_${Date.now()}`);
     const r = await fetch('/api/admin/upload', { method: 'POST', body: fd });
     const d = await r.json();
-    if (!r.ok) alert(d.error || 'Upload échoué.');
+    if (!r.ok) toast.error(d.error || 'Upload échoué.');
     else {
+      toast.success('Illustration envoyée');
       if (rarity) setForm((f:any)=>({ ...f, illustrations: { ...f.illustrations, [rarity]: d.url } }));
       else setForm((f:any)=>({ ...f, illustrationUrl: d.url }));
     }
@@ -141,36 +144,55 @@ export default function AdminPage() {
     const body = editingCard ? { id: form.id, fields: { name:form.name, title:form.title, type:form.type, overallScore:Number(form.overallScore), illustrationUrl:form.illustrationUrl||null, iconUrl:form.iconUrl||null, actionDescription:form.actionDescription, actionValue:Number(form.actionValue), loreAlbum:form.loreAlbum }, scarcity: payload.scarcity } : payload;
     const r = await fetch('/api/admin/cards',{method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     const d = await r.json();
-    if (!r.ok) alert(d.error||'Erreur'); else { setShowCreate(false); fetchCards(); }
+    if (!r.ok) toast.error(d.error||'Erreur'); else { setShowCreate(false); fetchCards(); toast.success(`Carte ${form.id} enregistrée`); }
   };
   const deleteCard = async (id: string) => {
-    if (!confirm(`Supprimer ${id} ?`)) return;
+    const ok = await confirmAction({
+      title: `Supprimer ${id} ?`,
+      message: 'La carte et ses stocks sont supprimés définitivement.',
+      confirmLabel: 'Supprimer',
+      danger: true,
+    });
+    if (!ok) return;
     const r = await fetch(`/api/admin/cards?id=${id}`,{method:'DELETE'});
     const d = await r.json();
-    if (!r.ok) alert(d.error); else fetchCards();
+    if (!r.ok) toast.error(d.error || 'Suppression impossible'); else { fetchCards(); toast.success(`${id} supprimée`); }
   };
   const saveConfig = async () => {
     if (!config) return;
     const r = await fetch('/api/admin/config',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)});
-    if (r.ok) alert('Config sauvegardée'); else alert('Erreur');
+    if (r.ok) toast.success('Config sauvegardée'); else toast.error('Erreur lors de la sauvegarde');
   };
+  const stockMsg = (done: string, released?: number) => released ? `${done} · ${released} carte${released>1?'s':''} remise${released>1?'s':''} en stock` : done;
   const handleDeleteUser = async (userId: string) => {
-    if(!confirm('Supprimer définitivement ce compte ?')) return;
+    const ok = await confirmAction({
+      title: 'Supprimer ce compte ?',
+      message: 'Le compte et ses boosters sont supprimés définitivement. Ses cartes retournent dans le stock et peuvent de nouveau être tirées.',
+      confirmLabel: 'Supprimer',
+      danger: true,
+    });
+    if (!ok) return;
     const r = await fetch(`/api/admin/users?userId=${userId}`,{method:'DELETE'});
     const d = await r.json();
-    if(!r.ok) alert(d.error); else { alert('Compte supprimé'); fetchUsers(); }
+    if(!r.ok) toast.error(d.error || 'Suppression impossible'); else { toast.success(stockMsg('Compte supprimé', d.released)); fetchUsers(); }
   };
   const handleResetUser = async (userId: string) => {
-    if(!confirm('Remettre à 0 : supprime toutes ses cartes/boosters et remet poussière à 0, et libère les stocks ?')) return;
+    const ok = await confirmAction({
+      title: 'Remettre ce compte à zéro ?',
+      message: 'Ses cartes retournent dans le stock, ses boosters sont supprimés, sa poussière revient à 0 et ses échanges en attente sont annulés.',
+      confirmLabel: 'Remettre à 0',
+      danger: true,
+    });
+    if (!ok) return;
     const r = await fetch('/api/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId, action:'reset'})});
     const d = await r.json();
-    if(!r.ok) alert(d.error); else { alert('Compte remis à 0'); fetchUsers(); }
+    if(!r.ok) toast.error(d.error || 'Remise à zéro impossible'); else { toast.success(stockMsg('Compte remis à 0', d.released)); fetchUsers(); }
   };
   const openCollection = async (user: any) => {
     const r = await fetch(`/api/admin/collections?userId=${user.id}`);
     const d = await r.json();
     if (r.ok) setViewColl({ user, collection: d.collection || [] });
-    else alert(d.error || 'Erreur');
+    else toast.error(d.error || 'Erreur');
   };
 
   return (

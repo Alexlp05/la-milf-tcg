@@ -3,6 +3,13 @@
 
 export type RarityKey = 'COMMUNE' | 'RARE' | 'ULTRA_RARE' | 'SHINY' | 'GOLD';
 
+export const RARITY_ORDER: RarityKey[] = ['COMMUNE', 'RARE', 'ULTRA_RARE', 'SHINY', 'GOLD'];
+export const RARITY_LABELS: Record<RarityKey, string> = {
+  COMMUNE: 'Commune', RARE: 'Rare', ULTRA_RARE: 'Ultra Rare', SHINY: 'Shiny', GOLD: 'Gold',
+};
+/** Raretés « hit » : Ultra Rare ou mieux. */
+export const HIT_RARITY_KEYS: RarityKey[] = ['ULTRA_RARE', 'SHINY', 'GOLD'];
+
 export const DEFAULT_DUST_VALUES: Record<RarityKey, number> = { COMMUNE: 5, RARE: 25, ULTRA_RARE: 100, SHINY: 250, GOLD: 500 };
 
 /** Coût de fabrication par rareté. null = non fabricable (le Gold reste à tirer). */
@@ -10,3 +17,51 @@ export const DEFAULT_CRAFT_COSTS: Record<RarityKey, number | null> = { COMMUNE: 
 
 /** Un hit (Ultra Rare ou mieux) est garanti au plus tard tous les N boosters standard. */
 export const DEFAULT_PITY_THRESHOLD = 10;
+
+/** Pondérations de tirage par emplacement (pas forcément sur 100). */
+export type Weights = Partial<Record<RarityKey, number>>;
+
+/** Pondérations de tirage en vigueur : emplacements 1-2 et 3 des boosters standard/bienvenue, et booster premium. */
+export interface PackOdds {
+  slot12: Weights;
+  slot3: Weights;
+  premium: Weights;
+}
+
+export const DEFAULT_PACK_ODDS: PackOdds = {
+  slot12: { COMMUNE: 100 },
+  slot3: { RARE: 70, ULTRA_RARE: 20, SHINY: 8, GOLD: 2 },
+  premium: { ULTRA_RARE: 60, SHINY: 30, GOLD: 10 },
+};
+
+/** Clés game_config correspondant à chaque champ de PackOdds. */
+export const PACK_ODDS_CONFIG_KEYS: Record<keyof PackOdds, string> = {
+  slot12: 'SLOT_1_2_WEIGHTS',
+  slot3: 'SLOT_3_WEIGHTS',
+  premium: 'PREMIUM_WEIGHTS',
+};
+
+const positiveEntries = (w: Weights) =>
+  RARITY_ORDER.map((r) => [r, Number(w[r] ?? 0)] as const).filter(([, v]) => Number.isFinite(v) && v > 0);
+
+/** Pourcentage lisible : « 2 % », « 0,5 % ». */
+export function formatPercent(p: number): string {
+  return `${p.toLocaleString('fr-FR', { maximumFractionDigits: p < 1 ? 1 : 0 })} %`;
+}
+
+/** Probabilités ramenées en pourcentage, par rareté (raretés à 0 omises). */
+export function toPercentages(w: Weights): [RarityKey, number][] {
+  const entries = positiveEntries(w);
+  const total = entries.reduce((s, [, v]) => s + v, 0);
+  return total > 0 ? entries.map(([r, v]) => [r, (v / total) * 100]) : [];
+}
+
+/** « Rare 70 % · Ultra Rare 20 % · Shiny 8 % · Gold 2 % » */
+export function describeOdds(w: Weights): string {
+  return toPercentages(w).map(([r, p]) => `${RARITY_LABELS[r]} ${formatPercent(p)}`).join(' · ');
+}
+
+/** Chance (en %) qu'un emplacement donne un Ultra Rare ou mieux. */
+export function hitChance(w: Weights): number {
+  return toPercentages(w).reduce((s, [r, p]) => s + (HIT_RARITY_KEYS.includes(r) ? p : 0), 0);
+}

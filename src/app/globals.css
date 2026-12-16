@@ -85,6 +85,7 @@
   --z-card: 10;
   --z-overlay: 100;
   --z-modal: 200;
+  --z-dialog: 250; /* confirmation : peut s'ouvrir par-dessus une modale */
   --z-toast: 300;
 }
 
@@ -221,6 +222,7 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
 }
 
 .btn-primary:hover {
+  color: #fff; /* un <Link className="btn"> garde son texte blanc (sinon a:hover le dore) */
   box-shadow: 0 6px 24px rgba(201, 168, 76, 0.5);
   transform: translateY(-1px);
 }

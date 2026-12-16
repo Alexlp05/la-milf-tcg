@@ -4,16 +4,12 @@ import { Rarity } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import {
-  DEFAULT_DUST_VALUES, GameError, HIT_RARITIES, Tx, errorResponse, getConfig, getPityThreshold,
+  DEFAULT_DUST_VALUES, GameError, HIT_RARITIES, Tx, errorResponse, getConfig, getPackOdds, getPityThreshold,
   mintCard, packsSinceLastHit, pityRemaining, withTransaction,
 } from '@/lib/game';
 
 type Weights = Partial<Record<Rarity, number>>;
 type ScarcityRow = Awaited<ReturnType<typeof loadScarcity>>[number];
-
-const DEFAULT_SLOT_1_2: Weights = { COMMUNE: 100 };
-const DEFAULT_SLOT_3: Weights = { RARE: 70, ULTRA_RARE: 20, SHINY: 8, GOLD: 2 };
-const DEFAULT_PREMIUM: Weights = { ULTRA_RARE: 60, SHINY: 30, GOLD: 10 };
 
 function loadScarcity(tx: Tx) {
   return tx.cardScarcity.findMany({ include: { card: true } });
@@ -47,7 +43,7 @@ export async function GET() {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
 
-    const [packs, sinceHit, threshold] = await Promise.all([
+    const [packs, sinceHit, threshold, odds] = await Promise.all([
       prisma.boosterPack.findMany({
         where: { ownerId: session.user.id, status: 'UNOPENED' },
         select: { id: true, packType: true, grantedAt: true },
@@ -55,9 +51,10 @@ export async function GET() {
       }),
       packsSinceLastHit(session.user.id),
       getPityThreshold(),
+      getPackOdds(),
     ]);
 
-    return NextResponse.json({ packs, pity: { remaining: pityRemaining(sinceHit, threshold), threshold } });
+    return NextResponse.json({ packs, odds, pity: { remaining: pityRemaining(sinceHit, threshold), threshold } });
   } catch (e) {
     return errorResponse(e, 'List packs error');
   }
@@ -75,10 +72,8 @@ export async function POST(req: NextRequest) {
     const { packId } = await req.json().catch(() => ({}));
     if (typeof packId !== 'string') return NextResponse.json({ error: 'packId requis' }, { status: 400 });
 
-    const [slot12, slot3, premium, dustValues, threshold, sinceHit] = await Promise.all([
-      getConfig<Weights>('SLOT_1_2_WEIGHTS', DEFAULT_SLOT_1_2),
-      getConfig<Weights>('SLOT_3_WEIGHTS', DEFAULT_SLOT_3),
-      getConfig<Weights>('PREMIUM_WEIGHTS', DEFAULT_PREMIUM),
+    const [{ slot12, slot3, premium }, dustValues, threshold, sinceHit] = await Promise.all([
+      getPackOdds(),
       getConfig<Record<Rarity, number>>('DUST_VALUES', DEFAULT_DUST_VALUES),
       getPityThreshold(),
       packsSinceLastHit(userId),

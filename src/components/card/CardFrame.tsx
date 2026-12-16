@@ -32,6 +32,36 @@ export interface CardFrameProps {
   onClick?: () => void;
 }
 
+function sizeClass(size: CardSize): string {
+  switch (size) {
+    case 'small': return styles.cardSmall;
+    case 'large': return styles.cardLarge;
+    default: return '';
+  }
+}
+
+function CardBack() {
+  return (
+    <div className={styles.cardBack}>
+      <div className={styles.cardBackLogo}>🃏</div>
+    </div>
+  );
+}
+
+/**
+ * Carte pas encore obtenue : uniquement le dos. Ne reçoit aucune donnée de carte,
+ * donc rien à espionner dans la page (contrairement à CardFrame non retournée, qui garde sa face cachée en mémoire).
+ */
+export function LockedCardFrame({ size = 'normal' }: { size?: CardSize }) {
+  return (
+    <div className={[styles.cardWrapper, sizeClass(size)].filter(Boolean).join(' ')}>
+      <div className={styles.cardInner}>
+        <CardBack />
+      </div>
+    </div>
+  );
+}
+
 export default function CardFrame({
   card,
   rarity,
@@ -71,15 +101,6 @@ export default function CardFrame({
     }
   };
 
-  // Helper to get size class
-  const getSizeClass = () => {
-    switch (size) {
-      case 'small': return styles.cardSmall;
-      case 'large': return styles.cardLarge;
-      default: return '';
-    }
-  };
-
   // Helper to get reveal phase class
   const getRevealClass = () => {
     switch (revealPhase) {
@@ -94,7 +115,7 @@ export default function CardFrame({
     styles.cardWrapper,
     isFlipped ? styles.cardFlipped : '',
     spinning ? styles.spinning : '',
-    getSizeClass(),
+    sizeClass(size),
   ].filter(Boolean).join(' ');
 
   const isFullBleed = rarity === 'ULTRA_RARE' || rarity === 'SHINY' || rarity === 'GOLD';
@@ -114,9 +135,7 @@ export default function CardFrame({
       style={isHolo ? ({ ['--mx' as any]: tilt.x, ['--my' as any]: tilt.y } as React.CSSProperties) : undefined}
     >
       <div className={styles.cardInner}>
-        <div className={styles.cardBack}>
-          <div className={styles.cardBackLogo}>🃏</div>
-        </div>
+        <CardBack />
 
         <div className={frontClasses}>
           <div className={`${styles.cardFrame} ${getRarityClass('frame')}`} />

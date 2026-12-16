@@ -1,6 +1,8 @@
 import { Prisma, Rarity } from '@prisma/client';
 import { prisma } from './db';
-import { DEFAULT_CRAFT_COSTS, DEFAULT_PITY_THRESHOLD } from './game-constants';
+import {
+  DEFAULT_CRAFT_COSTS, DEFAULT_PACK_ODDS, DEFAULT_PITY_THRESHOLD, PACK_ODDS_CONFIG_KEYS, PackOdds, Weights,
+} from './game-constants';
 
 export type Tx = Prisma.TransactionClient;
 
@@ -23,6 +25,13 @@ export async function getConfig<T>(key: string, fallback: T): Promise<T> {
 
 export async function getCraftCosts(): Promise<Record<Rarity, number | null>> {
   return { ...DEFAULT_CRAFT_COSTS, ...(await getConfig<Partial<Record<Rarity, number | null>>>('CRAFT_COSTS', {})) };
+}
+
+/** Pondérations de tirage en vigueur (config admin, sinon valeurs par défaut). Seule source pour le tirage ET l'affichage. */
+export async function getPackOdds(): Promise<PackOdds> {
+  const read = (k: keyof PackOdds) => getConfig<Weights>(PACK_ODDS_CONFIG_KEYS[k], DEFAULT_PACK_ODDS[k]);
+  const [slot12, slot3, premium] = await Promise.all([read('slot12'), read('slot3'), read('premium')]);
+  return { slot12, slot3, premium };
 }
 
 export async function getPityThreshold(): Promise<number> {
@@ -102,6 +111,35 @@ export async function mintCard(
     },
   });
   return { userCard, mintNumber, maxMint: scarcity.maxSupply, variantIllustrationUrl: scarcity.illustrationUrl };
+}
+
+/**
+ * Rend au stock tous les exemplaires encore détenus par un joueur, avant de supprimer son compte ou de le remettre à zéro.
+ * Sans ça, ses cartes numérotées resteraient comptées comme distribuées : un Gold (1 exemplaire) deviendrait introuvable à jamais.
+ * Les numéros redeviennent libres d'eux-mêmes une fois les exemplaires supprimés (voir mintCard).
+ * Le compteur ne descend jamais sous 0, même si le stock était déjà incohérent. Renvoie le nombre d'exemplaires rendus.
+ */
+export async function releaseOwnedCardsToStock(tx: Tx, ownerId: string): Promise<number> {
+  const groups = await tx.userCard.groupBy({
+    by: ['cardId', 'pulledRarity'],
+    where: { ownerId, isDusted: false },
+    _count: { _all: true },
+  });
+  // Ordre stable des verrous de stock : limite les interblocages avec des ouvertures simultanées.
+  groups.sort((a, b) => `${a.cardId}-${a.pulledRarity}`.localeCompare(`${b.cardId}-${b.pulledRarity}`));
+
+  let released = 0;
+  for (const g of groups) {
+    const n = g._count._all;
+    const where = { cardId: g.cardId, rarity: g.pulledRarity };
+    const done = await tx.cardScarcity.updateMany({
+      where: { ...where, currentSupply: { gte: n } },
+      data: { currentSupply: { decrement: n } },
+    });
+    if (done.count === 0) await tx.cardScarcity.updateMany({ where, data: { currentSupply: 0 } });
+    released += n;
+  }
+  return released;
 }
 
 /**

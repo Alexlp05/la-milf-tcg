@@ -1,0 +1,111 @@
+/* ==========================================
+   TOASTS — pastille brun chaud, accent or (DA « salon »)
+   ========================================== */
+.toastStack {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-md));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px 18px 10px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  box-shadow: var(--shadow-xl);
+  animation: fadeInUp var(--transition-base) ease;
+}
+
+.toastIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: rgba(201, 168, 76, 0.2);
+  color: var(--color-accent-gold-light);
+}
+
+.success .toastIcon {
+  background: linear-gradient(135deg, var(--color-accent-gold), var(--color-accent-gold-dark));
+  color: #fff;
+}
+
+.error {
+  background: linear-gradient(135deg, var(--color-accent-crimson) 0%, #a33030 100%);
+  border-color: transparent;
+}
+.error .toastIcon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* ==========================================
+   FENÊTRE DE CONFIRMATION
+   ========================================== */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  background: var(--color-bg-overlay);
+  backdrop-filter: blur(8px);
+  animation: fadeIn var(--transition-fast) ease;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 380px;
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+  text-align: center;
+  animation: scaleIn var(--transition-spring) forwards;
+}
+
+.dialogTitle {
+  font-size: 1.2rem;
+  margin-bottom: var(--space-sm);
+}
+
+.dialogMessage {
+  color: var(--color-text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.dialogActions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+.dialogActions > * {
+  flex: 1;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}

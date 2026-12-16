@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { releaseOwnedCardsToStock, withTransaction } from '@/lib/game';
 import { UserStatus, UserRole } from '@prisma/client';
 
 async function requireAdmin() {
@@ -77,14 +78,17 @@ export async function DELETE(req: NextRequest) {
   if (userId === auth.user.id) return NextResponse.json({ error: 'Impossible de se supprimer soi-même' }, { status: 400 });
   const target = await prisma.user.findUnique({ where: { id: userId } });
   if (!target) return NextResponse.json({ error: 'Non trouvé' }, { status: 404 });
-  await prisma.$transaction(async (tx) => {
+  const released = await withTransaction(async (tx) => {
+    // Ses exemplaires retournent au stock avant d'être effacés : ses numéros redeviennent tirables.
+    const n = await releaseOwnedCardsToStock(tx, userId);
     await tx.userCard.deleteMany({ where: { ownerId: userId } });
     await tx.boosterPack.deleteMany({ where: { ownerId: userId } });
     await tx.session.deleteMany({ where: { userId } });
     await tx.account.deleteMany({ where: { userId } });
     await tx.user.delete({ where: { id: userId } });
+    return n;
   });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, released });
 }
 
 export async function POST(req: NextRequest) {
@@ -93,19 +97,18 @@ export async function POST(req: NextRequest) {
   const { userId, action } = await req.json();
   if (!userId || action !== 'reset') return NextResponse.json({ error: 'action reset requis' }, { status: 400 });
   if (userId === auth.user.id) return NextResponse.json({ error: 'Impossible de se reset soi-même' }, { status: 400 });
-  // reset: supprime cartes + boosters, dust 0, remet PENDING?
-  await prisma.$transaction(async (tx) => {
-    // libère les stocks limités : décrémente currentSupply pour chaque variante possédée
-    const cards = await tx.userCard.findMany({ where: { ownerId: userId, isDusted: false }, select: { cardId: true, pulledRarity: true } });
-    for (const c of cards) {
-      await tx.cardScarcity.updateMany({
-        where: { cardId: c.cardId, rarity: c.pulledRarity as any },
-        data: { currentSupply: { decrement: 1 } },
-      });
-    }
+  // reset : cartes rendues au stock puis supprimées, boosters supprimés, poussière à 0 (le statut ne change pas)
+  const released = await withTransaction(async (tx) => {
+    const n = await releaseOwnedCardsToStock(tx, userId);
     await tx.userCard.deleteMany({ where: { ownerId: userId } });
     await tx.boosterPack.deleteMany({ where: { ownerId: userId } });
     await tx.user.update({ where: { id: userId }, data: { dustBalance: 0 } });
+    // Ses offres en attente portent sur des cartes qui n'existent plus : on les annule.
+    await tx.trade.updateMany({
+      where: { status: 'PENDING', OR: [{ fromUserId: userId }, { toUserId: userId }] },
+      data: { status: 'CANCELLED', decidedAt: new Date() },
+    });
+    return n;
   });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, released });
 }
