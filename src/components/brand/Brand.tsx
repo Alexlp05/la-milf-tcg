@@ -1,58 +1,63 @@
 import { useId } from 'react';
 
 /*
- * Identité visuelle : le logo (une carte aux écailles roses du maillot sur blanc, médaillon au M)
- * et le dos de carte du jeu. Dessinés en SVG ; les couleurs sont celles de l'image elle-même,
- * comme dans un fichier .svg (le favicon src/app/icon.svg reprend le même dessin).
+ * Identité visuelle « Le Casier » : le logo (une carte inclinée aux écailles du maillot, médaillon au M)
+ * passé en tubes néon, et le dos de carte du jeu, même dessin. Dessinés en SVG ; les couleurs sont celles
+ * de l'image elle-même, comme dans un fichier .svg (src/app/icon.svg reprend le même dessin).
  */
 
 const M_PATH = 'M0 30V0h9l11 14L31 0h9v30h-8V12L20 27 8 12v18z';
 const SPARK_PATH = 'M0-6 1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z';
 const scalesPath = (s: number) => `M0 ${s / 2}a${s / 2} ${s / 2} 0 0 1 ${s} 0M-${s / 2} ${s}a${s / 2} ${s / 2} 0 0 1 ${s} 0M${s / 2} ${s}a${s / 2} ${s / 2} 0 0 1 ${s} 0`;
 
-const INK = '#1a1612';
-const ROSE_LINE = '#eba5a5';
-const ROSE_DARK = '#d98a8f';
-const CREAM = '#fffaf3';
-const FABRIC = '#fffafa';
+const INK = '#0b0c10';
+const NIGHT = '#1c1f2c';
+const PINK = '#ff3d8b';
+const PINK_LIGHT = '#ff8fbd';
+const CYAN = '#33e1ff';
+const YELLOW = '#ffe34d';
 
 /** Identifiants uniques par instance : plusieurs logos ou dos sur une même page ne se marchent pas dessus. */
 function useSvgId() {
   return useId().replace(/[^\w-]/g, '');
 }
 
-function GoldGradient({ id }: { id: string }) {
+/** Halo d'un tube néon : le trait flouté deux fois sous le trait net. */
+function NeonGlow({ id }: { id: string }) {
   return (
-    <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stopColor="#f5e6a3" />
-      <stop offset=".45" stopColor="#c9a84c" />
-      <stop offset="1" stopColor="#8b7634" />
-    </linearGradient>
+    <filter id={id} x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
   );
 }
 
-function Scales({ id, size, fill, stroke, strokeWidth, opacity = 1 }: { id: string; size: number; fill?: string; stroke: string; strokeWidth: number; opacity?: number }) {
+/** Écailles du maillot en fil cyan sur fond de nuit. */
+function Scales({ id, size }: { id: string; size: number }) {
   return (
     <pattern id={id} width={size} height={size} patternUnits="userSpaceOnUse">
-      {fill && <rect width={size} height={size} fill={fill} />}
-      <path d={scalesPath(size)} fill="none" stroke={stroke} strokeWidth={strokeWidth} opacity={opacity} />
+      <rect width={size} height={size} fill={NIGHT} />
+      <path d={scalesPath(size)} fill="none" stroke={CYAN} strokeOpacity=".4" strokeWidth={size / 9} />
     </pattern>
   );
 }
 
-/** Le dessin du logo dans un repère 64×64 (l'éclat est omis quand le logo est déjà entouré d'éclats). */
-function LogoMark({ gold, scales, spark = true }: { gold: string; scales: string; spark?: boolean }) {
+/** Le dessin du logo dans un repère 64×64 : carte inclinée, cadre et médaillon en néon rose, M en néon clair. */
+function LogoMark({ scales, glow }: { scales: string; glow: string }) {
+  const neon = `url(#${glow})`;
   return (
-    <>
-      <g transform="rotate(-8 32 32)">
-        <rect x="13" y="4" width="38" height="56" rx="6" fill={INK} />
-        <rect x="16.5" y="7.5" width="31" height="49" rx="4" fill={`url(#${scales})`} />
-        <rect x="16.5" y="7.5" width="31" height="49" rx="4" fill="none" stroke={`url(#${gold})`} strokeWidth="1.8" />
-        <circle cx="32" cy="32" r="11.5" fill={INK} stroke={`url(#${gold})`} strokeWidth="2" />
-        <path d={M_PATH} transform="translate(25 27.5) scale(.35)" fill={`url(#${gold})`} />
-      </g>
-      {spark && <path d={SPARK_PATH} transform="translate(56 9) scale(.85)" fill="#f5e6a3" stroke="#8b7634" strokeWidth=".6" />}
-    </>
+    <g transform="rotate(-8 32 32)">
+      <rect x="11.5" y="2.5" width="41" height="59" rx="7" fill={INK} />
+      <rect x="15.5" y="6.5" width="33" height="51" rx="4.5" fill={`url(#${scales})`} />
+      <rect x="15.5" y="6.5" width="33" height="51" rx="4.5" fill="none" stroke={PINK} strokeWidth="2.6" filter={neon} />
+      <circle cx="32" cy="32" r="14.2" fill={INK} />
+      <circle cx="32" cy="32" r="12.4" fill={INK} stroke={PINK} strokeWidth="2.6" filter={neon} />
+      <path d={M_PATH} transform="translate(24.5 26.4) scale(.375)" fill="none" stroke={PINK_LIGHT} strokeWidth="3.6" strokeLinejoin="round" filter={neon} />
+    </g>
   );
 }
 
@@ -62,7 +67,8 @@ export function Logo({ size = 32, title, className }: { size?: number; title?: s
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="-2 -4 70 70"
+      overflow="visible"
       className={className}
       role={title ? 'img' : undefined}
       aria-label={title}
@@ -70,65 +76,45 @@ export function Logo({ size = 32, title, className }: { size?: number; title?: s
       focusable="false"
     >
       <defs>
-        <GoldGradient id={`${id}g`} />
-        <Scales id={`${id}s`} size={6} fill={FABRIC} stroke={ROSE_LINE} strokeWidth={0.5} />
+        <Scales id={`${id}s`} size={6} />
+        <NeonGlow id={`${id}n`} />
       </defs>
-      <LogoMark gold={`${id}g`} scales={`${id}s`} />
+      <LogoMark scales={`${id}s`} glow={`${id}n`} />
+      <path d={SPARK_PATH} transform="translate(56 7) scale(1.45)" fill={YELLOW} stroke={INK} strokeWidth="1" />
     </svg>
   );
 }
 
 /**
- * Dos de carte : le tissu du maillot (écailles roses sur blanc), filets or et rose,
- * médaillon au logo. Remplit son conteneur (ratio 5:7). `bare` retire le nom du jeu,
+ * Dos de carte : écailles du maillot dans la nuit, cadre en néon rose, médaillon cyan au logo,
+ * enseigne « La Milf ». Remplit son conteneur (ratio 5:7). `bare` retire l'enseigne,
  * quand on superpose des infos en bas de la carte.
  */
 export function CardBackArt({ className, bare = false }: { className?: string; bare?: boolean }) {
   const id = useSvgId();
-  const gold = `url(#${id}g)`;
+  const neon = `url(#${id}n)`;
   return (
     <svg viewBox="0 0 140 196" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true" focusable="false">
       <defs>
-        <GoldGradient id={`${id}g`} />
-        <Scales id={`${id}s`} size={6} fill={FABRIC} stroke={ROSE_LINE} strokeWidth={0.5} />
-        <Scales id={`${id}f`} size={14} fill={FABRIC} stroke={ROSE_LINE} strokeWidth={0.9} />
-        <radialGradient id={`${id}h`} cx=".5" cy=".45" r=".5">
-          <stop offset="0" stopColor={CREAM} stopOpacity=".95" />
-          <stop offset="1" stopColor={CREAM} stopOpacity="0" />
+        <Scales id={`${id}s`} size={6} />
+        <Scales id={`${id}f`} size={14} />
+        <NeonGlow id={`${id}n`} />
+        <radialGradient id={`${id}r`} cx=".5" cy=".44" r=".55">
+          <stop offset="0" stopColor={PINK} stopOpacity=".35" />
+          <stop offset="1" stopColor="#000" stopOpacity=".5" />
         </radialGradient>
       </defs>
       <rect width="140" height="196" fill={`url(#${id}f)`} />
-      <rect width="140" height="196" fill={`url(#${id}h)`} />
-      <rect x="5" y="5" width="130" height="186" rx="8" fill="none" stroke={gold} strokeWidth="3" />
-      <rect x="9.5" y="9.5" width="121" height="177" rx="5.5" fill="none" stroke={ROSE_DARK} strokeWidth="1" opacity=".8" />
-      <circle cx="70" cy="88" r="34" fill={CREAM} stroke={gold} strokeWidth="3" />
-      <circle cx="70" cy="88" r="29.5" fill="none" stroke={ROSE_DARK} strokeWidth=".8" opacity=".8" />
-      <g transform="translate(45 63) scale(.78125)">
-        <LogoMark gold={`${id}g`} scales={`${id}s`} spark={false} />
+      <rect width="140" height="196" fill={`url(#${id}r)`} />
+      <rect x="8" y="8" width="124" height="180" rx="8" fill="none" stroke={PINK} strokeWidth="2.2" filter={neon} />
+      <circle cx="70" cy="86" r="32" fill={INK} stroke={CYAN} strokeWidth="1.6" filter={neon} />
+      <g transform="translate(70 86) scale(.82) translate(-32 -32)">
+        <LogoMark scales={`${id}s`} glow={`${id}n`} />
       </g>
-      <path d={SPARK_PATH} transform="translate(27 36) scale(.9)" fill={gold} stroke="#8b7634" strokeWidth=".5" />
-      <path d={SPARK_PATH} transform="translate(114 132) scale(.7)" fill={gold} stroke="#8b7634" strokeWidth=".5" />
       {!bare && (
-        <>
-          <text
-            x="70"
-            y="146"
-            textAnchor="middle"
-            fontSize="9"
-            fontWeight="800"
-            letterSpacing="2.2"
-            fill={INK}
-            stroke={CREAM}
-            strokeWidth="3"
-            strokeLinejoin="round"
-            paintOrder="stroke"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            LA MILF TCG
-          </text>
-          <path d="M48 154h16M76 154h16" stroke={gold} strokeWidth="1" />
-          <path d="M70 151.5l2.5 2.5-2.5 2.5-2.5-2.5Z" fill={gold} />
-        </>
+        <text x="70" y="156" textAnchor="middle" fontSize="19" fill="#fff7fb" filter={neon} style={{ fontFamily: 'var(--font-neon)' }}>
+          La Milf
+        </text>
       )}
     </svg>
   );

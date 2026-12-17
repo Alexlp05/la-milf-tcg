@@ -1,27 +1,55 @@
-.shopPage{ min-height:100dvh; background:var(--color-bg-primary); }
-.header{ display:flex; align-items:center; gap:12px; padding:16px 20px; background:rgba(255,255,255,0.9); border-bottom:1px solid color-mix(in srgb, var(--color-text-primary) 8%, transparent); position:sticky; top:0; z-index:10; backdrop-filter:blur(8px); }
-.backBtn{ width:40px; height:40px; border-radius:50%; background:var(--color-bg-secondary); display:flex; align-items:center; justify-content:center; border:1px solid transparent; }
-.backBtn:hover{ background:white; border-color:color-mix(in srgb, var(--color-accent-gold) 30%, transparent); }
-.headerTitle{ flex:1; font-family:var(--font-display); font-weight:800; font-size:1.2rem; }
-.dustBadge{ background:linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 15%, transparent), color-mix(in srgb, var(--color-accent-gold) 5%, transparent)); padding:6px 14px; border-radius:999px; font-weight:700; color:var(--color-accent-gold-dark); }
-.content{ max-width:900px; margin:0 auto; padding:24px; }
-.hint{ color:var(--color-text-secondary); margin-bottom:20px; }
-.grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-@media(max-width:640px){ .grid{ grid-template-columns:1fr; } }
-.shopCard{ background:white; border-radius:16px; padding:20px; border:1px solid color-mix(in srgb, var(--color-text-primary) 6%, transparent); box-shadow:var(--shadow-card); display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; }
-.shopCard h3{ font-family:var(--font-display); font-weight:800; }
-.shopCard p{ font-size:0.85rem; color:var(--color-text-secondary); min-height:36px; }
-.cardIcon{ font-size:2.6rem; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.1)); }
-.price{ font-family:var(--font-display); font-weight:800; font-size:1.3rem; color:var(--color-accent-gold-dark); margin:8px 0; }
-.buyBtn{ width:100%; padding:10px; }
-.buyBtn:disabled{ opacity:0.5; cursor:not-allowed; }
-.premium{ background:linear-gradient(135deg, rgba(155,89,182,0.08), rgba(255,215,0,0.06)); border-color:rgba(155,89,182,0.18); }
-.standard{ background:linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 6%, transparent), white); }
-.actions{ display:flex; gap:12px; justify-content:center; margin-top:24px; flex-wrap:wrap; }
-.linkBtn{ padding:8px 16px; border:1px solid color-mix(in srgb, var(--color-accent-gold) 25%, transparent); border-radius:999px; background:white; font-weight:600; }
-.linkBtn:hover{ border-color:var(--color-accent-gold); }
-.odds{ display:block; margin-top:6px; font-size:0.78rem; font-weight:600; color:var(--color-accent-gold-dark); }
-.shopCard .pity{ min-height:0; font-size:0.75rem; color:var(--color-text-muted); }
-.note{ margin-top:16px; text-align:center; font-size:0.75rem; color:var(--color-text-muted); }
+/* Boutique — DA « Le Casier » : le guichet des scellés. */
+.shopPage { min-height: 100dvh; padding-bottom: var(--space-2xl); }
+.header {
+  display: flex; align-items: center; gap: 12px; padding: 10px var(--space-md);
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(19, 20, 28, 0.86); backdrop-filter: blur(10px);
+  border-bottom: 3px solid var(--ink); box-shadow: 0 2px 0 rgba(255, 61, 139, 0.35);
+}
+.backBtn {
+  width: 42px; height: 42px; flex-shrink: 0; display: grid; place-items: center;
+  background: var(--night-2); border: 3px solid var(--ink); border-radius: 12px;
+  box-shadow: var(--ink-ring), 2px 3px 0 var(--ink); --if: var(--paper);
+}
+.backBtn:hover { transform: translateX(-2px); }
+.headerTitle { flex: 1; font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; text-shadow: 2px 2px 0 var(--ink); }
+.dustBadge {
+  display: flex; align-items: center; gap: 3px; padding: 2px 12px 2px 4px;
+  background: var(--ink); border: 2px solid var(--night-line); border-radius: 999px;
+  font-family: var(--font-neon); font-size: 1rem; color: #fff; text-shadow: 0 0 8px var(--neon-yellow);
+  --if: var(--neon-yellow); --acc: var(--neon-yellow);
+}
+.content { max-width: 900px; margin: 0 auto; padding: var(--space-lg) var(--space-md); }
+.hint { font-family: var(--font-type); color: var(--color-text-secondary); margin-bottom: 22px; font-size: 0.92rem; }
+.hintLink { color: var(--neon-cyan); text-decoration: underline; text-underline-offset: 3px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
 
-.hintLink { text-decoration: underline; }
+.shopCard {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  padding: 18px 18px 20px; background: var(--night); border: 3px solid var(--ink); border-radius: 16px;
+  box-shadow: var(--ink-ring), var(--shadow-card);
+}
+.shopCard h3 { font-weight: 400; font-size: 1.15rem; text-shadow: 2px 2px 0 var(--ink); }
+.shopCard p { font-size: 0.85rem; font-weight: 600; color: var(--color-text-secondary); min-height: 36px; line-height: 1.4; }
+.cardIcon { transform: rotate(-6deg); filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, 0.55)); margin: 2px 0 4px; }
+.standard { background: radial-gradient(circle at 50% 22%, rgba(255, 61, 139, 0.24), transparent 55%), var(--night); }
+.premium {
+  background: radial-gradient(circle at 50% 22%, rgba(255, 227, 77, 0.2), transparent 55%), var(--night);
+  box-shadow: var(--ink-ring), 0 0 0 2px rgba(255, 227, 77, 0.55), 0 0 22px rgba(255, 227, 77, 0.25), var(--shadow-card);
+}
+.price {
+  display: flex; align-items: center; gap: 4px; margin: 6px 0;
+  font-family: var(--font-neon); font-size: 1.9rem; line-height: 1; color: #fff; text-shadow: 0 0 8px var(--neon-yellow), 0 0 18px var(--neon-yellow);
+  --if: var(--neon-yellow); --acc: var(--neon-yellow);
+}
+.buyBtn { width: 100%; }
+.odds { display: block; margin-top: 6px; font-family: var(--font-type); font-size: 0.78rem; font-weight: 400; color: var(--kraft); }
+.shopCard .pity {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 3px 10px;
+  background: var(--neon-yellow); color: var(--ink); font-family: var(--font-type); font-weight: 400; font-size: 0.74rem;
+  transform: rotate(-1.5deg); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); --if: var(--paper); --acc: var(--stamp);
+}
+.note { margin-top: 18px; text-align: center; font-family: var(--font-type); font-size: 0.78rem; color: var(--color-text-muted); }
+.actions { display: flex; gap: 12px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+.linkBtn { composes: btn btn-secondary btn-sm from global; }

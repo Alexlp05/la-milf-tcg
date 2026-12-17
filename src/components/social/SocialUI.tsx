@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import CardFrame, { LockedCardFrame, type CardRarity, type CardType } from '@/components/card/CardFrame';
 import { CardBackArt, Logo } from '@/components/brand/Brand';
+import { Icon } from '@/components/ui/Icon';
 import { RARITY_LABELS } from '@/lib/game-constants';
 import type { CardView, PlayerRef } from '@/lib/social-types';
 import styles from './social.module.css';
@@ -17,7 +18,7 @@ export function PageHeader({ title, right, back = '/' }: { title: ReactNode; rig
   const router = useRouter();
   return (
     <header className={styles.header}>
-      <button className={styles.backBtn} onClick={() => router.push(back)} aria-label="Retour">←</button>
+      <button className={styles.backBtn} onClick={() => router.push(back)} aria-label="Retour"><Icon name="back" size={22} /></button>
       <h1 className={styles.headerTitle}>{title}</h1>
       {right}
     </header>

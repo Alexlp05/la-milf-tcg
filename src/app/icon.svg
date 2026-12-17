@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -4 70 70">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5e6a3"/><stop offset=".45" stop-color="#c9a84c"/><stop offset="1" stop-color="#8b7634"/></linearGradient>
-    <pattern id="s" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fffafa"/><path d="M0 3a3 3 0 0 1 6 0M-3 6a3 3 0 0 1 6 0M3 6a3 3 0 0 1 6 0" fill="none" stroke="#eba5a5" stroke-width=".5"/></pattern>
+    <pattern id="s" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#1c1f2c"/><path d="M0 3a3 3 0 0 1 6 0M-3 6a3 3 0 0 1 6 0M3 6a3 3 0 0 1 6 0" fill="none" stroke="#33e1ff" stroke-opacity=".4" stroke-width=".67"/></pattern>
+    <filter id="n" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <g transform="rotate(-8 32 32)">
-    <rect x="13" y="4" width="38" height="56" rx="6" fill="#1a1612"/>
-    <rect x="16.5" y="7.5" width="31" height="49" rx="4" fill="url(#s)"/>
-    <rect x="16.5" y="7.5" width="31" height="49" rx="4" fill="none" stroke="url(#g)" stroke-width="1.8"/>
-    <circle cx="32" cy="32" r="11.5" fill="#1a1612" stroke="url(#g)" stroke-width="2"/>
-    <path d="M0 30V0h9l11 14L31 0h9v30h-8V12L20 27 8 12v18z" transform="translate(25 27.5) scale(.35)" fill="url(#g)"/>
+    <rect x="11.5" y="2.5" width="41" height="59" rx="7" fill="#0b0c10"/>
+    <rect x="15.5" y="6.5" width="33" height="51" rx="4.5" fill="url(#s)"/>
+    <rect x="15.5" y="6.5" width="33" height="51" rx="4.5" fill="none" stroke="#ff3d8b" stroke-width="2.6" filter="url(#n)"/>
+    <circle cx="32" cy="32" r="14.2" fill="#0b0c10"/>
+    <circle cx="32" cy="32" r="12.4" fill="#0b0c10" stroke="#ff3d8b" stroke-width="2.6" filter="url(#n)"/>
+    <path d="M0 30V0h9l11 14L31 0h9v30h-8V12L20 27 8 12v18z" transform="translate(24.5 26.4) scale(.375)" fill="none" stroke="#ff8fbd" stroke-width="3.6" stroke-linejoin="round" filter="url(#n)"/>
   </g>
-  <path d="M0-6 1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z" transform="translate(56 9) scale(.85)" fill="#f5e6a3" stroke="#8b7634" stroke-width=".6"/>
+  <path d="M0-6 1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z" transform="translate(56 7) scale(1.45)" fill="#ffe34d" stroke="#0b0c10" stroke-width="1"/>
 </svg>

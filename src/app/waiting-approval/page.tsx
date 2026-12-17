@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Icon } from '@/components/ui/Icon';
 import styles from '../login/login.module.css';
 
 export default function WaitingApprovalPage() {
@@ -28,8 +29,8 @@ export default function WaitingApprovalPage() {
       <div className={`${styles.floatingCard} ${styles.floatingCard2}`} />
       <div className={`${styles.floatingCard} ${styles.floatingCard3}`} />
 
-      <div className={`${styles.pendingCard} surface-elevated`}>
-        <div className={styles.pendingIcon}>⏳</div>
+      <div className={`${styles.pendingCard} kraft`} data-tab="Dossier en attente">
+        <div className={styles.pendingIcon}><Icon name="hourglass" size={44} /></div>
         <h1 className={styles.pendingTitle}>Compte en attente</h1>
         <p className={styles.pendingText}>
           Ton inscription est bien prise en compte. Un admin doit valider ton compte avant que tu puisses

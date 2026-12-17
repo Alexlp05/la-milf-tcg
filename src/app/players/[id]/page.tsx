@@ -7,6 +7,7 @@ import { CardTile, PageHeader, PlayerAvatar, RarityChip, mintLabel } from '@/com
 import social from '@/components/social/social.module.css';
 import { useApi } from '@/components/social/useApi';
 import { useFeedback } from '@/components/ui/Feedback';
+import { Icon } from '@/components/ui/Icon';
 import { RARITY_ORDER } from '@/lib/game-constants';
 import { SHOWCASE_SIZE, type PlayerProfile } from '@/lib/social-types';
 import styles from '../players.module.css';
@@ -77,13 +78,13 @@ export default function PlayerPage() {
           <h2 className={styles.heroName}>{player.name}</h2>
           <span className={styles.heroSince}>Dans la bande depuis {new Date(profile.joinedAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</span>
           <div className={styles.ranks}>
-            <Link href="/leaderboard" className={styles.rankPill}>🏆 {ordinal(stats.collectionRank)} en collection</Link>
-            <Link href="/leaderboard?tab=prestige" className={styles.rankPill}>💎 {ordinal(stats.prestigeRank)} en prestige</Link>
+            <Link href="/leaderboard" className={styles.rankPill}><Icon name="crown" size={18} /> {ordinal(stats.collectionRank)} en collection</Link>
+            <Link href="/leaderboard?tab=prestige" className={styles.rankPill}><Icon name="diamond" size={18} /> {ordinal(stats.prestigeRank)} en prestige</Link>
           </div>
           <div className={styles.heroActions}>
             {isMe
               ? <button className="btn btn-secondary btn-sm" onClick={startEditing}>Modifier ma vitrine</button>
-              : <Link href={`/trades?with=${player.id}`} className="btn btn-primary btn-sm">🤝 Proposer un échange</Link>}
+              : <Link href={`/trades?with=${player.id}`} className="btn btn-primary btn-sm"><Icon name="trade" size={20} /> Proposer un échange</Link>}
           </div>
         </section>
 
@@ -111,7 +112,7 @@ export default function PlayerPage() {
             ))}
             {Array.from({ length: SHOWCASE_SIZE - profile.showcase.length }, (_, i) => (
               isMe
-                ? <button key={i} className={`${styles.slot} ${styles.slotButton}`} onClick={startEditing}>＋ Ajouter une carte</button>
+                ? <button key={i} className={`${styles.slot} ${styles.slotButton}`} onClick={startEditing}><Icon name="plus" size={26} />Ajouter une carte</button>
                 : <div key={i} className={styles.slot}>Emplacement libre</div>
             ))}
           </div>
@@ -123,7 +124,7 @@ export default function PlayerPage() {
             <div className={styles.families}>
               {profile.families.map((f) => (
                 <div key={f.family} className={`${styles.family} ${f.owned === f.total ? styles.familyDone : ''}`}>
-                  <strong>{f.owned === f.total && '🏅 '}{f.family}</strong>
+                  <strong>{f.owned === f.total && <Icon name="medal" size={18} />}{f.family}</strong>
                   <span>{f.owned}/{f.total}</span>
                   <div className={styles.bar} role="progressbar" aria-valuenow={f.owned} aria-valuemin={0} aria-valuemax={f.total} aria-label={f.family}>
                     <i style={{ width: `${(f.owned / f.total) * 100}%` }} />

@@ -7,6 +7,7 @@ import { CardTile, PageHeader, PlayerAvatar, mintLabel } from '@/components/soci
 import social from '@/components/social/social.module.css';
 import { useApi } from '@/components/social/useApi';
 import { useFeedback } from '@/components/ui/Feedback';
+import { Icon } from '@/components/ui/Icon';
 import { RARITY_LABELS, RARITY_ORDER } from '@/lib/game-constants';
 import type { CardView, CollectionGroup, LeaderboardEntry, PlayerProfile, PlayerRef, TradeView } from '@/lib/social-types';
 import styles from './trades.module.css';
@@ -45,7 +46,7 @@ function CardPicker({ picks, selected, onSelect, gift }: {
       <div className={social.cardGrid}>
         {gift && rarity === 'ALL' && (
           <button type="button" className={`${styles.gift} ${styles.giftBtn} ${gift.selected ? styles.giftSelected : ''}`} onClick={gift.onSelect} aria-pressed={gift.selected}>
-            <span>🎁</span>Rien en retour : c’est un cadeau
+            <Icon name="gift" size={40} />Rien en retour : c’est un cadeau
           </button>
         )}
         {shown.map((p) => (
@@ -63,9 +64,9 @@ function Side({ label, item }: { label: string; item: TradeView['offered'] | 'gi
   return (
     <div className={styles.side}>
       <span className={styles.sideLabel}>{label}</span>
-      {item === 'gift' ? <div className={styles.gift}><span>🎁</span>Rien</div>
+      {item === 'gift' ? <div className={styles.gift}><Icon name="gift" size={40} />Rien</div>
         : item ? <CardTile card={item.card} rarity={item.rarity} mintNumber={item.mintNumber} maxMint={item.maxMint} />
-        : <div className={styles.gift}><span>🗑️</span>Carte disparue</div>}
+        : <div className={styles.gift}><Icon name="trash" size={40} />Carte disparue</div>}
     </div>
   );
 }
@@ -223,7 +224,7 @@ function Trades() {
           </>
         ) : (
           <>
-            <button className={`btn btn-primary btn-lg ${styles.newBtn}`} onClick={openComposer}>🤝 Proposer un échange</button>
+            <button className={`btn btn-primary btn-lg ${styles.newBtn}`} onClick={openComposer}><Icon name="trade" size={26} /> Proposer un échange</button>
 
             <div className={social.tabs} role="tablist">
               {([['incoming', 'Reçues'], ['outgoing', 'Envoyées'], ['history', 'Historique']] as const).map(([id, label]) => (
@@ -235,7 +236,7 @@ function Trades() {
 
             {loading ? <div className={social.center}><div className="spinner" /></div>
               : !lists[tab].length ? (
-                <p className={`${social.muted} ${social.center}`}>
+                <p className={`${social.center} ${styles.empty}`}>
                   {tab === 'incoming' ? 'Aucune offre reçue pour l’instant.' : tab === 'outgoing' ? 'Aucune offre en attente.' : 'Aucun échange terminé.'}
                 </p>
               ) : (
@@ -251,7 +252,7 @@ function Trades() {
                           <PlayerAvatar player={other} size={40} />
                           <div className={styles.tradeWho}>
                             {t.direction === 'incoming'
-                              ? <><Link href={`/players/${other.id}`}>{other.name}</Link> {isGift ? 't’offre une carte 🎁' : 'te propose un échange'}</>
+                              ? <><Link href={`/players/${other.id}`}>{other.name}</Link> {isGift ? 't’offre une carte' : 'te propose un échange'}</>
                               : <>Tu proposes à <Link href={`/players/${other.id}`}>{other.name}</Link></>}
                             <small>{new Date(t.decidedAt ?? t.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</small>
                           </div>

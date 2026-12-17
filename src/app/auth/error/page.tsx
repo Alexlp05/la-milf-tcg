@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { Icon } from '@/components/ui/Icon';
 import styles from '../../login/login.module.css';
 
 const MESSAGES: Record<string, { title: string; description: string }> = {
@@ -29,8 +30,8 @@ function AuthErrorContent() {
   const msg = MESSAGES[error || 'Default'] || MESSAGES.Default;
 
   return (
-    <div className={`${styles.pendingCard} surface-elevated`}>
-      <div className={styles.pendingIcon}>🚫</div>
+    <div className={`${styles.pendingCard} kraft`} data-tab="Accès refusé">
+      <div className={styles.pendingIcon}><Icon name="ban" size={44} /></div>
       <h1 className={styles.pendingTitle}>{msg.title}</h1>
       <p className={styles.pendingText}>{msg.description}</p>
       <Link href="/login" className="btn btn-primary btn-lg btn-block">

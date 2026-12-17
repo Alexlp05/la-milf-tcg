@@ -1,15 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState, type CSSProperties } from 'react';
 import { PageHeader, PlayerAvatar } from '@/components/social/SocialUI';
 import social from '@/components/social/social.module.css';
 import { useApi } from '@/components/social/useApi';
+import { Icon } from '@/components/ui/Icon';
 import type { LeaderboardEntry } from '@/lib/social-types';
 import styles from '../players/players.module.css';
 
 type Tab = 'collection' | 'prestige';
-const MEDALS = ['🥇', '🥈', '🥉'];
+/** Couleur de la médaille des trois premiers. */
+const MEDALS = ['var(--medal-gold)', 'var(--medal-silver)', 'var(--medal-bronze)'];
 
 export default function LeaderboardPage() {
   // useSearchParams exige une frontière Suspense (Next 16).
@@ -32,8 +34,8 @@ function Leaderboard() {
       <PageHeader title="Classement" />
       <div className={social.content}>
         <div className={social.tabs} role="tablist">
-          <button role="tab" aria-selected={tab === 'collection'} className={`${social.tab} ${tab === 'collection' ? social.tabActive : ''}`} onClick={() => setTab('collection')}>🏆 Collection</button>
-          <button role="tab" aria-selected={tab === 'prestige'} className={`${social.tab} ${tab === 'prestige' ? social.tabActive : ''}`} onClick={() => setTab('prestige')}>💎 Prestige</button>
+          <button role="tab" aria-selected={tab === 'collection'} className={`${social.tab} ${tab === 'collection' ? social.tabActive : ''}`} onClick={() => setTab('collection')}><Icon name="crown" size={20} /> Collection</button>
+          <button role="tab" aria-selected={tab === 'prestige'} className={`${social.tab} ${tab === 'prestige' ? social.tabActive : ''}`} onClick={() => setTab('prestige')}><Icon name="diamond" size={20} /> Prestige</button>
         </div>
         <p className={styles.podiumNote}>
           {tab === 'collection'
@@ -47,7 +49,7 @@ function Leaderboard() {
             <div className={styles.board}>
               {rows.map(({ p, rank }) => (
                 <Link key={p.player.id} href={`/players/${p.player.id}`} className={`${styles.row} ${p.player.id === data.me ? styles.rowMe : ''}`}>
-                  <span className={styles.rank} aria-label={`${rank}e`}>{MEDALS[rank - 1] ?? rank}</span>
+                  <span className={styles.rank} aria-label={`${rank}e`}>{MEDALS[rank - 1] ? <Icon name="medal" size={34} style={{ '--if2': MEDALS[rank - 1] } as CSSProperties} /> : rank}</span>
                   <PlayerAvatar player={p.player} size={40} />
                   <span className={styles.rowName}>
                     <strong>{p.player.name}{p.player.id === data.me && ' (toi)'}</strong>

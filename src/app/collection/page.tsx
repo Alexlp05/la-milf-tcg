@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import styles from './collection.module.css';
 import CardFrame, { CardData, CardRarity, CardType, LockedCardFrame } from '@/components/card/CardFrame';
 import { useFeedback } from '@/components/ui/Feedback';
+import { Icon, type IconName } from '@/components/ui/Icon';
 
 /** Ce que l'API dévoile d'une carte de l'album : rien d'autre tant qu'elle n'est pas possédée. */
 interface AlbumCard { id: string; type: CardType; family: string | null }
@@ -39,7 +40,7 @@ function CraftPanel({ cardId, costs, dust, stock, ownedQty, crafting, error, onC
   return (
     <div className={styles.craftSection}>
       <div className={styles.craftHeader}>
-        <span>🔨 FABRIQUER</span>
+        <span className={styles.craftTitle}><Icon name="hammer" size={20} /> Atelier</span>
         <span className={styles.craftBalance}>Solde : {dust}✨</span>
       </div>
       {RARITY_ORDER.map(rarity => {
@@ -76,12 +77,12 @@ function CraftPanel({ cardId, costs, dust, stock, ownedQty, crafting, error, onC
   );
 }
 
-const TYPE_FILTERS: { id: CardType; label: string; icon: string }[] = [
-  { id: 'PERSONNAGE', label: 'Persos', icon: '👤' },
-  { id: 'LIEU', label: 'Lieux', icon: '📍' },
-  { id: 'OBJET', label: 'Objets', icon: '🎒' },
-  { id: 'SOUVENIR', label: 'Souvenirs', icon: '💭' },
-  { id: 'REFERENCE', label: 'Refs', icon: '📖' },
+const TYPE_FILTERS: { id: CardType; label: string; icon: IconName }[] = [
+  { id: 'PERSONNAGE', label: 'Persos', icon: 'profile' },
+  { id: 'LIEU', label: 'Lieux', icon: 'pin' },
+  { id: 'OBJET', label: 'Objets', icon: 'bag' },
+  { id: 'SOUVENIR', label: 'Souvenirs', icon: 'bubble' },
+  { id: 'REFERENCE', label: 'Refs', icon: 'lore' },
 ];
 const RARITY_FILTERS: { id: CardRarity; label: string }[] = [
   { id: 'COMMUNE', label: 'Commune' },
@@ -210,12 +211,12 @@ export default function CollectionPage() {
     }catch(e:any){ toast.error(e.message || 'Recyclage impossible'); } finally{ setDusting(null); }
   };
 
-  if(loading) return <main className={styles.collectionPage}><header className={styles.header}><button className={styles.backBtn} onClick={()=>router.push('/')}>←</button><div className={styles.headerTitle}>Ma Collection</div></header><div className={styles.loading}>Chargement...</div></main>;
+  if(loading) return <main className={styles.collectionPage}><header className={styles.header}><button className={styles.backBtn} onClick={()=>router.push('/')} aria-label="Retour à l'accueil"><Icon name="back" size={22} /></button><div className={styles.headerTitle}>Collection</div></header><div className={styles.loading}>Chargement...</div></main>;
 
   return (
     <main className={styles.collectionPage}>
       <header className={styles.header}>
-        <button className={styles.backBtn} onClick={()=>router.push('/')} aria-label="Retour à l'accueil">←</button>
+        <button className={styles.backBtn} onClick={()=>router.push('/')} aria-label="Retour à l'accueil"><Icon name="back" size={22} /></button>
         <div className={styles.headerTitle}>Collection</div>
         <div className={styles.statsBadge}>{stats.totalInGame - missing.length}/{stats.totalInGame}</div>
       </header>
@@ -223,20 +224,20 @@ export default function CollectionPage() {
       <div className={styles.content}>
         <div className={styles.progressPanel}>
           <div className={styles.progressHead}>
-            <strong>{stats.totalInGame - missing.length} / {stats.totalInGame} cartes</strong><span className={styles.muted}>{stats.totalCards} exemplaires</span>
+            <strong className="tape">{stats.totalInGame - missing.length} / {stats.totalInGame} fichés</strong><span className={styles.muted}>{stats.totalCards} exemplaires</span>
           </div>
           <div className={styles.progressTrack}>
             <div className={styles.progressFill} style={{ width: `${progress}%` }} />
           </div>
           <div className={styles.progressNote}>
-            {missing.length>0 ? <>Manquent : <strong>{missing.map(m=>m.id).join(', ')}</strong></> : <>🎉 Full set !</>}
+            {missing.length>0 ? <>Manquent : <strong>{missing.map(m=>m.id).join(', ')}</strong></> : <>Full set : toute la bande est fichée !</>}
           </div>
         </div>
 
         <div className={styles.viewModes}>
           {(['all','owned','missing'] as ViewMode[]).map(m=>(
             <button key={m} onClick={()=>setViewMode(m)} className={`${styles.filterBtn} ${styles.viewModeBtn} ${viewMode===m?styles.active:''}`}>
-              {m==='all' ? `📚 Album (${stats.totalInGame})` : m==='owned' ? `✅ Possédées (${stats.totalInGame - missing.length})` : `❓ Manquantes (${missing.length})`}
+              {m==='all' ? `Album (${stats.totalInGame})` : m==='owned' ? `Possédées (${stats.totalInGame - missing.length})` : `Manquantes (${missing.length})`}
             </button>
           ))}
         </div>
@@ -268,7 +269,7 @@ export default function CollectionPage() {
           <div className={`${styles.filters} ${styles.filtersTight}`}>
             {TYPE_FILTERS.map(f=> {
               const on = activeTypes.includes(f.id);
-              return <button key={f.id} className={`${styles.filterBtn} ${on?styles.activeInk:''}`} onClick={()=>toggleType(f.id)} aria-pressed={on}>{f.icon} {f.label} {on?'✓':''}</button>
+              return <button key={f.id} className={`${styles.filterBtn} ${on?styles.activeInk:''}`} onClick={()=>toggleType(f.id)} aria-pressed={on}><Icon name={f.icon} size={18} /> {f.label} {on?'✓':''}</button>
             })}
           </div>
         </div>
@@ -301,7 +302,7 @@ export default function CollectionPage() {
                   <div className={styles.lockedWrap}>
                     <LockedCardFrame size="small" bare />
                     <div className={styles.lockedBadge}>
-                      <span aria-hidden="true">🔒</span><span>{c.id}</span>
+                      <Icon name="lock" size={14} /><span>{c.id}</span>
                     </div>
                   </div>
                   <div className={styles.caption}><div className={styles.captionMissing}>???</div><div className={styles.captionMeta}>{c.id}</div></div>
@@ -324,11 +325,11 @@ export default function CollectionPage() {
       {lockedCard && (
         <div className={styles.modalOverlay} onClick={closeModals}>
           <div className={styles.modalContent} onClick={e=>e.stopPropagation()}>
-            <button className={styles.closeBtn} onClick={closeModals}>✕</button>
+            <button className={styles.closeBtn} onClick={closeModals} aria-label="Fermer"><Icon name="close" size={18} /></button>
             <div className={styles.modalCardSide}>
               <div className={styles.lockedPreview}>
                 <LockedCardFrame size="large" bare />
-                <div className={styles.lockedVeil}><span className={styles.lockedVeilIcon} aria-hidden="true">🔒</span><span>{lockedCard.id}</span></div>
+                <div className={styles.lockedVeil}><Icon name="lock" size={22} /><span>{lockedCard.id}</span></div>
               </div>
             </div>
             <div className={styles.modalInfoSide}>
@@ -344,14 +345,14 @@ export default function CollectionPage() {
       {selectedCard && (
         <div className={styles.modalOverlay} onClick={closeModals}>
           <div className={styles.modalContent} onClick={e=>e.stopPropagation()}>
-            <button className={styles.closeBtn} onClick={closeModals}>✕</button>
+            <button className={styles.closeBtn} onClick={closeModals} aria-label="Fermer"><Icon name="close" size={18} /></button>
             <div className={styles.modalCardSide}><CardFrame card={selectedCard.card} rarity={selectedCard.rarity} mintNumber={selectedCard.mintNumber??undefined} maxMint={selectedCard.maxMint??undefined} size="large" isFlipped revealPhase="DONE" /></div>
             <div className={styles.modalInfoSide}>
               <span className={styles.infoRarity}>{RARITY_LABELS[selectedCard.rarity]}</span>
               <h2 className={styles.infoTitle}>{selectedCard.card.name}</h2>
               <p className={styles.infoSubtitle}>{selectedCard.card.title} — {selectedCard.card.id}{selectedCard.card.family ? ` · ${selectedCard.card.family}` : ''}</p>
               <div className={styles.actionSection}><div className={styles.actionDesc}>{selectedCard.card.actionDescription}</div><div className={styles.actionScore}>{selectedCard.card.actionValue}</div></div>
-              <div className={styles.loreSection}><div className={styles.loreLabel}>📜 Lore</div><div className={styles.loreText}>{selectedCard.card.loreAlbum}</div></div>
+              <div className={styles.loreSection}><div className={styles.loreLabel}><Icon name="lore" size={20} /> Lore</div><div className={styles.loreText}>{selectedCard.card.loreAlbum}</div></div>
               {selectedCard.quantity>1 && <div className={styles.dustAction}><div className={styles.dustInfo}>x{selectedCard.quantity} — recycler 1 pour {selectedCard.dustValue}✨</div><button className={styles.dustBtn} onClick={()=>handleDust(selectedCard)} disabled={!!dusting}>{dusting?'...':'Recycler 1x'}</button></div>}
               <CraftPanel cardId={selectedCard.card.id} costs={craftCosts} dust={dust} stock={stock} ownedQty={ownedQty} crafting={crafting} error={craftError} onCraft={handleCraft} />
             </div>

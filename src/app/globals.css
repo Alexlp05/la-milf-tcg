@@ -1,103 +1,133 @@
 /* ==========================================
-   LA MILF TCG — Global Design System
-   Style: Élégant, sobre-luxueux, cartoon épique
+   LA MILF TCG — Système de design « Le Casier »
+   Néon de commissariat la nuit, fiches signalétiques, dossiers kraft,
+   traits d'encre épais façon cartoon pour adultes.
+   Les polices viennent de next/font (variables posées sur <html> dans layout.tsx).
    ========================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+/* Propriétés animables des cartes holographiques (lumière et inclinaison) */
+@property --mx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --my { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --rx { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --ry { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 
 /* ==========================================
-   CSS CUSTOM PROPERTIES (Design Tokens)
+   JETONS
    ========================================== */
 :root {
-  /* --- Color Palette: Warm luxury with subtle gold --- */
-  --color-bg-primary: #f8f6f2;
-  --color-bg-secondary: #f0ece4;
-  --color-bg-card: #ffffff;
-  --color-bg-elevated: #fffdf9;
-  --color-bg-overlay: rgba(30, 25, 20, 0.6);
-  /* Fonds sombres des scènes (ouverture de booster, vitrine des cartes) */
-  --color-ink-deep: #110e0c;
-  --color-ink-warm: #2a2318;
-  --color-veil: rgba(17, 14, 12, 0.55);
+  /* --- Palette du Casier --- */
+  --ink: #0b0c10;          /* encre des contours */
+  --asph: #13141c;         /* asphalte (fond) */
+  --night: #1c1f2c;        /* panneaux */
+  --night-2: #262a3b;      /* panneaux en relief */
+  --night-line: #3a3d4f;   /* filet intérieur des panneaux */
+  --neon-pink: #ff3d8b;
+  --neon-cyan: #33e1ff;
+  --neon-yellow: #ffe34d;
+  --kraft: #dcc28f;
+  --kraft-2: #c5a873;
+  --paper: #f4ecd9;
+  --stamp: #d8332a;
+
+  /* Mur de briques du commissariat (fond des pages) */
+  --bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='44'%3E%3Cpath d='M0 .5H48M0 22.5H48M.5 0V22M24.5 22V44' stroke='black' stroke-opacity='.5' fill='none'/%3E%3C/svg%3E");
+  --wall: var(--bricks), linear-gradient(180deg, #2a1d27 0%, #16161e 70%);
+
+  /* Holo des cartes (réutilisables ailleurs, ex. duels) */
+  --rainbow: repeating-linear-gradient(115deg, #ff3d8b 0%, #ffb340 4%, #fff35c 8%, #4dff9a 12%, #33e1ff 16%, #7a6bff 20%, #ff3d8b 24%);
+  --goldfoil: repeating-linear-gradient(115deg, #5e3a0c 0%, #f9d77e 4%, #b07a1e 8%, #fff3c4 12%, #8a5a12 16%, #e8b84a 20%, #5e3a0c 24%);
+  --holo-lines: repeating-linear-gradient(62deg, transparent 0 3px, rgba(255, 255, 255, 0.4) 3px 4px);
+  --sparkle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='1' seed='4'/%3E%3CfeColorMatrix values='0 0 0 11 -7.4 0 0 0 11 -7.4 0 0 0 11 -7.4 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* --- Fonds (noms historiques conservés) --- */
+  --color-bg-primary: var(--asph);
+  --color-bg-secondary: #232637;
+  --color-bg-card: var(--night);
+  --color-bg-elevated: var(--night-2);
+  --color-bg-overlay: rgba(5, 6, 10, 0.78);
+  --color-ink-deep: #0b0c10;
+  --color-ink-warm: #1c1f2c;
+  --color-veil: rgba(11, 12, 16, 0.6);
 
   /* --- États --- */
-  --color-success: #2d6b45;
-  --color-success-bright: #2e9e6b;
-  --color-success-tint: #d4f0df;
-  --color-success-soft: #e8f5ed;
-  --color-warning: #8a6116;
-  --color-warning-tint: #fef3c7;
-  --color-danger: #c44545;
-  --color-danger-deep: #a33030;
-  --color-danger-light: #fca5a5;
-  --color-danger-tint: #fde8e8;
-  --color-danger-soft: #fbd5d5;
+  --color-success: #5be39a;
+  --color-success-bright: #4dff9a;
+  --color-success-tint: rgba(77, 255, 154, 0.14);
+  --color-success-soft: rgba(77, 255, 154, 0.08);
+  --color-warning: #ffe34d;
+  --color-warning-tint: rgba(255, 227, 77, 0.14);
+  --color-danger: #d8332a;
+  --color-danger-deep: #a3221b;
+  --color-danger-light: #ff8a80;
+  --color-danger-tint: rgba(216, 51, 42, 0.18);
+  --color-danger-soft: rgba(216, 51, 42, 0.28);
 
   /* --- Podium --- */
-  --medal-gold: #ffd700;
-  --medal-silver: #c0c0c0;
-  --medal-bronze: #cd7f32;
+  --medal-gold: #ffc531;
+  --medal-silver: #c9d1e0;
+  --medal-bronze: #d98a4a;
 
   /* --- Traits et bordures --- */
-  --color-line: rgba(26, 22, 18, 0.08);
-  --color-line-strong: rgba(26, 22, 18, 0.14);
+  --color-line: rgba(244, 236, 217, 0.1);
+  --color-line-strong: rgba(244, 236, 217, 0.2);
 
-  /* --- Text --- */
-  --color-text-primary: #1a1612;
-  --color-text-secondary: #6b5e52;
-  --color-text-muted: #9c8e80;
-  --color-text-inverse: #faf8f5;
+  /* --- Texte --- */
+  --color-text-primary: var(--paper);
+  --color-text-secondary: #c9c2d2;
+  --color-text-muted: #8d889b;
+  --color-text-inverse: var(--ink);
   --color-white: #ffffff;
 
-  /* --- Accent colors --- */
-  --color-accent-gold: #c9a84c;
-  --color-accent-gold-light: #e8d48b;
-  --color-accent-gold-dark: #8b7634;
-  --color-accent-purple: #7c5cbf;
-  --color-accent-purple-light: #a78bdb;
-  --color-accent-crimson: #c44545;
-  --color-accent-teal: #3d9e8f;
-  /* Nouveauté (première fois qu'on obtient une variante) */
-  --color-accent-new: #34c759;
-  --color-accent-new-light: #5ac8fa;
-  /* Rose du maillot : accent de marque, à côté de l'or */
-  --color-accent-rose: #f4b6b4;
-  --color-accent-rose-dark: #d98a8f;
+  /* --- Accents (noms historiques : « gold » = jaune néon du ruban adhésif) --- */
+  --color-accent-gold: #ffe34d;
+  --color-accent-gold-light: #fff3a6;
+  --color-accent-gold-dark: #ffd23f;
+  --color-accent-purple: #9b5cff;
+  --color-accent-purple-light: #b98cff;
+  --color-accent-crimson: #ff4d5e;
+  --color-accent-teal: #33e1ff;
+  --color-accent-new: #4dff9a;
+  --color-accent-new-light: #33e1ff;
+  --color-accent-rose: #ff3d8b;
+  --color-accent-rose-dark: #d92a72;
 
-  /* --- Rarity Colors --- */
-  --rarity-commune: #8c8c8c;
+  /* --- Raretés : la couleur du néon de chaque fiche --- */
+  --rarity-commune: #9a93a0;
   --rarity-peu-commune: #4a9e6b;
-  --rarity-rare: #4a7cc9;
-  --rarity-ultra-rare: #9b59b6;
-  /* Shiny = irisé arc-en-ciel, Gold = or massif : deux identités bien distinctes */
-  --rarity-shiny: linear-gradient(135deg, #ff9ecf 0%, #ffd59e 22%, #b8f5c8 45%, #9ed8ff 68%, #c9a7ff 88%, #ff9ecf 100%);
-  --rarity-shiny-solid: #b48cff;
-  --rarity-shiny-ink: #4a2c6a;
-  --rarity-gold: linear-gradient(135deg, #ffd700 0%, #ffb800 25%, #fff4b0 50%, #ffc800 75%, #daa520 100%);
-  --rarity-gold-solid: #daa520;
-  --rarity-gold-ink: #4a3200;
-  --rarity-gold-bright: #ffd700;
-  /* Teintes claires (pastilles de score) */
-  --rarity-commune-tint: #e8e8e8;
-  --rarity-commune-ink: #555555;
-  --rarity-rare-tint: #d4e5f7;
-  --rarity-rare-ink: #2d5a8b;
-  --rarity-ultra-rare-tint: #e8d8f4;
-  --rarity-ultra-rare-ink: #6b3d8f;
+  --rarity-rare: #4aa8ff;
+  --rarity-ultra-rare: #9b5cff;
+  --rarity-ultra-rare-neon: #b98cff;
+  --rarity-shiny: linear-gradient(115deg, #ff3d8b 0%, #ffb340 20%, #fff35c 38%, #4dff9a 56%, #33e1ff 74%, #7a6bff 100%);
+  --rarity-shiny-solid: #ff3d8b;
+  --rarity-shiny-ink: #0b0c10;
+  --rarity-gold: linear-gradient(135deg, #7a4e12 0%, #f6d27a 28%, #a8741f 50%, #ffe9a8 72%, #8a5a12 100%);
+  --rarity-gold-solid: #ffc531;
+  --rarity-gold-ink: #2a1a05;
+  --rarity-gold-bright: #ffd968;
+  /* Teintes sur fond sombre */
+  --rarity-commune-tint: rgba(154, 147, 160, 0.18);
+  --rarity-commune-ink: #d6d0dc;
+  --rarity-rare-tint: rgba(74, 168, 255, 0.16);
+  --rarity-rare-ink: #9fd0ff;
+  --rarity-ultra-rare-tint: rgba(155, 92, 255, 0.18);
+  --rarity-ultra-rare-ink: #d2bcff;
 
-  /* --- Rarity Glow --- */
+  /* --- Halo néon par rareté --- */
   --glow-commune: 0 0 0 transparent;
-  --glow-peu-commune: 0 0 12px rgba(74, 158, 107, 0.3);
-  --glow-rare: 0 0 16px rgba(74, 124, 201, 0.4);
-  --glow-ultra-rare: 0 0 20px rgba(155, 89, 182, 0.5);
-  --glow-shiny: 0 0 22px rgba(180, 140, 255, 0.45), 0 0 44px rgba(255, 158, 207, 0.25);
-  --glow-gold: 0 0 30px rgba(255, 215, 0, 0.7), 0 0 60px rgba(255, 215, 0, 0.3);
+  --glow-peu-commune: 0 0 10px rgba(74, 158, 107, 0.5);
+  --glow-rare: 0 0 10px rgba(74, 168, 255, 0.65);
+  --glow-ultra-rare: 0 0 14px rgba(155, 92, 255, 0.75);
+  --glow-shiny: 0 0 12px rgba(255, 61, 139, 0.65), 0 0 26px rgba(51, 225, 255, 0.35);
+  --glow-gold: 0 0 14px rgba(255, 197, 49, 0.75), 0 0 32px rgba(255, 197, 49, 0.3);
 
-  /* --- Typography --- */
-  --font-display: 'Outfit', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  /* --- Typographie --- */
+  --font-display: var(--font-bungee), 'Bungee', system-ui, sans-serif;
+  --font-body: var(--font-barlow), 'Barlow', system-ui, sans-serif;
+  --font-neon: var(--font-tilt-neon), 'Tilt Neon', system-ui, sans-serif;
+  --font-type: var(--font-special-elite), 'Special Elite', 'Courier New', monospace;
 
-  /* --- Spacing Scale --- */
+  /* --- Espacements --- */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 1rem;
@@ -106,19 +136,20 @@
   --space-2xl: 3rem;
   --space-3xl: 4rem;
 
-  /* --- Border Radius --- */
+  /* --- Arrondis --- */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
 
-  /* --- Shadows --- */
-  --shadow-sm: 0 1px 3px rgba(26, 22, 18, 0.06);
-  --shadow-md: 0 4px 12px rgba(26, 22, 18, 0.08);
-  --shadow-lg: 0 8px 30px rgba(26, 22, 18, 0.12);
-  --shadow-xl: 0 16px 50px rgba(26, 22, 18, 0.16);
-  --shadow-card: 0 2px 8px rgba(26, 22, 18, 0.06), 0 8px 24px rgba(26, 22, 18, 0.1);
+  /* --- Ombres : ombre portée dure, façon dessin animé --- */
+  --shadow-sm: 2px 3px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 3px 4px 0 rgba(0, 0, 0, 0.55);
+  --shadow-lg: 4px 6px 0 rgba(0, 0, 0, 0.6), 0 12px 30px rgba(0, 0, 0, 0.35);
+  --shadow-xl: 6px 8px 0 rgba(0, 0, 0, 0.6), 0 20px 50px rgba(0, 0, 0, 0.5);
+  --shadow-card: 4px 5px 0 rgba(0, 0, 0, 0.55);
+  --ink-ring: inset 0 0 0 1.5px var(--night-line);
 
   /* --- Transitions --- */
   --transition-fast: 150ms ease;
@@ -126,7 +157,7 @@
   --transition-slow: 400ms ease;
   --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* --- Z-Index Scale --- */
+  /* --- Plans --- */
   --z-base: 1;
   --z-card: 10;
   --z-overlay: 100;
@@ -136,7 +167,7 @@
 }
 
 /* ==========================================
-   RESET & BASE STYLES
+   BASE
    ========================================== */
 *,
 *::before,
@@ -150,24 +181,28 @@ html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  color-scheme: dark;
+  /* Bungee et Tilt Neon n'ont qu'une graisse : pas de gras simulé */
+  font-synthesis: style;
+  background-color: var(--asph);
 }
 
 body {
   font-family: var(--font-body);
-  font-weight: 400;
-  line-height: 1.6;
+  font-weight: 500;
+  line-height: 1.55;
   color: var(--color-text-primary);
-  background-color: var(--color-bg-primary);
+  background-color: var(--asph);
+  background-image: var(--wall);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100dvh;
   overflow-x: hidden;
-}
-
-/* Mobile-first: prevent overscroll bounce on iOS */
-body {
   overscroll-behavior-y: none;
 }
+
+::selection { background: var(--neon-pink); color: var(--ink); }
 
 img {
   max-width: 100%;
@@ -175,13 +210,13 @@ img {
 }
 
 a {
-  color: var(--color-accent-gold-dark);
+  color: #8eecff;
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 a:hover {
-  color: var(--color-accent-gold);
+  color: var(--neon-pink);
 }
 
 button {
@@ -190,24 +225,133 @@ button {
   border: none;
   background: none;
   font-size: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--neon-cyan);
+  outline-offset: 2px;
 }
 
 /* ==========================================
-   TYPOGRAPHY
+   TYPOGRAPHIE
    ========================================== */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
   color: var(--color-text-primary);
 }
 
-h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); }
-h2 { font-size: clamp(1.375rem, 4vw, 2rem); }
-h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
+h1 { font-size: clamp(1.6rem, 5vw, 2.3rem); }
+h2 { font-size: clamp(1.25rem, 4vw, 1.8rem); }
+h3 { font-size: clamp(1.05rem, 3vw, 1.35rem); }
 
 /* ==========================================
-   UTILITY CLASSES
+   MOTIFS DU CASIER (réutilisables, ex. pages de duel)
+   ========================================== */
+
+/* Enseigne néon : la couleur du tube vient de --c */
+.neon {
+  --c: var(--neon-pink);
+  font-family: var(--font-neon);
+  font-weight: 400;
+  color: #fff7fb;
+  text-shadow: 0 0 2px #fff, 0 0 7px var(--c), 0 0 16px var(--c), 0 0 32px var(--c), 0 0 52px var(--c);
+}
+.neon-buzz { animation: neonBuzz 6s infinite; }
+.neon-cyan { --c: var(--neon-cyan); }
+.neon-yellow { --c: var(--neon-yellow); }
+
+/* Ruban adhésif jaune (étiquettes) */
+.tape {
+  display: inline-block;
+  background: var(--neon-yellow);
+  color: var(--ink);
+  font-family: var(--font-type);
+  font-size: 0.82rem;
+  line-height: 1.3;
+  padding: 3px 10px 2px;
+  transform: rotate(-2deg);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+/* Dossier kraft, avec son onglet : <div class="kraft" data-tab="Pièces"> */
+.kraft {
+  position: relative;
+  background: var(--kraft);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.6);
+}
+.kraft[data-tab] { border-top-left-radius: 0; margin-top: 24px; }
+.kraft[data-tab]::before {
+  content: attr(data-tab);
+  position: absolute;
+  bottom: 100%;
+  left: -3px;
+  background: var(--kraft);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  padding: 2px 12px 0;
+  font-family: var(--font-type);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Papier ligné de la main courante */
+.paper-log {
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(180deg, transparent 0 25px, rgba(51, 120, 200, 0.22) 25px 26px);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Bouton tampon rouge (action phare) */
+.stamp-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--stamp);
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink), 0 0 22px rgba(216, 51, 42, 0.7);
+  transform: rotate(-8deg);
+  --if: var(--paper);
+  --if2: var(--kraft);
+  --acc: var(--neon-yellow);
+}
+
+/* Mur de briques sur une section */
+.wall { background-color: var(--asph); background-image: var(--wall); }
+
+/* Icônes dessinées (composant <Icon>) : trait d'encre, aplats pilotés par variables */
+.ci {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  stroke: var(--il, var(--ink));
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: var(--if, var(--paper));
+}
+.ci .a { fill: var(--acc, var(--neon-pink)); }
+.ci .b { fill: var(--if2, var(--kraft)); }
+.ci .n { fill: none; }
+.ci .h { fill: #fff; opacity: 0.55; stroke: none; }
+
+/* ==========================================
+   UTILITAIRES
    ========================================== */
 .container {
   width: 100%;
@@ -224,20 +368,24 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
 }
 
 /* ==========================================
-   BUTTONS
+   BOUTONS : contour d'encre et ombre dure
    ========================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-lg);
-  border-radius: var(--radius-md);
+  padding: 10px var(--space-lg);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 400;
+  font-size: 0.92rem;
+  line-height: 1.2;
   letter-spacing: 0.02em;
-  transition: all var(--transition-base);
+  text-align: center;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
   position: relative;
   overflow: hidden;
   user-select: none;
@@ -248,107 +396,114 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.28) 45%, transparent 60%);
   opacity: 0;
   transition: opacity var(--transition-fast);
+  pointer-events: none;
 }
 
-.btn:hover::after {
-  opacity: 1;
-}
+.btn:hover::after { opacity: 1; }
+.btn:hover { transform: translate(-1px, -1px); }
 
 .btn:active {
-  transform: scale(0.97);
+  transform: translate(2px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--color-accent-gold) 0%, var(--color-accent-gold-dark) 100%);
-  color: #fff;
-  box-shadow: 0 4px 16px rgba(201, 168, 76, 0.35);
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  filter: saturate(0.6);
 }
 
+.btn-primary,
 .btn-primary:hover {
-  color: #fff; /* un <Link className="btn"> garde son texte blanc (sinon a:hover le dore) */
-  box-shadow: 0 6px 24px rgba(201, 168, 76, 0.5);
-  transform: translateY(-1px);
+  background: var(--neon-pink);
+  color: var(--ink);
+  box-shadow: 3px 4px 0 var(--ink), 0 0 18px rgba(255, 61, 139, 0.45);
 }
 
-.btn-secondary {
-  background: var(--color-bg-card);
-  color: var(--color-text-primary);
-  border: 1.5px solid rgba(201, 168, 76, 0.3);
-  box-shadow: var(--shadow-sm);
-}
-
+.btn-secondary,
 .btn-secondary:hover {
-  border-color: var(--color-accent-gold);
-  box-shadow: var(--shadow-md);
+  background: var(--night-2);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--night-line), 3px 4px 0 var(--ink);
 }
 
-.btn-danger {
-  background: linear-gradient(135deg, var(--color-accent-crimson) 0%, #a33030 100%);
-  color: #fff;
-  box-shadow: 0 4px 16px rgba(196, 69, 69, 0.3);
+.btn-danger,
+.btn-danger:hover {
+  background: var(--stamp);
+  color: var(--paper);
+  box-shadow: 3px 4px 0 var(--ink), 0 0 16px rgba(216, 51, 42, 0.45);
 }
 
-.btn-premium {
-  background: linear-gradient(135deg, var(--color-accent-gold) 0%, var(--color-accent-gold-dark) 100%);
-  color: #fff;
-  box-shadow: 0 4px 16px rgba(201, 168, 76, 0.35), 0 0 30px rgba(201, 168, 76, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
+.btn-premium,
 .btn-premium:hover {
-  box-shadow: 0 6px 24px rgba(201, 168, 76, 0.5), 0 0 40px rgba(201, 168, 76, 0.3);
-  transform: translateY(-2px);
+  background: var(--neon-yellow);
+  color: var(--ink);
+  box-shadow: 3px 4px 0 var(--ink), 0 0 20px rgba(255, 227, 77, 0.5);
 }
 
-.btn-premium:active {
-  transform: scale(0.97);
+/* Bouton néon (révélations, actions secondaires sur fond sombre) */
+.btn-neon,
+.btn-neon:hover {
+  background: rgba(11, 12, 16, 0.55);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: var(--radius-full);
+  font-family: var(--font-neon);
+  font-size: 1.05rem;
+  text-shadow: 0 0 8px var(--neon-cyan);
+  box-shadow: 0 0 8px var(--neon-cyan), 0 0 18px var(--neon-cyan), inset 0 0 10px var(--neon-cyan);
 }
+.btn-neon:active { box-shadow: 0 0 6px var(--neon-cyan), inset 0 0 8px var(--neon-cyan); }
 
 .btn-lg {
-  padding: var(--space-md) var(--space-xl);
-  font-size: 1.1rem;
-  border-radius: var(--radius-lg);
+  padding: 14px var(--space-xl);
+  font-size: 1.05rem;
+  border-radius: 14px;
 }
 
 .btn-block { width: 100%; }
 
 .btn-sm {
-  padding: var(--space-xs) var(--space-md);
-  font-size: 0.85rem;
+  padding: 6px var(--space-md);
+  font-size: 0.78rem;
+  border-width: 2.5px;
+  box-shadow: 2px 3px 0 var(--ink);
 }
 
 /* ==========================================
-   CARDS (UI Cards, not TCG cards)
+   PANNEAUX
    ========================================== */
 .surface {
-  background: var(--color-bg-card);
+  background: var(--night);
+  border: 3px solid var(--ink);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  border: 1px solid rgba(201, 168, 76, 0.08);
+  box-shadow: var(--ink-ring), var(--shadow-card);
 }
 
 .surface-elevated {
-  background: var(--color-bg-elevated);
+  background: var(--night-2);
+  border: 3px solid var(--ink);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  border: 1px solid rgba(201, 168, 76, 0.12);
+  box-shadow: var(--ink-ring), var(--shadow-lg);
 }
 
 /* ==========================================
-   BADGE / TAG
+   BADGE
    ========================================== */
 .badge {
   display: inline-flex;
   align-items: center;
   padding: 2px 10px;
+  border: 2px solid var(--ink);
   border-radius: var(--radius-full);
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -362,65 +517,76 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
 
 /* ==========================================
    RARETÉ
-   .rarity-XXX pose les couleurs de la rareté (fond, couleur pleine, texte) ;
+   .rarity-XXX pose les couleurs de la rareté (fond, néon, texte) ;
    .rarity-chip et .rarity-dot les utilisent. Ex. : class="rarity-chip rarity-SHINY"
    ========================================== */
-.rarity-COMMUNE { --r-bg: var(--rarity-commune); --r-solid: var(--rarity-commune); --r-ink: var(--color-white); }
-.rarity-RARE { --r-bg: var(--rarity-rare); --r-solid: var(--rarity-rare); --r-ink: var(--color-white); }
-.rarity-ULTRA_RARE { --r-bg: var(--rarity-ultra-rare); --r-solid: var(--rarity-ultra-rare); --r-ink: var(--color-white); }
-.rarity-SHINY { --r-bg: var(--rarity-shiny); --r-solid: var(--rarity-shiny-solid); --r-ink: var(--rarity-shiny-ink); }
-.rarity-GOLD { --r-bg: var(--rarity-gold); --r-solid: var(--rarity-gold-solid); --r-ink: var(--rarity-gold-ink); }
+.rarity-COMMUNE { --r-bg: var(--rarity-commune); --r-solid: var(--rarity-commune); --r-ink: var(--ink); --r-glow2: var(--rarity-commune); }
+.rarity-RARE { --r-bg: var(--rarity-rare); --r-solid: var(--rarity-rare); --r-ink: var(--ink); --r-glow2: var(--rarity-rare); }
+.rarity-ULTRA_RARE { --r-bg: var(--rarity-ultra-rare); --r-solid: var(--rarity-ultra-rare-neon); --r-ink: #fff; --r-glow2: var(--rarity-ultra-rare); }
+.rarity-SHINY { --r-bg: var(--rarity-shiny); --r-solid: var(--rarity-shiny-solid); --r-ink: var(--rarity-shiny-ink); --r-glow2: var(--neon-cyan); }
+.rarity-GOLD { --r-bg: var(--rarity-gold); --r-solid: var(--rarity-gold-solid); --r-ink: var(--rarity-gold-ink); --r-glow2: var(--rarity-gold-solid); }
 
+/* Pastille en tube néon, couleur de la rareté */
 .rarity-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 0 8px;
+  border: 1.5px solid #fff;
   border-radius: var(--radius-full);
-  font-size: 0.68rem;
-  font-weight: 800;
+  background: rgba(11, 12, 16, 0.6);
+  font-family: var(--font-neon);
+  font-weight: 400;
+  font-size: 0.74rem;
+  line-height: 1.45;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  background: var(--r-bg, var(--rarity-commune));
-  color: var(--r-ink, var(--color-white));
+  color: #fff;
+  text-shadow: 0 0 6px var(--r-solid, var(--rarity-commune));
+  box-shadow: 0 0 6px var(--r-solid, var(--rarity-commune)), inset 0 0 6px var(--r-glow2, var(--rarity-commune));
 }
-.rarity-chip-sm { padding: 1px 6px; font-size: 0.55rem; }
+.rarity-chip-sm { padding: 0 6px; font-size: 0.62rem; border-width: 1px; }
 
 .rarity-dot {
   display: inline-block;
   flex-shrink: 0;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
+  border: 2px solid var(--ink);
   background: var(--r-bg, var(--rarity-commune));
+  box-shadow: 0 0 6px var(--r-solid, transparent);
 }
 
 /* ==========================================
-   FORM ELEMENTS
+   CHAMPS
    ========================================== */
 .input {
   width: 100%;
-  padding: var(--space-sm) var(--space-md);
-  border: 1.5px solid rgba(26, 22, 18, 0.12);
-  border-radius: var(--radius-md);
+  padding: 10px var(--space-md);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
   font-family: var(--font-body);
   font-size: 0.95rem;
-  color: var(--color-text-primary);
-  background: var(--color-bg-card);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  font-weight: 600;
+  color: var(--paper);
+  background: #12131a;
+  box-shadow: var(--ink-ring);
+  transition: box-shadow var(--transition-fast);
   outline: none;
 }
 
 .input:focus {
-  border-color: var(--color-accent-gold);
-  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15);
+  box-shadow: inset 0 0 0 1.5px var(--neon-pink), 0 0 12px rgba(255, 61, 139, 0.4);
 }
 
 .input::placeholder {
   color: var(--color-text-muted);
+  font-family: var(--font-type);
+  font-weight: 400;
 }
 
 /* ==========================================
-   ANIMATIONS
+   ANIMATIONS (globales : les modules CSS gardent leurs propres copies)
    ========================================== */
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -428,25 +594,13 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
 }
 
 @keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes shimmer {
@@ -455,8 +609,8 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(201, 168, 76, 0.3); }
-  50% { box-shadow: 0 0 40px rgba(201, 168, 76, 0.6); }
+  0%, 100% { box-shadow: 0 0 14px rgba(255, 61, 139, 0.35); }
+  50% { box-shadow: 0 0 30px rgba(255, 61, 139, 0.65); }
 }
 
 @keyframes float {
@@ -475,6 +629,15 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
   100% { opacity: 1; filter: brightness(1) saturate(1); }
 }
 
+/* Grésillement d'un tube néon */
+@keyframes neonBuzz {
+  0%, 90%, 100% { opacity: 1; }
+  91% { opacity: 0.35; }
+  92% { opacity: 1; }
+  95% { opacity: 0.6; }
+  96% { opacity: 1; }
+}
+
 .animate-fade-in {
   animation: fadeIn var(--transition-slow) ease forwards;
 }
@@ -488,14 +651,15 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
 }
 
 /* ==========================================
-   LOADING SPINNER
+   CHARGEMENT : anneau néon
    ========================================== */
 .spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid rgba(201, 168, 76, 0.2);
-  border-top-color: var(--color-accent-gold);
+  width: 34px;
+  height: 34px;
+  border: 4px solid rgba(255, 61, 139, 0.18);
+  border-top-color: var(--neon-pink);
   border-radius: 50%;
+  box-shadow: 0 0 14px rgba(255, 61, 139, 0.3);
   animation: spin 0.8s linear infinite;
 }
 
@@ -512,30 +676,31 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
   left: 50%;
   transform: translateX(-50%);
   padding: var(--space-sm) var(--space-lg);
-  background: var(--color-text-primary);
-  color: var(--color-text-inverse);
+  background: var(--night-2);
+  color: var(--paper);
+  border: 3px solid var(--ink);
   border-radius: var(--radius-full);
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   box-shadow: var(--shadow-xl);
   z-index: var(--z-toast);
   animation: fadeInUp var(--transition-base) ease;
 }
 
 /* ==========================================
-   OVERLAY / MODAL
+   VOILE / MODALE
    ========================================== */
 .overlay {
   position: fixed;
   inset: 0;
   background: var(--color-bg-overlay);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(6px);
   z-index: var(--z-overlay);
   animation: fadeIn var(--transition-fast) ease;
 }
 
 /* ==========================================
-   RESPONSIVE HELPERS
+   RESPONSIVE
    ========================================== */
 .mobile-only {
   display: block;
@@ -550,10 +715,11 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
 }
 
 /* ==========================================
-   SCROLLBAR STYLING
+   BARRE DE DÉFILEMENT
    ========================================== */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -561,10 +727,15 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(201, 168, 76, 0.25);
+  background: rgba(255, 61, 139, 0.35);
   border-radius: var(--radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(201, 168, 76, 0.45);
+  background: rgba(255, 61, 139, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-buzz { animation: none; }
+  .spinner { animation-duration: 1.6s; }
 }

@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Le jeu de cartes à collectionner de la bande.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f8f6f2',
-    theme_color: '#f8f6f2',
+    background_color: '#13141c',
+    theme_color: '#13141c',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

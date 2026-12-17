@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { RARITY_LABELS } from '@/lib/game-constants';
 import type { CardView, FeedEvent } from '@/lib/social-types';
 import type { CardRarity } from '@/components/card/CardFrame';
+import { Icon } from '@/components/ui/Icon';
 import { CardThumb, PlayerLink, RarityChip, mintLabel, timeAgo } from './SocialUI';
 import styles from './social.module.css';
 
@@ -24,7 +25,7 @@ function EventLine({ e }: { e: FeedEvent }) {
       return e.otherUser ? (
         e.otherCard
           ? <><PlayerLink player={e.user} /> et <PlayerLink player={e.otherUser} /> ont conclu un échange</>
-          : <><PlayerLink player={e.user} /> a offert <CardName card={e.card} rarity={e.rarity} /> à <PlayerLink player={e.otherUser} /> 🎁</>
+          : <><PlayerLink player={e.user} /> a offert <CardName card={e.card} rarity={e.rarity} /> à <PlayerLink player={e.otherUser} /></>
       ) : null;
     case 'FAMILY_COMPLETE':
       return <><PlayerLink player={e.user} /> a complété la famille <strong>{e.family}</strong> !</>;
@@ -71,14 +72,14 @@ export default function ActivityFeed({ userId, emptyText }: { userId?: string; e
   if (!state || state.key !== key) return <div className={styles.center}><div className="spinner" /></div>;
   if (state.failed) return <p className={styles.emptyFeed}>Le fil n’a pas pu être chargé.</p>;
   const { events, more } = state;
-  if (!events.length) return <p className={styles.emptyFeed}><span>📭</span>{emptyText ?? 'Rien pour l’instant. Le premier beau tirage fera la une !'}</p>;
+  if (!events.length) return <p className={styles.emptyFeed}><Icon name="folder" size={40} className={styles.emptyFeedIcon} />{emptyText ?? 'Rien pour l’instant. Le premier beau tirage fera la une !'}</p>;
 
   return (
     <div className={styles.feed}>
       {events.map((e) => (
         <div key={e.id} className={styles.event}>
           {e.type === 'FAMILY_COMPLETE' ? (
-            <span className={styles.eventFamily} aria-hidden>🏅</span>
+            <span className={styles.eventFamily} aria-hidden><Icon name="medal" size={36} /></span>
           ) : (
             <span className={styles.thumbs}>
               <CardThumb card={e.card} rarity={e.rarity} />

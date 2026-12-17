@@ -1,63 +1,58 @@
+/* Connexion, attente de validation, erreur d'authentification — l'entrée du commissariat. */
 .loginPage {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-xl);
+  padding: var(--space-xl) var(--space-md);
   position: relative;
   overflow: hidden;
 }
 
-/* Decorative background pattern */
+/* Halo rose de l'enseigne sur le mur */
 .loginPage::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: 
-    radial-gradient(ellipse at 20% 20%, color-mix(in srgb, var(--color-accent-gold) 8%, transparent) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 80%, rgba(124, 92, 191, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--color-accent-gold) 3%, transparent) 0%, transparent 70%);
+  left: 50%;
+  top: 4%;
+  width: 520px;
+  height: 520px;
+  margin-left: -260px;
+  background: radial-gradient(circle, rgba(255, 61, 139, 0.28) 0%, transparent 62%);
   pointer-events: none;
 }
 
-/* Floating card silhouettes in background */
-.loginPage::after {
-  content: '';
-  position: absolute;
-  width: 200px;
-  height: 280px;
-  border: 2px solid color-mix(in srgb, var(--color-accent-gold) 6%, transparent);
-  border-radius: 12px;
-  top: 15%;
-  right: -40px;
-  --tilt: 15deg;
-  transform: rotate(var(--tilt));
-  pointer-events: none;
-  animation: float 6s ease-in-out infinite;
-}
-
-.loginCard {
+.loginCard,
+.pendingCard {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 400px;
-  padding: var(--space-2xl);
+  max-width: 380px;
   text-align: center;
-  animation: fadeInUp 0.6s ease forwards;
+  animation: fadeInUp 0.6s ease both;
 }
 
-/* Logo / Brand */
+.loginCard {
+  padding: var(--space-lg) var(--space-lg) var(--space-xl);
+}
+
+.pendingCard {
+  padding: var(--space-xl) var(--space-lg);
+}
+
+/* ---------- Enseigne ---------- */
 .brand {
-  margin-bottom: var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--space-lg);
 }
 
 .logoIcon {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--space-md);
-  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--color-text-primary) 22%, transparent));
+  margin-bottom: var(--space-sm);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
   animation: logoFloat 6s ease-in-out infinite;
 }
 
@@ -66,189 +61,169 @@
   50% { transform: translateY(-6px) rotate(2deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .logoIcon { animation: none; }
-}
-
 .brandName {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-xs);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: var(--space-sm);
 }
-
-.brandName span {
-  background: linear-gradient(135deg, var(--color-accent-gold), var(--color-accent-gold-dark));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.brandName :global(.neon) { font-size: 3.1rem; line-height: 1; }
+.brandName small {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.1em;
 }
 
 .brandTagline {
-  font-size: 0.95rem;
-  color: var(--color-text-secondary);
-  font-weight: 400;
+  font-family: var(--font-type);
+  font-size: 1rem;
+  color: var(--kraft);
 }
 
-/* Divider */
+/* ---------- Contrôle d'identité ---------- */
 .divider {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  margin: var(--space-xl) 0;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
+  margin: var(--space-lg) 0 var(--space-lg);
 }
-
 .divider::before,
 .divider::after {
   content: '';
   flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-accent-gold) 20%, transparent), transparent);
+  border-top: 2px dashed var(--night-line);
 }
 
-/* Google Button */
 .googleBtn {
   width: 100%;
   padding: 14px var(--space-lg);
-  border-radius: var(--radius-md);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
-  background: var(--color-bg-card);
-  color: var(--color-text-primary);
-  border: 1.5px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
-  box-shadow: var(--shadow-md);
-  transition: all var(--transition-base);
+  gap: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  box-shadow: 3px 4px 0 var(--ink), 0 0 22px rgba(255, 61, 139, 0.25);
   cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
-
-.googleBtn:hover {
-  border-color: var(--color-accent-gold);
-  box-shadow: var(--shadow-lg), 0 0 0 3px color-mix(in srgb, var(--color-accent-gold) 10%, transparent);
-  transform: translateY(-2px);
-}
-
-.googleBtn:active {
-  transform: translateY(0) scale(0.98);
-}
+.googleBtn:hover { transform: translate(-1px, -2px); box-shadow: 4px 6px 0 var(--ink), 0 0 26px rgba(255, 61, 139, 0.4); }
+.googleBtn:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 
 .googleIcon {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 
-/* Info text */
 .infoText {
-  margin-top: var(--space-xl);
-  font-size: 0.82rem;
-  color: var(--color-text-muted);
+  margin-top: var(--space-lg);
+  font-family: var(--font-type);
+  font-size: 0.84rem;
+  color: var(--color-text-secondary);
   line-height: 1.5;
 }
 
 .infoText strong {
-  color: var(--color-text-secondary);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-weight: 800;
+  color: var(--paper);
 }
 
-/* Pending state */
-.pendingCard {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 400px;
-  padding: var(--space-2xl);
-  text-align: center;
-  animation: fadeInUp 0.6s ease forwards;
-}
-
+/* ---------- Dossier en attente / refusé ---------- */
 .pendingIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
+  display: inline-grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: var(--space-md);
+  border: 3px solid var(--ink);
   border-radius: 50%;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 15%, transparent), color-mix(in srgb, var(--color-accent-gold) 5%, transparent));
-  margin-bottom: var(--space-lg);
-  font-size: 1.8rem;
+  background: var(--night);
+  box-shadow: 3px 4px 0 var(--ink);
+  --if: var(--paper);
+  --if2: var(--kraft);
   animation: float 4s ease-in-out infinite;
 }
 
 .pendingTitle {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: 1.35rem;
   margin-bottom: var(--space-sm);
 }
+.pendingCard .pendingTitle { color: var(--ink); }
 
 .pendingText {
+  font-family: var(--font-type);
   color: var(--color-text-secondary);
   font-size: 0.95rem;
-  line-height: 1.6;
-  margin-bottom: var(--space-xl);
+  line-height: 1.55;
+  margin-bottom: var(--space-lg);
 }
+.pendingCard .pendingText { color: #3b3426; }
+.pendingCard .pendingText strong { font-family: var(--font-body); font-weight: 800; color: var(--ink); }
 
-.pendingNote { font-size: 0.85rem; color: var(--color-text-muted); }
+.pendingNote { font-size: 0.85rem; }
 .signOutRow { margin-top: var(--space-lg); }
 .centerRow { display: flex; justify-content: center; }
 
 .signOutLink {
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 0.85rem;
   color: var(--color-text-muted);
   cursor: pointer;
-  transition: color var(--transition-fast);
   background: none;
   border: none;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.pendingCard .signOutLink { color: #5b5242; }
+.signOutLink:hover { color: var(--stamp); }
 
-.signOutLink:hover {
-  color: var(--color-accent-crimson);
-}
-
-/* Decorative card shapes */
+/* ---------- Dos de cartes qui flottent sur le mur ---------- */
 .floatingCard {
   position: absolute;
-  border: 2px solid color-mix(in srgb, var(--color-accent-gold) 6%, transparent);
+  border: 3px solid var(--ink);
   border-radius: 10px;
   pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 61, 139, 0.3), transparent 60%),
+    var(--night);
+  box-shadow: inset 0 0 0 5px var(--night), inset 0 0 0 7px var(--neon-pink), 0 0 18px rgba(255, 61, 139, 0.35), 5px 7px 0 rgba(0, 0, 0, 0.5);
+  opacity: 0.55;
 }
 
 .floatingCard1 {
-  width: 120px;
-  height: 168px;
-  top: 10%;
-  left: -30px;
-  --tilt: -12deg;
+  width: 110px;
+  height: 154px;
+  top: 7%;
+  left: -38px;
+  --tilt: -14deg;
   transform: rotate(var(--tilt));
   animation: float 7s ease-in-out infinite;
 }
 
 .floatingCard2 {
-  width: 90px;
-  height: 126px;
-  bottom: 15%;
-  left: 10%;
-  --tilt: 8deg;
+  width: 84px;
+  height: 118px;
+  bottom: 9%;
+  left: 6%;
+  --tilt: 9deg;
   transform: rotate(var(--tilt));
   animation: float 5s ease-in-out infinite 1s;
 }
 
 .floatingCard3 {
-  width: 100px;
-  height: 140px;
-  bottom: 20%;
-  right: -20px;
-  --tilt: -6deg;
+  width: 96px;
+  height: 134px;
+  bottom: 22%;
+  right: -30px;
+  --tilt: -7deg;
   transform: rotate(var(--tilt));
   animation: float 6s ease-in-out infinite 2s;
 }
@@ -269,8 +244,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loginPage::after,
-  .brand,
+  .loginCard,
+  .pendingCard,
+  .logoIcon,
   .pendingIcon,
   .floatingCard1,
   .floatingCard2,

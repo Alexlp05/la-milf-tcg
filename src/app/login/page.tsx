@@ -2,6 +2,7 @@
 
 import { signIn, signOut, useSession } from 'next-auth/react';
 import { Logo } from '@/components/brand/Brand';
+import { Icon } from '@/components/ui/Icon';
 import styles from './login.module.css';
 
 export default function LoginPage() {
@@ -11,11 +12,11 @@ export default function LoginPage() {
   if (status === 'loading') {
     return (
       <main className={styles.loginPage}>
-        <div className={styles.loginCard + ' surface-elevated'}>
+        <div className={styles.loginCard}>
           <div className={styles.brand}>
-            <div className={styles.logoIcon}><Logo size={88} /></div>
+            <div className={styles.logoIcon}><Logo size={104} /></div>
             <h1 className={styles.brandName}>
-              La <span>Milf</span> TCG
+              <span className="neon neon-buzz">La Milf</span><small>TCG</small>
             </h1>
           </div>
           <div className={styles.centerRow}>
@@ -35,13 +36,13 @@ export default function LoginPage() {
         <div className={`${styles.floatingCard} ${styles.floatingCard2}`} />
         <div className={`${styles.floatingCard} ${styles.floatingCard3}`} />
 
-        <div className={styles.pendingCard + ' surface-elevated'}>
-          <div className={styles.pendingIcon}>⏳</div>
+        <div className={`${styles.pendingCard} kraft`} data-tab="Dossier en attente">
+          <div className={styles.pendingIcon}><Icon name="hourglass" size={44} /></div>
           <h2 className={styles.pendingTitle}>En attente d&apos;approbation</h2>
           <p className={styles.pendingText}>
             Ton compte a bien été créé ! Un admin doit maintenant valider ton accès.
             <br />
-            Reviens vérifier dans quelques minutes. 😉
+            Reviens vérifier dans quelques minutes.
           </p>
           <p className={`${styles.pendingText} ${styles.pendingNote}`}>
             Connecté en tant que <strong>{session.user.email}</strong>
@@ -61,8 +62,8 @@ export default function LoginPage() {
   if (session?.user?.status === 'BANNED') {
     return (
       <main className={styles.loginPage}>
-        <div className={styles.loginCard + ' surface-elevated'}>
-          <div className={styles.pendingIcon}>🚫</div>
+        <div className={styles.loginCard}>
+          <div className={styles.pendingIcon}><Icon name="ban" size={44} /></div>
           <h2 className={styles.pendingTitle}>Accès refusé</h2>
           <p className={styles.pendingText}>
             Ton compte a été suspendu. Contacte un admin si tu penses que c&apos;est une erreur.
@@ -86,18 +87,18 @@ export default function LoginPage() {
       <div className={`${styles.floatingCard} ${styles.floatingCard2}`} />
       <div className={`${styles.floatingCard} ${styles.floatingCard3}`} />
 
-      <div className={styles.loginCard + ' surface-elevated'}>
+      <div className={styles.loginCard}>
         <div className={styles.brand}>
-          <div className={styles.logoIcon}><Logo size={88} /></div>
+          <div className={styles.logoIcon}><Logo size={104} /></div>
           <h1 className={styles.brandName}>
-            La <span>Milf</span> TCG
+            <span className="neon neon-buzz">La Milf</span><small>TCG</small>
           </h1>
           <p className={styles.brandTagline}>
             Collecte tes potes en cartes épiques
           </p>
         </div>
 
-        <div className={styles.divider}>connexion</div>
+        <div className={styles.divider}><span className="tape">Contrôle d&apos;identité</span></div>
 
         <button
           className={styles.googleBtn}
