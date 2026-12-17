@@ -16,3 +16,7 @@
 **Ce que tu imagines pour l'illustration :** <!-- facultatif : la scène, la pose, un détail à ne pas oublier -->
 
 **À éviter :** <!-- facultatif : ce qui fâcherait la personne -->
+
+**Pistes de duel :** <!-- facultatif : avec quelle autre carte elle fait la paire (combo), qui elle craint (faiblesse) -->
+
+**À trancher :** <!-- facultatif : questions à régler avant d'écrire la carte -->

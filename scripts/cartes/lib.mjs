@@ -53,6 +53,55 @@ export function parseArgs(argv) {
   return args;
 }
 
+/** Rôle de chaque type de carte dans le draft des duels (il faut au moins 3 cartes par rôle, idéalement 8). */
+export const ROLE_OF_TYPE = { PERSONNAGE: 'Perso', OBJET: 'Objet', LIEU: 'Lieu', SOUVENIR: 'Joker', REFERENCE: 'Joker' };
+export const ROLES = ['Perso', 'Objet', 'Lieu', 'Joker'];
+
+/** Rubriques de idee.md (« **Libellé :** valeur ») et leur clé dans un plan d'idées. */
+export const IDEA_FIELDS = {
+  qui: 'Qui / quoi',
+  anecdote: "L'anecdote",
+  type: 'Type',
+  famille: 'Famille',
+  photos: 'Photos',
+  illustration: "Ce que tu imagines pour l'illustration",
+  eviter: 'À éviter',
+  duel: 'Pistes de duel',
+  trancher: 'À trancher',
+};
+const FIELD_LINE = /^\*\*(.+?)\s*:\*\*(.*)$/;
+
+/** Lit les rubriques remplies d'un idee.md (les commentaires <!-- --> comptent comme vides). */
+export function readIdea(dir) {
+  const p = path.join(dir, 'idee.md');
+  if (!fs.existsSync(p)) return null;
+  const byLabel = Object.fromEntries(Object.entries(IDEA_FIELDS).map(([k, label]) => [label, k]));
+  const idea = {};
+  for (const line of fs.readFileSync(p, 'utf8').split(/\r?\n/)) {
+    const m = FIELD_LINE.exec(line);
+    const key = m && byLabel[m[1].trim()];
+    const value = m?.[2].replace(/<!--[\s\S]*?-->/g, '').trim();
+    if (key && value) idea[key] = value;
+  }
+  return idea;
+}
+
+/** Écrit un idee.md à partir du modèle du skill, rubriques remplies avec `idea` (les autres gardent leur aide). */
+export function ideaMarkdown(idea, note) {
+  const model = fs.readFileSync(path.join(ROOT, '.claude', 'skills', 'nouvelle-carte', 'idee-modele.md'), 'utf8');
+  const labels = Object.fromEntries(Object.entries(IDEA_FIELDS).map(([k, label]) => [label, k]));
+  return model
+    // Le premier commentaire du modèle explique comment copier le dossier : inutile pour un dossier déjà préparé.
+    .replace(/<!--[\s\S]*?-->/, `<!-- ${note} -->`)
+    .split(/\r?\n/)
+    .map((line) => {
+      const m = FIELD_LINE.exec(line);
+      const key = m && labels[m[1].trim()];
+      return key && idea[key] ? `**${m[1].trim()} :** ${idea[key]}` : line;
+    })
+    .join('\n');
+}
+
 export function cardDir(slug) {
   const dir = path.join(A_FAIRE, slug);
   if (!fs.existsSync(dir)) die(`Dossier introuvable : cartes/a-faire/${slug}`);
