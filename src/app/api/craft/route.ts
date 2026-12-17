@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     }
 
     const card = await prisma.card.findUnique({ where: { id: cardId } });
-    if (!card) return NextResponse.json({ error: 'Carte inconnue' }, { status: 404 });
+    if (!card || card.secret) return NextResponse.json({ error: 'Carte inconnue' }, { status: 404 });
 
     const result = await withTransaction(async (tx) => {
       const debited = await tx.user.updateMany({

@@ -65,3 +65,21 @@ export function describeOdds(w: Weights): string {
 export function hitChance(w: Weights): number {
   return toPercentages(w).reduce((s, [r, p]) => s + (HIT_RARITY_KEYS.includes(r) ? p : 0), 0);
 }
+
+/** Récompenses des duels en poussière (surchargées par la clé game_config DUEL_REWARDS). */
+export const DEFAULT_DUEL_REWARDS = { win: 25, ko: 10, draw: 15, loss: 10, dailyCap: 4, podium: [250, 150, 75] };
+
+/**
+ * Déclencheurs d'easter eggs. Le geste est visible dans le code (le repo est public), mais quel geste
+ * donne quelle carte, et les mots secrets, ne sont qu'en base. « code » : un mot secret tapé dans la
+ * recherche de la collection ; « duel-ko » est vérifié par le serveur seul.
+ */
+export const EGG_TRIGGERS = {
+  code: 'Un mot secret tapé dans la recherche de la collection',
+  logo: 'Taper 7 fois de suite sur le logo de l’accueil',
+  night: 'Ouvrir l’app entre 3 h et 4 h du matin',
+  'duel-ko': 'Gagner un duel par K.O. dès le premier assaut',
+} as const;
+export type EggTrigger = keyof typeof EGG_TRIGGERS;
+/** Déclencheurs que le navigateur peut signaler (les autres sont vérifiés par le serveur). */
+export const CLIENT_EGG_TRIGGERS: EggTrigger[] = ['code', 'logo', 'night'];

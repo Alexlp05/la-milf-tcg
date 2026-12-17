@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
   if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const body = await req.json();
-  const { id, name, title, type, overallScore, illustrationUrl, iconUrl, actionDescription, actionValue, loreAlbum, family, series, scarcity, illustrations } = body;
+  const { id, name, title, type, overallScore, illustrationUrl, iconUrl, actionDescription, actionValue, loreAlbum, family, series, secret, scarcity, illustrations } = body;
 
   if (!id || !name || !title || !type) return NextResponse.json({ error: 'id/name/title/type requis' }, { status: 400 });
 
@@ -61,6 +61,7 @@ export async function POST(req: NextRequest) {
         loreAlbum: loreAlbum || '',
         family: typeof family === 'string' && family.trim() ? family.trim() : null,
         series: Number(series) || 1,
+        secret: secret === true,
       },
     });
 
@@ -100,12 +101,13 @@ export async function PATCH(req: NextRequest) {
 
   try {
     if (fields) {
-      const allowed = ['name','title','type','overallScore','illustrationUrl','iconUrl','actionDescription','actionValue','loreAlbum','family','series'];
+      const allowed = ['name','title','type','overallScore','illustrationUrl','iconUrl','actionDescription','actionValue','loreAlbum','family','series','secret'];
       const data: any = {};
       for (const k of allowed) if (fields[k] !== undefined) data[k] = fields[k];
       if (data.overallScore !== undefined) data.overallScore = Number(data.overallScore);
       if (data.actionValue !== undefined) data.actionValue = Number(data.actionValue);
       if (data.series !== undefined) data.series = Number(data.series) || 1;
+      if (data.secret !== undefined) data.secret = data.secret === true;
       if (data.family !== undefined) data.family = typeof data.family === 'string' && data.family.trim() ? data.family.trim() : null;
       await prisma.card.update({ where: { id }, data });
     }

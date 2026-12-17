@@ -10,10 +10,13 @@ import { PrismaClient } from '@prisma/client';
 const args = parseArgs(process.argv.slice(2));
 const prisma = new PrismaClient();
 
-const cards = await prisma.card.findMany({
-  select: { id: true, name: true, title: true, type: true, overallScore: true, actionDescription: true, actionValue: true, loreAlbum: true, family: true, series: true },
-  orderBy: { id: 'asc' },
-}).finally(() => prisma.$disconnect());
+const [cards, links] = await Promise.all([
+  prisma.card.findMany({
+    select: { id: true, name: true, title: true, type: true, overallScore: true, actionDescription: true, actionValue: true, loreAlbum: true, family: true, series: true, secret: true },
+    orderBy: { id: 'asc' },
+  }),
+  prisma.cardLink.findMany({ select: { kind: true, cardAId: true, cardBId: true, name: true, effect: true, value: true }, orderBy: { cardAId: 'asc' } }),
+]).finally(() => prisma.$disconnect());
 
 const num = (id) => Number(/^card_(\d+)$/.exec(id ?? '')?.[1] ?? 0);
 
@@ -36,7 +39,16 @@ const families = [...new Set(cards.map((c) => c.family).filter(Boolean))];
 console.log(`Cartes en jeu : ${cards.length} · prochain identifiant libre : card_${String(maxId + 1).padStart(3, '0')}`);
 console.log(`Familles existantes : ${families.length ? families.join(' · ') : '(aucune)'}`);
 if (args.full) console.log(JSON.stringify(cards, null, 2));
-else for (const c of cards) console.log(`  ${c.id} [${c.type}] ${c.name} — ${c.title}${c.family ? ` (${c.family})` : ''}`);
+else for (const c of cards) console.log(`  ${c.id} [${c.type}] ${c.name} — ${c.title}${c.family ? ` (${c.family})` : ''}${c.secret ? ' 🥚 secrète' : ''}`);
+
+// Règles des duels déjà en place (pour proposer des combos et faiblesses qui ne font pas doublon).
+const nameOf = (id) => cards.find((c) => c.id === id)?.name ?? id;
+console.log(`\nCombos et faiblesses de duel : ${links.length}`);
+for (const l of links) {
+  console.log(l.kind === 'COMBO'
+    ? `  🔗 ${l.cardAId} ${nameOf(l.cardAId)} + ${l.cardBId} ${nameOf(l.cardBId)} : « ${l.name} » (${l.effect === 'CRIT' ? '1er coup critique' : `+${l.value} ${l.effect === 'HEAL' ? 'PV' : l.effect}`})`
+    : `  😱 ${l.cardAId} ${nameOf(l.cardAId)} craint ${l.cardBId} ${nameOf(l.cardBId)} : « ${l.name} » (−${l.value} ATT)`);
+}
 
 console.log(`\nEn préparation (cartes/a-faire) : ${drafts.length}`);
 for (const d of drafts) {

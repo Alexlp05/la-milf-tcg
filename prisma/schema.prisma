@@ -42,14 +42,17 @@ model User {
   approvedAt    DateTime?  @map("approved_at")
 
   // Relations
-  cards        UserCard[]
-  boosters     BoosterPack[]
-  accounts     Account[]
-  sessions     Session[]
-  tradesFrom   Trade[] @relation("TradeFrom")
-  tradesTo     Trade[] @relation("TradeTo")
-  activities   Activity[] @relation("ActivityUser")
-  activitiesWith Activity[] @relation("ActivityOther")
+  cards          UserCard[]
+  boosters       BoosterPack[]
+  accounts       Account[]
+  sessions       Session[]
+  tradesFrom     Trade[]         @relation("TradeFrom")
+  tradesTo       Trade[]         @relation("TradeTo")
+  activities     Activity[]      @relation("ActivityUser")
+  activitiesWith Activity[]      @relation("ActivityOther")
+  duelsSent      Duel[]          @relation("DuelChallenger")
+  duelsReceived  Duel[]          @relation("DuelOpponent")
+  eggFinds       EasterEggFind[]
 
   @@map("users")
 }
@@ -120,8 +123,8 @@ enum Rarity {
 
 model Card {
   id                String   @id // e.g. "card_001"
-  name              String   // e.g. "T-Max"
-  title             String   // e.g. "Le bouffeur de fumigène"
+  name              String // e.g. "T-Max"
+  title             String // e.g. "Le bouffeur de fumigène"
   type              CardType
   overallScore      Int      @map("overall_score") // 0-100
   illustrationUrl   String?  @map("illustration_url")
@@ -131,11 +134,15 @@ model Card {
   loreAlbum         String   @map("lore_album") @db.Text
   series            Int      @default(1) // vague de sortie : 1 = lancement du 2 janvier 2027
   family            String? // famille thématique dans la série (ex. « Biarritz 2026 »), libre
+  secret            Boolean  @default(false) // carte secrète : jamais en booster ni en fabrication, seulement via un easter egg
   createdAt         DateTime @default(now()) @map("created_at")
 
   // Relations
   scarcityLimits CardScarcity[]
   instances      UserCard[]
+  linksA         CardLink[]     @relation("CardLinkA")
+  linksB         CardLink[]     @relation("CardLinkB")
+  easterEggs     EasterEgg[]
 
   @@map("cards")
 }
@@ -166,8 +173,8 @@ model UserCard {
   cardId       String   @map("card_id")
   ownerId      String   @map("owner_id")
   pulledRarity Rarity   @map("pulled_rarity")
-  mintNumber   Int?     @map("mint_number")  // NULL for unlimited rarities
-  maxMint      Int?     @map("max_mint")     // NULL for unlimited rarities
+  mintNumber   Int?     @map("mint_number") // NULL for unlimited rarities
+  maxMint      Int?     @map("max_mint") // NULL for unlimited rarities
   dustValue    Int      @default(0) @map("dust_value")
   acquiredAt   DateTime @default(now()) @map("acquired_at")
   isDusted     Boolean  @default(false) @map("is_dusted")
@@ -250,10 +257,12 @@ model GameConfig {
 // ============================================================
 
 enum ActivityType {
-  PULL            // un beau tirage (Ultra Rare et plus)
-  CRAFT           // une fabrication
-  TRADE           // un échange conclu
+  PULL // un beau tirage (Ultra Rare et plus)
+  CRAFT // une fabrication
+  TRADE // un échange conclu
   FAMILY_COMPLETE // toutes les cartes d'une famille réunies
+  DUEL // un duel terminé (userId = vainqueur, ou challenger si égalité)
+  EGG // un easter egg trouvé (sans dire lequel)
 }
 
 // Les cartes citées ne sont dévoilées qu'aux joueurs qui les possèdent (anti-spoil).
@@ -269,6 +278,7 @@ model Activity {
   otherCardId String?      @map("other_card_id") // échange : la carte reçue en retour (vide = don)
   otherRarity Rarity?      @map("other_rarity")
   family      String?
+  detail      String? // duel : issue et PV restants, ex. « KO » ou « 64-31 »
   createdAt   DateTime     @default(now()) @map("created_at")
 
   user      User  @relation("ActivityUser", fields: [userId], references: [id], onDelete: Cascade)
@@ -277,4 +287,121 @@ model Activity {
   @@index([createdAt])
   @@index([userId, type])
   @@map("activities")
+}
+
+// ==========================================
+// DUELS
+// ==========================================
+
+enum DuelMode {
+  DRAFT // propositions tirées au hasard dans toute la série
+  DECK // propositions tirées de sa propre collection
+}
+
+enum DuelStatus {
+  PENDING // invitation envoyée
+  DRAFTING // draft : perso, objet, lieu, joker
+  COMBAT // les assauts
+  FINISHED
+  CANCELLED // refusé, annulé ou expiré avant le combat
+}
+
+model Duel {
+  id               String     @id @default(uuid())
+  mode             DuelMode
+  status           DuelStatus @default(PENDING)
+  challengerId     String     @map("challenger_id")
+  opponentId       String     @map("opponent_id")
+  winnerId         String?    @map("winner_id") // null = égalité (ou pas encore fini)
+  state            Json       @default("{}") // état complet du moteur, jamais envoyé tel quel au navigateur
+  version          Int        @default(0) // verrou optimiste : chaque coup incrémente
+  deadline         DateTime? // échéance de l'étape en cours (choix automatique au-delà)
+  rewardChallenger Int        @default(0) @map("reward_challenger") // poussière gagnée
+  rewardOpponent   Int        @default(0) @map("reward_opponent")
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+  finishedAt       DateTime?  @map("finished_at")
+
+  challenger User @relation("DuelChallenger", fields: [challengerId], references: [id], onDelete: Cascade)
+  opponent   User @relation("DuelOpponent", fields: [opponentId], references: [id], onDelete: Cascade)
+
+  @@index([challengerId, status])
+  @@index([opponentId, status])
+  @@index([finishedAt])
+  @@map("duels")
+}
+
+/// Bonus du podium hebdomadaire des duels : une ligne par joueur récompensé, jamais deux fois.
+model DuelPodium {
+  week      String // semaine ISO, ex. « 2026-W51 »
+  userId    String   @map("user_id")
+  rank      Int
+  wins      Int
+  amount    Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([week, userId])
+  @@map("duel_podium")
+}
+
+/// Combos et faiblesses nommés entre deux cartes (les blagues de la bande), utilisés en duel.
+model CardLink {
+  id        String       @id @default(uuid())
+  kind      CardLinkKind
+  cardAId   String       @map("card_a_id") // combo : les deux cartes dans la même équipe ; faiblesse : A craint B (dans l'équipe d'en face)
+  cardBId   String       @map("card_b_id")
+  name      String
+  effect    ComboEffect  @default(ATT) // combo uniquement ; une faiblesse retire toujours de l'attaque
+  value     Int          @default(20)
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  cardA Card @relation("CardLinkA", fields: [cardAId], references: [id], onDelete: Cascade)
+  cardB Card @relation("CardLinkB", fields: [cardBId], references: [id], onDelete: Cascade)
+
+  @@unique([kind, cardAId, cardBId])
+  @@map("card_links")
+}
+
+enum CardLinkKind {
+  COMBO
+  WEAKNESS
+}
+
+enum ComboEffect {
+  ATT // + attaque
+  DEF // + défense
+  CRIT // coup critique garanti au premier assaut
+  HEAL // + PV au départ
+}
+
+// ==========================================
+// EASTER EGGS
+// ==========================================
+
+model EasterEgg {
+  id         String   @id // ex. « egg_logo »
+  trigger    String // déclencheur côté app (« code » = mot secret tapé dans la recherche, sinon un geste caché)
+  secretHash String?  @map("secret_hash") // sha256 du mot secret normalisé (déclencheur « code »)
+  cardId     String   @map("card_id") // carte secrète offerte
+  rarity     Rarity   @default(ULTRA_RARE)
+  hint       String? // indice affiché aux joueurs qui ne l'ont pas encore trouvé (facultatif)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  card  Card            @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  finds EasterEggFind[]
+
+  @@map("easter_eggs")
+}
+
+model EasterEggFind {
+  eggId   String   @map("egg_id")
+  userId  String   @map("user_id")
+  foundAt DateTime @default(now()) @map("found_at")
+
+  egg  EasterEgg @relation(fields: [eggId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eggId, userId])
+  @@map("easter_egg_finds")
 }

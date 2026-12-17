@@ -37,12 +37,32 @@ for (const [r, rel] of variants) {
   else if (!(r in scarcity)) problems.push(`variante ${r} sans stock ${r} dans scarcity`);
   if (!fs.existsSync(path.join(dir, rel))) problems.push(`image de variante introuvable : ${rel}`);
 }
+// Règles de duel facultatives : combos (avec une autre carte) et faiblesses (la carte craint une autre carte).
+const EFFECTS = ['ATT', 'DEF', 'CRIT', 'HEAL'];
+const isCardId = (v) => /^card_\d{3,}$/.test(v ?? '');
+const combos = card.duel?.combos ?? [];
+const weaknesses = card.duel?.weaknesses ?? [];
+for (const c of combos) {
+  if (!isCardId(c.with) || c.with === card.id) problems.push(`combo : « with » doit être l'identifiant d'une autre carte`);
+  if (!c.name?.trim?.()) problems.push('combo : nom manquant');
+  if (!EFFECTS.includes(c.effect ?? 'ATT')) problems.push(`combo : effet parmi ${EFFECTS.join(', ')}`);
+  if (c.effect !== 'CRIT' && (!isInt(c.value) || c.value < 1 || c.value > 50)) problems.push('combo : value entier de 1 à 50');
+}
+for (const w of weaknesses) {
+  if (!isCardId(w.fears) || w.fears === card.id) problems.push(`faiblesse : « fears » doit être l'identifiant d'une autre carte`);
+  if (!w.name?.trim?.()) problems.push('faiblesse : nom manquant');
+  if (!isInt(w.value) || w.value < 1 || w.value > 50) problems.push('faiblesse : value entier de 1 à 50');
+}
+if (card.secret !== undefined && typeof card.secret !== 'boolean') problems.push('secret : true ou false');
 if (problems.length) die(`Carte incomplète (${slug}) :\n  - ${problems.join('\n  - ')}`);
 
 const summary = `${card.id} · ${card.name} — ${card.title} · ${card.type} · score ${card.overallScore}` +
   `${card.family ? ` · famille « ${card.family} »` : ''} · série ${card.series ?? 1}\n` +
   `  stocks : ${Object.entries(scarcity).map(([r, v]) => `${r} ${v ?? '∞'}`).join(', ')}\n` +
-  `  images : proposition ${choice}${variants.length ? ` + ${variants.map(([r]) => r).join(', ')}` : ''}`;
+  `  images : proposition ${choice}${variants.length ? ` + ${variants.map(([r]) => r).join(', ')}` : ''}` +
+  (card.secret ? '\n  🥚 carte secrète : jamais en booster ni en fabrication (à offrir via un easter egg dans l’admin)' : '') +
+  combos.map((c) => `\n  🔗 combo avec ${c.with} : « ${c.name} » (${c.effect === 'CRIT' ? '1er coup critique' : `+${c.value} ${c.effect ?? 'ATT'}`})`).join('') +
+  weaknesses.map((w) => `\n  😱 craint ${w.fears} : « ${w.name} » (−${w.value} ATT)`).join('');
 if (args['dry-run']) { console.log(`Prête à publier :\n  ${summary}`); process.exit(0); }
 
 // --- Envoi des images ---
@@ -66,7 +86,7 @@ const prisma = new PrismaClient();
 const fields = {
   name: card.name.trim(), title: card.title.trim(), type: card.type, overallScore: card.overallScore,
   actionDescription: card.actionDescription.trim(), actionValue: card.actionValue, loreAlbum: card.loreAlbum.trim(),
-  family: card.family?.trim() || null, series: card.series ?? 1, illustrationUrl: mainUrl,
+  family: card.family?.trim() || null, series: card.series ?? 1, illustrationUrl: mainUrl, secret: card.secret === true,
 };
 try {
   await prisma.$transaction(async (tx) => {
@@ -82,6 +102,19 @@ try {
         create: { cardId: card.id, rarity, maxSupply, currentSupply: 0, illustrationUrl },
         update: illustrationUrl ? { illustrationUrl } : {},
       });
+    }
+    const others = [...combos.map((c) => c.with), ...weaknesses.map((w) => w.fears)];
+    const found = await tx.card.findMany({ where: { id: { in: others } }, select: { id: true } });
+    const missing = others.filter((id) => !found.some((f) => f.id === id));
+    if (missing.length) throw new Error(`carte(s) introuvable(s) pour les règles de duel : ${missing.join(', ')}`);
+    for (const c of combos) {
+      const [cardAId, cardBId] = [card.id, c.with].sort(); // un combo est symétrique
+      const data = { name: c.name.trim(), effect: c.effect ?? 'ATT', value: c.effect === 'CRIT' ? 0 : c.value };
+      await tx.cardLink.upsert({ where: { kind_cardAId_cardBId: { kind: 'COMBO', cardAId, cardBId } }, create: { kind: 'COMBO', cardAId, cardBId, ...data }, update: data });
+    }
+    for (const w of weaknesses) {
+      const data = { name: w.name.trim(), effect: 'ATT', value: w.value };
+      await tx.cardLink.upsert({ where: { kind_cardAId_cardBId: { kind: 'WEAKNESS', cardAId: card.id, cardBId: w.fears } }, create: { kind: 'WEAKNESS', cardAId: card.id, cardBId: w.fears, ...data }, update: data });
     }
   });
 } catch (e) {

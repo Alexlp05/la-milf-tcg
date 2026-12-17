@@ -28,7 +28,7 @@ export type CardView =
       family: string | null;
     };
 
-export type ActivityKind = 'PULL' | 'CRAFT' | 'TRADE' | 'FAMILY_COMPLETE';
+export type ActivityKind = 'PULL' | 'CRAFT' | 'TRADE' | 'FAMILY_COMPLETE' | 'DUEL' | 'EGG';
 
 export interface FeedEvent {
   id: string;
@@ -43,6 +43,7 @@ export interface FeedEvent {
   otherCard: CardView | null;
   otherRarity: CardRarity | null;
   family: string | null;
+  detail: string | null; // duel : « KO », « NUL », « FORFAIT » ou PV restants « 64-31 »
 }
 
 export interface PlayerStats {

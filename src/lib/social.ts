@@ -75,7 +75,7 @@ export async function recordFamilyCompletions(tx: Tx, userId: string, cardIds: s
     if (!family) continue;
     const already = await tx.activity.findFirst({ where: { userId, type: 'FAMILY_COMPLETE', family }, select: { id: true } });
     if (already) continue;
-    const familyCards = await tx.card.findMany({ where: { family }, select: { id: true } });
+    const familyCards = await tx.card.findMany({ where: { family, secret: false }, select: { id: true } });
     if (familyCards.length < 2) continue; // une « famille » d'une seule carte n'a rien d'un exploit
     const owned = await tx.userCard.findMany({
       where: { ownerId: userId, isDusted: false, cardId: { in: familyCards.map((c) => c.id) } },
@@ -115,6 +115,7 @@ export async function getFeed(viewerId: string, opts: { userId?: string; before?
     otherCard: viewer.view(r.otherCardId, r.otherRarity),
     otherRarity: r.otherRarity,
     family: r.family,
+    detail: r.detail,
   }));
 }
 
@@ -137,9 +138,10 @@ export async function getLeaderboard(): Promise<{ players: LeaderboardEntry[]; t
   const [users, groups, cards] = await Promise.all([
     prisma.user.findMany({ where: { status: 'APPROVED' }, select: PLAYER_SELECT }),
     prisma.userCard.groupBy({ by: ['ownerId', 'cardId', 'pulledRarity'], where: { isDusted: false }, _count: { _all: true } }),
-    prisma.card.findMany({ select: { id: true, overallScore: true } }),
+    prisma.card.findMany({ select: { id: true, overallScore: true, secret: true } }),
   ]);
   const score = new Map(cards.map((c) => [c.id, c.overallScore]));
+  const secret = new Set(cards.filter((c) => c.secret).map((c) => c.id));
   const players: LeaderboardEntry[] = users.map((u) => {
     const mine = groups.filter((g) => g.ownerId === u.id);
     const byRarity = emptyByRarity();
@@ -150,7 +152,7 @@ export async function getLeaderboard(): Promise<{ players: LeaderboardEntry[]; t
     }
     return {
       player: playerRef(u),
-      distinctCards: new Set(mine.map((g) => g.cardId)).size,
+      distinctCards: new Set(mine.filter((g) => !secret.has(g.cardId)).map((g) => g.cardId)).size,
       variants: mine.length,
       totalCopies: mine.reduce((s, g) => s + g._count._all, 0),
       byRarity, prestige, collectionRank: 0, prestigeRank: 0,
@@ -159,7 +161,7 @@ export async function getLeaderboard(): Promise<{ players: LeaderboardEntry[]; t
   assignRanks(players, byCollection, 'collectionRank');
   assignRanks(players, byPrestige, 'prestigeRank');
   players.sort((a, b) => a.collectionRank - b.collectionRank);
-  return { players, totalInGame: cards.length };
+  return { players, totalInGame: cards.length - secret.size };
 }
 
 // ---------------------------------------------------------------- profil
@@ -175,7 +177,7 @@ export async function getProfile(viewerId: string, userId: string): Promise<Play
       orderBy: [{ cardId: 'asc' }, { mintNumber: 'asc' }],
     }),
     getLeaderboard(),
-    prisma.card.findMany({ where: { family: { not: null } }, select: { id: true, family: true } }),
+    prisma.card.findMany({ where: { family: { not: null }, secret: false }, select: { id: true, family: true } }),
   ]);
   const entry = board.players.find((p) => p.player.id === userId);
   if (!entry) return null;

@@ -6,6 +6,7 @@ import styles from './collection.module.css';
 import CardFrame, { CardData, CardRarity, CardType, LockedCardFrame } from '@/components/card/CardFrame';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { claimEgg } from '@/components/eggs/EggCelebration';
 
 /** Ce que l'API dévoile d'une carte de l'album : rien d'autre tant qu'elle n'est pas possédée. */
 interface AlbumCard { id: string; type: CardType; family: string | null }
@@ -102,10 +103,17 @@ export default function CollectionPage() {
   const [collection, setCollection] = useState<CollectionItem[]>([]);
   const [allCards, setAllCards] = useState<AlbumCard[]>([]);
   const [missing, setMissing] = useState<AlbumCard[]>([]);
-  const [stats, setStats] = useState({ totalCards: 0, uniqueCards: 0, totalInGame: 0 });
+  const [stats, setStats] = useState({ totalCards: 0, uniqueCards: 0, totalInGame: 0, secretsFound: 0, secretsTotal: 0 });
   const [loading, setLoading] = useState(true);
   const [dusting, setDusting] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  // Easter egg : certains mots tapés ici offrent une carte secrète (vérifiés par le serveur, jamais écrits dans le code).
+  useEffect(() => {
+    const word = search.trim();
+    if (word.length < 4 || word.length > 40) return;
+    const t = setTimeout(() => void claimEgg('code', word), 900);
+    return () => clearTimeout(t);
+  }, [search]);
   const [craftCosts, setCraftCosts] = useState<CraftCosts>({});
   const [dust, setDust] = useState(0);
   const [stock, setStock] = useState<Record<string, number | null>>({});
@@ -116,7 +124,7 @@ export default function CollectionPage() {
 
   const applyCollection = (d: any) => {
     setCollection(d.collection||[]); setAllCards(d.allCards||[]); setMissing(d.missing||[]);
-    setStats({ totalCards:d.stats?.totalCards||0, uniqueCards:d.stats?.uniqueCards||0, totalInGame:d.totalInGame||0 });
+    setStats({ totalCards:d.stats?.totalCards||0, uniqueCards:d.stats?.uniqueCards||0, totalInGame:d.totalInGame||0, secretsFound:d.secrets?.found||0, secretsTotal:d.secrets?.total||0 });
     setStock(Object.fromEntries((d.allVariants||[]).map((v:any)=> [`${v.cardId}-${v.rarity}`, v.remaining ?? null])));
     return (d.collection||[]) as CollectionItem[];
   };
@@ -224,7 +232,7 @@ export default function CollectionPage() {
       <div className={styles.content}>
         <div className={styles.progressPanel}>
           <div className={styles.progressHead}>
-            <strong className="tape">{stats.totalInGame - missing.length} / {stats.totalInGame} fichés</strong><span className={styles.muted}>{stats.totalCards} exemplaires</span>
+            <strong className="tape">{stats.totalInGame - missing.length} / {stats.totalInGame} fichés</strong><span className={styles.muted}>{stats.totalCards} exemplaires{stats.secretsTotal > 0 && ` · ${stats.secretsFound}/${stats.secretsTotal} secrète${stats.secretsTotal > 1 ? 's' : ''}`}</span>
           </div>
           <div className={styles.progressTrack}>
             <div className={styles.progressFill} style={{ width: `${progress}%` }} />

@@ -8,6 +8,7 @@ import ActivityFeed from '@/components/social/ActivityFeed';
 import { Logo } from '@/components/brand/Brand';
 import { EvidenceBag } from '@/components/brand/EvidenceBag';
 import { Icon } from '@/components/ui/Icon';
+import { SecretTaps } from '@/components/eggs/EggCelebration';
 import styles from './home.module.css';
 
 export default function HomePage() {
@@ -62,7 +63,7 @@ export default function HomePage() {
     <main className={styles.homePage}>
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <Logo size={30} className={styles.headerLogo} />
+          <SecretTaps trigger="logo" taps={7}><Logo size={30} className={styles.headerLogo} /></SecretTaps>
           <span className={styles.headerTitle}><span className="neon neon-buzz">La Milf</span><small>TCG</small></span>
         </div>
         <div className={styles.headerRight}>
@@ -117,6 +118,9 @@ export default function HomePage() {
 
         <section>
           <div className={styles.quickActions}>
+            <Link href="/duel" className={`${styles.quickAction} surface`} style={{ gridColumn: '1 / -1' }}>
+              <Icon name="duel" size={40} className={styles.quickActionIcon} /><div className={styles.quickActionLabel}>Duels : défie un pote</div>
+            </Link>
             <Link href="/collection" className={`${styles.quickAction} surface`}>
               <Icon name="collection" size={40} className={styles.quickActionIcon} /><div className={styles.quickActionLabel}>Ma Collection</div>
             </Link>

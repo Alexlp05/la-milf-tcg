@@ -20,10 +20,12 @@ export async function GET() {
 
     // Toutes les variantes (carte × rareté) = 8 × 5 = 40 à collectionner
     const allVariants = await prisma.cardScarcity.findMany({
+      where: { card: { secret: false } },
       orderBy: [{ cardId: 'asc' }, { rarity: 'asc' }],
     });
     // Seuls l'identifiant, le type et la famille sortent d'ici (voir l'anti-spoil plus bas).
-    const allCards = await prisma.card.findMany({ select: { id: true, type: true, family: true }, orderBy: { id: 'asc' } });
+    // Les cartes secrètes (easter eggs) n'apparaissent dans l'album qu'une fois trouvées.
+    const cardRows = await prisma.card.findMany({ select: { id: true, type: true, family: true, secret: true }, orderBy: { id: 'asc' } });
 
     const variantMap = new Map(allVariants.map(v=> [`${v.cardId}-${v.rarity}`, v]));
 
@@ -63,7 +65,9 @@ export async function GET() {
     // Anti-spoil : on n'envoie au navigateur que l'identifiant, le type et la famille des cartes.
     // Le contenu (nom, illustration, lore…) n'arrive que via `collection`, donc uniquement pour les cartes possédées.
     const ownedCardIds = new Set(userCards.map(u => u.cardId));
-    const album = allCards;
+    const allCards = cardRows.filter(c => !c.secret);
+    const secretCards = cardRows.filter(c => c.secret);
+    const album = cardRows.filter(c => !c.secret || ownedCardIds.has(c.id)).map(c => ({ id: c.id, type: c.type, family: c.family }));
     const missing = album.filter(c => !ownedCardIds.has(c.id));
 
     return NextResponse.json({
@@ -79,6 +83,7 @@ export async function GET() {
       allCards: album,
       missing,
       totalInGame: allCards.length,
+      secrets: { found: secretCards.filter(c => ownedCardIds.has(c.id)).length, total: secretCards.length },
       allVariants: allVariants.map(v => ({
         cardId: v.cardId,
         rarity: v.rarity,

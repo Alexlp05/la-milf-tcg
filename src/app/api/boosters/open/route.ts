@@ -13,7 +13,8 @@ type Weights = Partial<Record<Rarity, number>>;
 type ScarcityRow = Awaited<ReturnType<typeof loadScarcity>>[number];
 
 function loadScarcity(tx: Tx) {
-  return tx.cardScarcity.findMany({ include: { card: true } });
+  // Les cartes secrètes ne sortent jamais d'un booster (uniquement via un easter egg).
+  return tx.cardScarcity.findMany({ where: { card: { secret: false } }, include: { card: true } });
 }
 
 const keyOf = (r: { cardId: string; rarity: Rarity }) => `${r.cardId}-${r.rarity}`;

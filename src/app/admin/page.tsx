@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import DuelAdmin from './DuelAdmin';
 import styles from './admin.module.css';
 import { DEFAULT_CRAFT_COSTS, DEFAULT_PITY_THRESHOLD, RARITY_LABELS } from '@/lib/game-constants';
 import { useFeedback } from '@/components/ui/Feedback';
@@ -24,7 +25,7 @@ interface CardRow {
     id: string; name: string; title: string; type: string; overallScore: number;
     illustrationUrl: string | null; iconUrl: string | null;
     actionDescription: string; actionValue: number; loreAlbum: string;
-    series: number; family: string | null;
+    series: number; family: string | null; secret: boolean;
   };
   scarcity: { rarity: string; maxSupply: number | null; currentSupply: number; remaining: number | null }[];
 }
@@ -32,7 +33,7 @@ interface CardRow {
 export default function AdminPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
-  const [activeTab, setActiveTab] = useState<'users' | 'cards'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'cards' | 'duels'>('users');
   const [users, setUsers] = useState<User[]>([]);
   const [cards, setCards] = useState<CardRow[]>([]);
   const [totals, setTotals] = useState<any[]>([]);
@@ -42,7 +43,7 @@ export default function AdminPage() {
   const [sendPack, setSendPack] = useState<{ userId: string | 'all'; type: 'STANDARD' | 'PREMIUM' | 'WELCOME'; count: number } | null>(null);
   const [editingCard, setEditingCard] = useState<CardRow | null>(null);
   const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm] = useState<any>({ id:'', name:'', title:'', type:'PERSONNAGE', overallScore:50, illustrationUrl:'', iconUrl:'', actionDescription:'', actionValue:0, loreAlbum:'', family:'', scarcity:{ COMMUNE:'', RARE:'', ULTRA_RARE:20, SHINY:3, GOLD:1 }, illustrations:{ COMMUNE:'', RARE:'', ULTRA_RARE:'', SHINY:'', GOLD:'' } });
+  const [form, setForm] = useState<any>({ id:'', name:'', title:'', type:'PERSONNAGE', overallScore:50, illustrationUrl:'', iconUrl:'', actionDescription:'', actionValue:0, loreAlbum:'', family:'', secret:false, scarcity:{ COMMUNE:'', RARE:'', ULTRA_RARE:20, SHINY:3, GOLD:1 }, illustrations:{ COMMUNE:'', RARE:'', ULTRA_RARE:'', SHINY:'', GOLD:'' } });
   const [uploading, setUploading] = useState(false);
   const [uploadingRarity, setUploadingRarity] = useState<string | null>(null);
   const [viewColl, setViewColl] = useState<{ user: any, collection: any[] } | null>(null);
@@ -113,7 +114,7 @@ export default function AdminPage() {
     setUploading(false); setUploadingRarity(null);
   };
   const openCreate = () => {
-    setForm({ id:`card_${String(cards.length+1).padStart(3,'0')}`, name:'', title:'', type:'PERSONNAGE', overallScore:50, illustrationUrl:'', iconUrl:'', actionDescription:'', actionValue:0, loreAlbum:'', family:'', scarcity:{ COMMUNE:'', RARE:'', ULTRA_RARE:20, SHINY:3, GOLD:1 }, illustrations:{ COMMUNE:'', RARE:'', ULTRA_RARE:'', SHINY:'', GOLD:'' }});
+    setForm({ id:`card_${String(cards.length+1).padStart(3,'0')}`, name:'', title:'', type:'PERSONNAGE', overallScore:50, illustrationUrl:'', iconUrl:'', actionDescription:'', actionValue:0, loreAlbum:'', family:'', secret:false, scarcity:{ COMMUNE:'', RARE:'', ULTRA_RARE:20, SHINY:3, GOLD:1 }, illustrations:{ COMMUNE:'', RARE:'', ULTRA_RARE:'', SHINY:'', GOLD:'' }});
     setEditingCard(null); setShowCreate(true);
   };
   const openEdit = (row: CardRow) => {
@@ -123,14 +124,14 @@ export default function AdminPage() {
       sc[k] = found ? (found.maxSupply===null? '' : found.maxSupply) : 'NONE';
       ill[k] = (found as any)?.illustrationUrl || '';
     }
-    setForm({ id:row.card.id, name:row.card.name, title:row.card.title, type:row.card.type, overallScore:row.card.overallScore, illustrationUrl:row.card.illustrationUrl||'', iconUrl:row.card.iconUrl||'', actionDescription:row.card.actionDescription, actionValue:row.card.actionValue, loreAlbum:row.card.loreAlbum, family:row.card.family||'', scarcity:sc, illustrations: ill });
+    setForm({ id:row.card.id, name:row.card.name, title:row.card.title, type:row.card.type, overallScore:row.card.overallScore, illustrationUrl:row.card.illustrationUrl||'', iconUrl:row.card.iconUrl||'', actionDescription:row.card.actionDescription, actionValue:row.card.actionValue, loreAlbum:row.card.loreAlbum, family:row.card.family||'', secret:!!row.card.secret, scarcity:sc, illustrations: ill });
     setEditingCard(row); setShowCreate(true);
   };
   const submitCard = async () => {
     const payload: any = {
       id: form.id, name:form.name, title:form.title, type:form.type, overallScore:Number(form.overallScore),
       illustrationUrl: form.illustrationUrl||null, iconUrl: form.iconUrl||null,
-      actionDescription: form.actionDescription, actionValue: Number(form.actionValue), loreAlbum: form.loreAlbum, family: form.family,
+      actionDescription: form.actionDescription, actionValue: Number(form.actionValue), loreAlbum: form.loreAlbum, family: form.family, secret: !!form.secret,
       scarcity: {},
       illustrations: {}
     };
@@ -142,7 +143,7 @@ export default function AdminPage() {
       if (ill !== undefined) payload.illustrations[k] = ill || null;
     }
     const method = editingCard ? 'PATCH' : 'POST';
-    const body = editingCard ? { id: form.id, fields: { name:form.name, title:form.title, type:form.type, overallScore:Number(form.overallScore), illustrationUrl:form.illustrationUrl||null, iconUrl:form.iconUrl||null, actionDescription:form.actionDescription, actionValue:Number(form.actionValue), loreAlbum:form.loreAlbum, family:form.family }, scarcity: payload.scarcity } : payload;
+    const body = editingCard ? { id: form.id, fields: { name:form.name, title:form.title, type:form.type, overallScore:Number(form.overallScore), illustrationUrl:form.illustrationUrl||null, iconUrl:form.iconUrl||null, actionDescription:form.actionDescription, actionValue:Number(form.actionValue), loreAlbum:form.loreAlbum, family:form.family, secret:!!form.secret }, scarcity: payload.scarcity } : payload;
     const r = await fetch('/api/admin/cards',{method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     const d = await r.json();
     if (!r.ok) toast.error(d.error||'Erreur'); else { setShowCreate(false); fetchCards(); toast.success(`Carte ${form.id} enregistrée`); }
@@ -208,6 +209,7 @@ export default function AdminPage() {
         <div className={styles.tabs}>
           <button className={`${styles.tab} ${activeTab==='users'?styles.active:''}`} onClick={()=>setActiveTab('users')}>👥 Joueurs</button>
           <button className={`${styles.tab} ${activeTab==='cards'?styles.active:''}`} onClick={()=>setActiveTab('cards')}>🎴 Cartes & Stocks</button>
+          <button className={`${styles.tab} ${activeTab==='duels'?styles.active:''}`} onClick={()=>setActiveTab('duels')}>⚔️ Combos & secrets</button>
         </div>
 
         {activeTab==='users' && (
@@ -342,7 +344,7 @@ export default function AdminPage() {
               <tbody>{cards.map(row=>(
                 <tr key={row.card.id}>
                   <td><div style={{fontWeight:600}}>{row.card.name}</div><div style={{fontSize:'0.75rem',color:'var(--color-text-muted)'}}>{row.card.id} — {row.card.title}</div>{row.card.illustrationUrl && <img src={row.card.illustrationUrl} alt="" style={{width:40,height:40,objectFit:'cover',borderRadius:4,marginTop:4}}/>}</td>
-                  <td><span className="badge" style={{fontSize:'0.7rem'}}>{row.card.type}</span><div style={{marginTop:4}}>Score {row.card.overallScore}</div>{row.card.family && <div style={{marginTop:4,fontSize:'0.75rem',color:'var(--color-accent-gold-dark)'}}>{row.card.family}</div>}</td>
+                  <td><span className="badge" style={{fontSize:'0.7rem'}}>{row.card.type}</span><div style={{marginTop:4}}>Score {row.card.overallScore}</div>{row.card.family && <div style={{marginTop:4,fontSize:'0.75rem',color:'var(--color-accent-gold-dark)'}}>{row.card.family}</div>}{row.card.secret && <div style={{marginTop:4,fontSize:'0.75rem',fontWeight:700}}>🥚 Secrète</div>}</td>
                   <td style={{maxWidth:220,fontSize:'0.8rem'}}><div style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{row.card.loreAlbum}</div><div style={{color:'var(--color-text-muted)'}}>{row.card.actionDescription} ({row.card.actionValue})</div></td>
                   <td style={{fontSize:'0.75rem'}}>{row.scarcity.map(s=>(
                     <div key={s.rarity} style={{display:'flex',gap:6,justifyContent:'space-between',color: s.maxSupply!==null && s.remaining===0 ? 'var(--color-danger)' : 'var(--color-text-primary)'}}>
@@ -363,6 +365,10 @@ export default function AdminPage() {
                     <input placeholder="Titre" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <select value={form.type} onChange={e=>setForm({...form,type:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}><option>PERSONNAGE</option><option>OBJET</option><option>LIEU</option><option>SOUVENIR</option><option>REFERENCE</option></select>
                     <input list="card-families" placeholder="Famille (ex. Biarritz 2026) — optionnel" value={form.family} onChange={e=>setForm({...form,family:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
+                    <label style={{display:'flex',gap:8,alignItems:'center',fontSize:'0.85rem'}}>
+                      <input type="checkbox" checked={!!form.secret} onChange={e=>setForm({...form,secret:e.target.checked})}/>
+                      🥚 Carte secrète : jamais en booster ni en fabrication, seulement via un easter egg
+                    </label>
                     <datalist id="card-families">{[...new Set(cards.map(c=>c.card.family).filter(Boolean))].map(f=><option key={f} value={f as string}/>)}</datalist>
                     <input type="number" placeholder="Score 0-100" value={form.overallScore} onChange={e=>setForm({...form,overallScore:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <input placeholder="Illustration URL" value={form.illustrationUrl} onChange={e=>setForm({...form,illustrationUrl:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
@@ -408,6 +414,8 @@ export default function AdminPage() {
             )}
           </>
         )}
+
+        {activeTab==='duels' && <DuelAdmin cards={cards.map(c=>({ id:c.card.id, name:c.card.name, type:c.card.type, secret:!!c.card.secret }))} />}
       </div>
     </main>
   );

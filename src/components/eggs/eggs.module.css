@@ -1,0 +1,28 @@
+/* Easter egg trouvé : la pièce à conviction sort du dossier, sous les néons. */
+.overlay {
+  position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; align-items: center; justify-content: center; padding: var(--space-md);
+  background: var(--color-bg-overlay); backdrop-filter: blur(6px); animation: eggFade 0.3s ease-out;
+}
+.burst {
+  position: absolute; width: 140vmax; height: 140vmax; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 61, 139, 0.22) 0deg 8deg, transparent 8deg 16deg, rgba(51, 225, 255, 0.18) 16deg 24deg, transparent 24deg 32deg);
+  animation: eggSpin 30s linear infinite; mask-image: radial-gradient(circle, black 0%, transparent 60%);
+}
+.box {
+  position: relative; max-width: 360px; width: 100%; background: var(--night); border: 3px solid var(--ink); border-radius: var(--radius-xl);
+  padding: var(--space-lg) var(--space-md); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-sm);
+  box-shadow: var(--shadow-xl), 0 0 0 2px var(--neon-pink), 0 0 30px rgba(255, 61, 139, 0.5);
+  animation: eggPop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.kicker { margin-bottom: 4px; }
+.title { font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; line-height: 1.2; text-shadow: 2px 2px 0 var(--ink); }
+.card { transform: scale(0.82); margin: -34px 0; }
+.note { color: var(--color-text-secondary); font-size: 0.9rem; }
+
+@keyframes eggFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes eggSpin { to { transform: rotate(360deg); } }
+@keyframes eggPop { from { transform: scale(0.6) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay, .box, .burst { animation: none; }
+}

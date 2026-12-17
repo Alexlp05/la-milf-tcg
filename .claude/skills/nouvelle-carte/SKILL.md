@@ -34,7 +34,7 @@ Guide de style des illustrations : `.claude/skills/nouvelle-carte/style.md` (lu 
 ## Déroulé
 
 1. **État des lieux** — `node scripts/cartes/list.mjs --full` : cartes en jeu (ton, familles, prochain identifiant libre) et cartes en préparation.
-2. **Texte** — pour chaque dossier ciblé : lis `idee.md` et regarde les photos (outil Read). Écris `carte.json`. Les identifiants se suivent à partir du prochain libre ; ne réutilise jamais un identifiant existant. Présente ensuite toutes les cartes du lot dans un tableau compact (identifiant, nom, titre, type, famille, action, lore) et ajuste selon les retours avant de générer la moindre image.
+2. **Texte** — pour chaque dossier ciblé : lis `idee.md` et regarde les photos (outil Read). Écris `carte.json`. Les identifiants se suivent à partir du prochain libre ; ne réutilise jamais un identifiant existant. Présente ensuite toutes les cartes du lot dans un tableau compact (identifiant, nom, titre, type, famille, action, lore, combo et faiblesse de duel) et ajuste selon les retours avant de générer la moindre image.
 3. **Illustrations** — `node scripts/cartes/generate.mjs <dossier> --n 4` pour chaque carte (environ 0,05 $ l'image en 2K ; annonce le coût total avant un lot de plus de 5 cartes). Pour un lot, lance les cartes l'une après l'autre en tâche de fond et continue pendant ce temps.
 4. **Choix** — `node scripts/cartes/planche.mjs [dossiers]`, puis montre `cartes/planche.html` à l'utilisateur. Il répond par exemple « tmax 2, kebab 4, canape refais ». Note le choix dans `illustration.choice`. Retouche : `generate.mjs <dossier> --edit N "consigne en anglais"` ; nouvelle série : relance avec `--n 4` (la numérotation continue). Si rien ne va, retravaille `illustration.scene` plutôt que d'enchaîner les essais.
 5. **Variantes** — pour chaque carte choisie : `generate.mjs <dossier> --variant SHINY` et `--variant GOLD` (à partir de `illustration.choice`). Montre la planche, puis note les retenues dans `illustration.variants`, par exemple `{ "SHINY": "variantes/SHINY-1.webp", "GOLD": "variantes/GOLD-1.webp" }`. Les autres raretés utilisent l'illustration principale.
@@ -55,6 +55,11 @@ Guide de style des illustrations : `.claude/skills/nouvelle-carte/style.md` (lu 
   "loreAlbum": "Les savants disent qu'il n'existe pas meilleur crâne rasé que celui de Ludo.",
   "family": "Biarritz 2026",
   "series": 1,
+  "secret": false,
+  "duel": {
+    "combos": [{ "with": "card_004", "name": "Le duo du dimanche", "effect": "ATT", "value": 20 }],
+    "weaknesses": [{ "fears": "card_007", "name": "Allergie au réveil", "value": 15 }]
+  },
   "scarcity": { "COMMUNE": null, "RARE": null, "ULTRA_RARE": 20, "SHINY": 3, "GOLD": 1 },
   "illustration": {
     "scene": "In English: who does what, where, with which expression and key props.",
@@ -67,6 +72,12 @@ Guide de style des illustrations : `.claude/skills/nouvelle-carte/style.md` (lu 
 
 - `scarcity` : `null` = illimité, un nombre = exemplaires numérotés ; une rareté absente n'existe pas pour cette carte. Par défaut : Commune et Rare illimitées, Ultra Rare 20, Shiny 3, Gold 1.
 - `series` : 1 pour toutes les cartes du lancement du 2 janvier 2027.
+- `secret` : `true` pour une carte secrète, jamais en booster ni en fabrication. Elle ne s'obtient que par un easter egg, à créer ensuite dans l'admin (onglet « Combos & secrets »). Propose-le seulement si `idee.md` le demande ou si l'anecdote est un vrai délire d'initiés.
+- `duel` : règles du mini-jeu de duel. Pour chaque nouvelle carte, propose **un combo et une faiblesse** tirés de l'anecdote, avec des cartes déjà en jeu ou du même lot. `list.mjs` liste les règles existantes ; évite les doublons.
+  - `combos` : la carte et `with` dans la même équipe donnent un bonus. `effect` vaut `ATT` (attaque), `DEF` (défense), `HEAL` (points de vie) ou `CRIT` (premier coup critique, sans `value`). `value` va de 10 à 25 en général.
+  - `weaknesses` : la carte « craint » `fears`. Face à elle, l'équipe perd `value` d'attaque (10 à 20) et l'action de la carte est bloquée.
+  - Le nom est court et drôle, comme un titre de carte (« Le duo du dimanche », « Allergie au réveil »). Un combo relie des cartes qui vont ensemble dans les souvenirs de la bande, une faiblesse une rivalité ou une gêne connue.
+  - Au duel, un perso est l'attaquant, un objet ajoute la moitié de sa note, un lieu fait la défense, un souvenir ou une référence sert de joker.
 - `illustration.people` : facultatif (par défaut, toutes les photos du dossier, dans l'ordre alphabétique). Avec plusieurs personnes, désigne-les dans `scene` par leur rang dans cette liste, par exemple « the bald man with a beard from people photo 1 ».
 
 ## Le ton des cartes

@@ -29,6 +29,14 @@ function EventLine({ e }: { e: FeedEvent }) {
       ) : null;
     case 'FAMILY_COMPLETE':
       return <><PlayerLink player={e.user} /> a complété la famille <strong>{e.family}</strong> !</>;
+    case 'DUEL':
+      if (!e.otherUser) return null;
+      if (e.detail === 'NUL') return <><PlayerLink player={e.user} /> et <PlayerLink player={e.otherUser} /> se quittent sur un match nul</>;
+      if (e.detail === 'KO') return <><PlayerLink player={e.user} /> a mis <PlayerLink player={e.otherUser} /> K.O. en duel</>;
+      if (e.detail === 'FORFAIT') return <><PlayerLink player={e.user} /> gagne par forfait contre <PlayerLink player={e.otherUser} /></>;
+      return <><PlayerLink player={e.user} /> a battu <PlayerLink player={e.otherUser} /> en duel{e.detail && ` (${e.detail.replace('-', ' PV à ')} PV)`}</>;
+    case 'EGG':
+      return <><PlayerLink player={e.user} /> a déniché un easter egg caché… et une carte secrète</>;
   }
 }
 
@@ -78,8 +86,8 @@ export default function ActivityFeed({ userId, emptyText }: { userId?: string; e
     <div className={styles.feed}>
       {events.map((e) => (
         <div key={e.id} className={styles.event}>
-          {e.type === 'FAMILY_COMPLETE' ? (
-            <span className={styles.eventFamily} aria-hidden><Icon name="medal" size={36} /></span>
+          {e.type === 'FAMILY_COMPLETE' || e.type === 'DUEL' || e.type === 'EGG' ? (
+            <span className={styles.eventFamily} aria-hidden><Icon name={e.type === 'DUEL' ? 'duel' : e.type === 'EGG' ? 'egg' : 'medal'} size={36} /></span>
           ) : (
             <span className={styles.thumbs}>
               <CardThumb card={e.card} rarity={e.rarity} />
@@ -89,7 +97,7 @@ export default function ActivityFeed({ userId, emptyText }: { userId?: string; e
           <div className={styles.eventBody}>
             <span className={styles.eventText}><EventLine e={e} /></span>
             <span className={styles.eventMeta}>
-              {e.type !== 'FAMILY_COMPLETE' && e.type !== 'TRADE' && e.rarity && <RarityChip rarity={e.rarity} />}
+              {(e.type === 'PULL' || e.type === 'CRAFT') && e.rarity && <RarityChip rarity={e.rarity} />}
               <time dateTime={e.createdAt}>{timeAgo(e.createdAt)}</time>
             </span>
           </div>
