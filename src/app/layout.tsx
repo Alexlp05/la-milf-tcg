@@ -6,9 +6,7 @@ export const metadata: Metadata = {
   title: "La Milf TCG — Collecte tes potes en cartes",
   description:
     "Le jeu de cartes à collectionner ultime basé sur les private jokes de ta bande de potes. Ouvre des boosters, collectionne des cartes épiques, et deviens le GOAT.",
-  icons: {
-    icon: "/favicon.ico",
-  },
+  // Icônes : fichiers src/app/favicon.ico, icon.svg et apple-icon.png (convention de fichiers Next).
 };
 
 export const viewport: Viewport = {

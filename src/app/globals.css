@@ -15,12 +15,39 @@
   --color-bg-card: #ffffff;
   --color-bg-elevated: #fffdf9;
   --color-bg-overlay: rgba(30, 25, 20, 0.6);
+  /* Fonds sombres des scènes (ouverture de booster, vitrine des cartes) */
+  --color-ink-deep: #110e0c;
+  --color-ink-warm: #2a2318;
+  --color-veil: rgba(17, 14, 12, 0.55);
+
+  /* --- États --- */
+  --color-success: #2d6b45;
+  --color-success-bright: #2e9e6b;
+  --color-success-tint: #d4f0df;
+  --color-success-soft: #e8f5ed;
+  --color-warning: #8a6116;
+  --color-warning-tint: #fef3c7;
+  --color-danger: #c44545;
+  --color-danger-deep: #a33030;
+  --color-danger-light: #fca5a5;
+  --color-danger-tint: #fde8e8;
+  --color-danger-soft: #fbd5d5;
+
+  /* --- Podium --- */
+  --medal-gold: #ffd700;
+  --medal-silver: #c0c0c0;
+  --medal-bronze: #cd7f32;
+
+  /* --- Traits et bordures --- */
+  --color-line: rgba(26, 22, 18, 0.08);
+  --color-line-strong: rgba(26, 22, 18, 0.14);
 
   /* --- Text --- */
   --color-text-primary: #1a1612;
   --color-text-secondary: #6b5e52;
   --color-text-muted: #9c8e80;
   --color-text-inverse: #faf8f5;
+  --color-white: #ffffff;
 
   /* --- Accent colors --- */
   --color-accent-gold: #c9a84c;
@@ -30,21 +57,40 @@
   --color-accent-purple-light: #a78bdb;
   --color-accent-crimson: #c44545;
   --color-accent-teal: #3d9e8f;
+  /* Nouveauté (première fois qu'on obtient une variante) */
+  --color-accent-new: #34c759;
+  --color-accent-new-light: #5ac8fa;
+  /* Rose du maillot : accent de marque, à côté de l'or */
+  --color-accent-rose: #f4b6b4;
+  --color-accent-rose-dark: #d98a8f;
 
   /* --- Rarity Colors --- */
   --rarity-commune: #8c8c8c;
   --rarity-peu-commune: #4a9e6b;
   --rarity-rare: #4a7cc9;
   --rarity-ultra-rare: #9b59b6;
-  --rarity-shiny: linear-gradient(135deg, #e8d48b 0%, #c9a84c 30%, #f5e6a3 50%, #c9a84c 70%, #a88932 100%);
+  /* Shiny = irisé arc-en-ciel, Gold = or massif : deux identités bien distinctes */
+  --rarity-shiny: linear-gradient(135deg, #ff9ecf 0%, #ffd59e 22%, #b8f5c8 45%, #9ed8ff 68%, #c9a7ff 88%, #ff9ecf 100%);
+  --rarity-shiny-solid: #b48cff;
+  --rarity-shiny-ink: #4a2c6a;
   --rarity-gold: linear-gradient(135deg, #ffd700 0%, #ffb800 25%, #fff4b0 50%, #ffc800 75%, #daa520 100%);
+  --rarity-gold-solid: #daa520;
+  --rarity-gold-ink: #4a3200;
+  --rarity-gold-bright: #ffd700;
+  /* Teintes claires (pastilles de score) */
+  --rarity-commune-tint: #e8e8e8;
+  --rarity-commune-ink: #555555;
+  --rarity-rare-tint: #d4e5f7;
+  --rarity-rare-ink: #2d5a8b;
+  --rarity-ultra-rare-tint: #e8d8f4;
+  --rarity-ultra-rare-ink: #6b3d8f;
 
   /* --- Rarity Glow --- */
   --glow-commune: 0 0 0 transparent;
   --glow-peu-commune: 0 0 12px rgba(74, 158, 107, 0.3);
   --glow-rare: 0 0 16px rgba(74, 124, 201, 0.4);
   --glow-ultra-rare: 0 0 20px rgba(155, 89, 182, 0.5);
-  --glow-shiny: 0 0 24px rgba(201, 168, 76, 0.6), 0 0 48px rgba(201, 168, 76, 0.2);
+  --glow-shiny: 0 0 22px rgba(180, 140, 255, 0.45), 0 0 44px rgba(255, 158, 207, 0.25);
   --glow-gold: 0 0 30px rgba(255, 215, 0, 0.7), 0 0 60px rgba(255, 215, 0, 0.3);
 
   /* --- Typography --- */
@@ -267,6 +313,8 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
   border-radius: var(--radius-lg);
 }
 
+.btn-block { width: 100%; }
+
 .btn-sm {
   padding: var(--space-xs) var(--space-md);
   font-size: 0.85rem;
@@ -304,12 +352,47 @@ h3 { font-size: clamp(1.125rem, 3vw, 1.5rem); }
   text-transform: uppercase;
 }
 
-.badge-commune { background: #e8e8e8; color: #555; }
-.badge-peu-commune { background: #d4f0df; color: #2d6b45; }
-.badge-rare { background: #d4e5f7; color: #2d5a8b; }
-.badge-ultra-rare { background: #e8d8f4; color: #6b3d8f; }
-.badge-shiny { background: linear-gradient(135deg, #fff7d4, #f5e6a3); color: #8b7634; border: 1px solid rgba(201, 168, 76, 0.3); }
-.badge-gold { background: linear-gradient(135deg, #fff4b0, #ffd700); color: #7a5c00; border: 1px solid rgba(218, 165, 32, 0.4); }
+/* Écran centré (chargements plein écran) */
+.page-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+}
+
+/* ==========================================
+   RARETÉ
+   .rarity-XXX pose les couleurs de la rareté (fond, couleur pleine, texte) ;
+   .rarity-chip et .rarity-dot les utilisent. Ex. : class="rarity-chip rarity-SHINY"
+   ========================================== */
+.rarity-COMMUNE { --r-bg: var(--rarity-commune); --r-solid: var(--rarity-commune); --r-ink: var(--color-white); }
+.rarity-RARE { --r-bg: var(--rarity-rare); --r-solid: var(--rarity-rare); --r-ink: var(--color-white); }
+.rarity-ULTRA_RARE { --r-bg: var(--rarity-ultra-rare); --r-solid: var(--rarity-ultra-rare); --r-ink: var(--color-white); }
+.rarity-SHINY { --r-bg: var(--rarity-shiny); --r-solid: var(--rarity-shiny-solid); --r-ink: var(--rarity-shiny-ink); }
+.rarity-GOLD { --r-bg: var(--rarity-gold); --r-solid: var(--rarity-gold-solid); --r-ink: var(--rarity-gold-ink); }
+
+.rarity-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  background: var(--r-bg, var(--rarity-commune));
+  color: var(--r-ink, var(--color-white));
+}
+.rarity-chip-sm { padding: 1px 6px; font-size: 0.55rem; }
+
+.rarity-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--r-bg, var(--rarity-commune));
+}
 
 /* ==========================================
    FORM ELEMENTS

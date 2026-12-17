@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ActivityFeed from '@/components/social/ActivityFeed';
+import { Logo } from '@/components/brand/Brand';
 import styles from './home.module.css';
 
 export default function HomePage() {
@@ -38,7 +39,7 @@ export default function HomePage() {
   if (status === 'loading') {
     return (
       <main className={styles.homePage}>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100dvh' }}>
+        <div className="page-center">
           <div className="spinner" />
         </div>
       </main>
@@ -59,21 +60,21 @@ export default function HomePage() {
     <main className={styles.homePage}>
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <span className={styles.headerLogo}>🃏</span>
+          <Logo size={30} className={styles.headerLogo} />
           <span className={styles.headerTitle}>La <span>Milf</span> TCG</span>
         </div>
         <div className={styles.headerRight}>
           <div className={styles.dustDisplay}>
             <span className={styles.dustIcon}>✨</span>{dust}
           </div>
-          <div style={{ position: 'relative' }}>
+          <div className={styles.userMenuWrap}>
             <div className={styles.avatar} onClick={() => setShowUserMenu(!showUserMenu)}>
               {user.image ? <img src={user.image} alt={user.username} className={styles.avatarImg} /> : <div className={styles.avatarPlaceholder}>{initials}</div>}
             </div>
             {showUserMenu && (
               <div className={styles.userMenu}>
-                <div className={styles.userMenuItem} style={{ fontWeight: 600, pointerEvents: 'none' }}>{user.username || user.name}</div>
-                <div className={styles.userMenuItem} style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', pointerEvents: 'none' }}>{user.email}</div>
+                <div className={`${styles.userMenuItem} ${styles.userMenuName}`}>{user.username || user.name}</div>
+                <div className={`${styles.userMenuItem} ${styles.userMenuEmail}`}>{user.email}</div>
                 <div className={styles.userMenuDivider} />
                 <Link href={`/players/${user.id}`} className={styles.userMenuItem}>👤 Mon profil</Link>
                 {user.role === 'ADMIN' && <Link href="/admin" className={styles.userMenuItem}>⚙️ Administration</Link>}
@@ -139,7 +140,7 @@ export default function HomePage() {
 
         <section>
           <div className={styles.sectionHeader}><h2 className={styles.sectionTitle}>📣 Dans la bande</h2></div>
-          <div className="surface" style={{ padding: '4px var(--space-md)' }}>
+          <div className={`surface ${styles.feedPanel}`}>
             <ActivityFeed />
           </div>
         </section>

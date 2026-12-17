@@ -2,8 +2,8 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at center, #2a2318 0%, #110e0c 100%);
-  color: #fff;
+  background: radial-gradient(circle at center, var(--color-ink-warm) 0%, var(--color-ink-deep) 100%);
+  color: var(--color-white);
   overflow: hidden;
   position: relative;
 }
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--color-white);
   transition: background var(--transition-fast);
 }
 
@@ -60,7 +60,7 @@
   transform: translateX(-50%);
   width: 150vw;
   height: 100vh;
-  background: radial-gradient(ellipse at top, rgba(201, 168, 76, 0.15) 0%, transparent 60%);
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--color-accent-gold) 15%, transparent) 0%, transparent 60%);
   pointer-events: none;
 }
 
@@ -87,11 +87,11 @@
   width: 240px;
   height: 340px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #110e0c 0%, #2a2318 100%);
+  background: linear-gradient(135deg, var(--color-ink-deep) 0%, var(--color-ink-warm) 100%);
   border: 2px solid var(--color-accent-gold-dark);
   box-shadow: 
     0 20px 50px rgba(0, 0, 0, 0.5),
-    inset 0 0 40px rgba(201, 168, 76, 0.1);
+    inset 0 0 40px color-mix(in srgb, var(--color-accent-gold) 10%, transparent);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -109,7 +109,7 @@
     105deg,
     transparent 20%,
     rgba(255, 255, 255, 0.1) 30%,
-    rgba(201, 168, 76, 0.15) 40%,
+    color-mix(in srgb, var(--color-accent-gold) 15%, transparent) 40%,
     rgba(255, 255, 255, 0.1) 50%,
     transparent 60%
   );
@@ -138,7 +138,7 @@
 .error {
   background: rgba(220, 38, 38, 0.15);
   border: 1px solid rgba(220, 38, 38, 0.4);
-  color: #fca5a5;
+  color: var(--color-danger-light);
   padding: 10px 16px;
   border-radius: 10px;
   font-size: 0.9rem;
@@ -176,13 +176,13 @@
 }
 .packOption:hover {
   background: rgba(255,255,255,0.1);
-  border-color: rgba(201,168,76,0.35);
+  border-color: color-mix(in srgb, var(--color-accent-gold) 35%, transparent);
   transform: translateY(-1px);
 }
 .packOption.selected {
-  background: linear-gradient(135deg, rgba(201,168,76,0.18), rgba(255,255,255,0.06));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 18%, transparent), rgba(255,255,255,0.06));
   border-color: var(--color-accent-gold);
-  box-shadow: 0 0 20px rgba(201,168,76,0.25), inset 0 0 20px rgba(201,168,76,0.08);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent-gold) 25%, transparent), inset 0 0 20px color-mix(in srgb, var(--color-accent-gold) 8%, transparent);
 }
 .packOption.selected .optionIcon { transform: scale(1.08); }
 .optionIcon {
@@ -193,14 +193,14 @@
   justify-content: center;
   font-size: 1.6rem;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #2a2318, #1a1612);
-  border: 1.5px solid rgba(201,168,76,0.25);
+  background: linear-gradient(135deg, var(--color-ink-warm), var(--color-text-primary));
+  border: 1.5px solid color-mix(in srgb, var(--color-accent-gold) 25%, transparent);
   transition: transform 0.2s;
 }
-.packOption.selected .optionIcon { border-color: var(--color-accent-gold); box-shadow: 0 0 12px rgba(201,168,76,0.3); }
+.packOption.selected .optionIcon { border-color: var(--color-accent-gold); box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent-gold) 30%, transparent); }
 .packPremium { background: linear-gradient(135deg, rgba(155,89,182,0.18), rgba(255,215,0,0.08)); border-color: rgba(155,89,182,0.4) !important; }
-.packPremium .optionIcon { background: linear-gradient(135deg, #3a1a6b, #1a0b2e); border-color: rgba(155,89,182,0.5); }
-.packWelcome { background: linear-gradient(135deg, rgba(45,140,90,0.14), rgba(201,168,76,0.08)); border-color: rgba(45,140,90,0.35) !important; }
+.packPremium .optionIcon { background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-purple) 45%, var(--color-ink-deep)), color-mix(in srgb, var(--color-accent-purple) 15%, var(--color-ink-deep))); border-color: rgba(155,89,182,0.5); }
+.packWelcome { background: linear-gradient(135deg, rgba(45,140,90,0.14), color-mix(in srgb, var(--color-accent-gold) 8%, transparent)); border-color: rgba(45,140,90,0.35) !important; }
 .optionInfo { flex: 1; min-width: 0; }
 .optionTitle { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: white; }
 .optionId { font-size: 0.75rem; color: rgba(255,255,255,0.55); font-family: monospace; margin-top: 2px; }
@@ -216,7 +216,7 @@
   font-weight: 800;
   font-size: 0.9rem;
   flex-shrink: 0;
-  box-shadow: 0 2px 10px rgba(201,168,76,0.4);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--color-accent-gold) 40%, transparent);
 }
 .openBtn {
   width: 100%;
@@ -228,18 +228,18 @@
   font-weight: 800;
   font-size: 1.05rem;
   letter-spacing: 0.02em;
-  box-shadow: 0 8px 24px rgba(201,168,76,0.35);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent-gold) 35%, transparent);
   transition: all 0.2s;
   border: none;
   cursor: pointer;
 }
-.openBtn:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(201,168,76,0.45); }
+.openBtn:hover { transform: translateY(-1px); box-shadow: 0 12px 32px color-mix(in srgb, var(--color-accent-gold) 45%, transparent); }
 .openBtn:active { transform: scale(0.98); }
 .openBtn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .packLogo {
-  font-size: 5rem;
-  filter: drop-shadow(0 4px 12px rgba(201, 168, 76, 0.5));
+  display: block;
+  filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--color-accent-gold) 50%, transparent));
   margin-bottom: var(--space-md);
   z-index: 2;
 }
@@ -438,7 +438,7 @@
 .nextBtn {
   composes: btn from global;
   background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  color: var(--color-white);
   border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(8px);
   padding: 12px 32px;
@@ -454,7 +454,7 @@
   composes: btn btn-primary from global;
   padding: 14px 40px;
   font-size: 1.1rem;
-  box-shadow: 0 0 30px rgba(201, 168, 76, 0.4);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--color-accent-gold) 40%, transparent);
 }
 
 /* Confetti canvas */
@@ -463,4 +463,155 @@
   inset: 0;
   pointer-events: none;
   z-index: 100;
+}
+
+/* ==========================================
+   ÉTIQUETTES, DÉTAIL ET CONTRÔLES
+   ========================================== */
+.pityNote {
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-white) 12%, transparent);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+  color: color-mix(in srgb, var(--color-white) 75%, transparent);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.chooseTag {
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
+  border-radius: var(--radius-full);
+  color: color-mix(in srgb, var(--color-white) 50%, transparent);
+  font-size: 0.7rem;
+}
+
+/* Première fois qu'on obtient cette variante */
+.newBanner,
+.newTag {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: var(--radius-full);
+  color: var(--color-white);
+  font-weight: 800;
+  white-space: nowrap;
+  z-index: 30;
+}
+.newBanner {
+  top: -12px;
+  padding: 4px 10px;
+  background: linear-gradient(135deg, var(--color-accent-new), var(--color-accent-new-light));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent-new) 40%, transparent);
+  font-size: 0.7rem;
+}
+.newTag {
+  top: -6px;
+  padding: 2px 6px;
+  background: var(--color-accent-new);
+  font-size: 0.6rem;
+}
+
+.pileTag {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--color-white) 15%, transparent);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-ink-deep) 65%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--color-white);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.finishedCard { position: relative; cursor: pointer; }
+
+.detailOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-ink-deep) 75%, transparent);
+  backdrop-filter: blur(8px);
+}
+.detailPanel {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  overflow: auto;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-primary);
+}
+.detailCard { flex: 1; display: flex; justify-content: center; }
+.detailInfo { flex: 1; padding: 12px; }
+.detailName { font-family: var(--font-display); font-size: 1.6rem; margin-top: 8px; }
+.detailTitle { color: var(--color-text-secondary); font-style: italic; }
+.detailAction { margin-top: 12px; font-size: 0.9rem; }
+.detailLore {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--color-accent-gold) 15%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-card);
+}
+.detailLoreLabel { font-size: 0.75rem; font-weight: 700; color: var(--color-accent-gold-dark); }
+.detailLoreText { font-size: 0.9rem; margin-top: 4px; }
+.detailClose {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .detailPanel { flex-direction: column; align-items: center; }
+}
+
+.controlStack { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.controlStackWide { gap: 8px; }
+.controlRow { display: flex; gap: 8px; }
+.pileCounter { font-size: 0.7rem; color: color-mix(in srgb, var(--color-white) 45%, transparent); }
+.pityTriggered { font-size: 0.75rem; font-weight: 700; color: var(--color-accent-gold-light); }
+
+/* ==========================================
+   IMAGES CLÉS LOCALES
+   Les noms d'animation d'un module CSS sont renommés par Turbopack :
+   les @keyframes globales de globals.css ne sont pas trouvées, d'où ces copies.
+   ========================================== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-6px) rotate(var(--tilt, 0deg)); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packContainer,
+  .boosterPack::before { animation: none; }
 }

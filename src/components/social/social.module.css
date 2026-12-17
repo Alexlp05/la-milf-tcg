@@ -4,7 +4,7 @@
 .page { min-height: 100dvh; background: var(--color-bg-primary); padding-bottom: var(--space-2xl); }
 .header {
   display: flex; align-items: center; gap: 12px; padding: 14px 20px;
-  background: rgba(255, 255, 255, 0.9); border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+  background: rgba(255, 255, 255, 0.9); border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 8%, transparent);
   position: sticky; top: 0; z-index: var(--z-card); backdrop-filter: blur(8px);
 }
 .backBtn {
@@ -12,17 +12,17 @@
   background: var(--color-bg-secondary); border: 1px solid transparent;
   display: flex; align-items: center; justify-content: center; font-size: 1.1rem; cursor: pointer;
 }
-.backBtn:hover { background: white; border-color: rgba(201, 168, 76, 0.3); }
+.backBtn:hover { background: white; border-color: color-mix(in srgb, var(--color-accent-gold) 30%, transparent); }
 .headerTitle { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; }
 .headerBadge {
-  background: linear-gradient(135deg, rgba(201, 168, 76, 0.15), rgba(201, 168, 76, 0.05));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 15%, transparent), color-mix(in srgb, var(--color-accent-gold) 5%, transparent));
   padding: 6px 12px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.8rem;
   color: var(--color-accent-gold-dark); white-space: nowrap;
 }
 .content { max-width: 720px; margin: 0 auto; padding: var(--space-lg) var(--space-md); display: flex; flex-direction: column; gap: var(--space-lg); }
 .panel {
   background: var(--color-bg-card); border-radius: var(--radius-lg); padding: var(--space-md);
-  border: 1px solid rgba(26, 22, 18, 0.06); box-shadow: var(--shadow-sm);
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 6%, transparent); box-shadow: var(--shadow-sm);
 }
 .sectionTitle {
   font-family: var(--font-display); font-weight: 700; font-size: 1rem; margin-bottom: var(--space-sm);
@@ -53,16 +53,6 @@
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* ---------- Rareté ---------- */
-.rarity {
-  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-full);
-  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em; color: white; white-space: nowrap;
-}
-.r_COMMUNE { background: var(--rarity-commune); }
-.r_RARE { background: var(--rarity-rare); }
-.r_ULTRA_RARE { background: var(--rarity-ultra-rare); }
-.r_SHINY { background: var(--rarity-shiny); color: #4a3b10; }
-.r_GOLD { background: var(--rarity-gold); color: #4a3200; }
 
 /* ---------- Tuiles de cartes ---------- */
 .cardGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-md); justify-items: center; }
@@ -86,25 +76,25 @@
   position: absolute; left: 0; right: 0; bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px;
   pointer-events: none;
 }
-.lockedType { font-size: 0.6rem; font-weight: 700; color: rgba(255, 255, 255, 0.85); text-transform: uppercase; letter-spacing: 0.06em; }
+.lockedType { font-size: 0.6rem; font-weight: 800; color: var(--color-text-primary); text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* ---------- Mini-vignettes (fil) ---------- */
 .thumbs { display: flex; gap: 6px; flex-shrink: 0; }
 .thumb {
   width: 46px; height: 64px; border-radius: 7px; overflow: hidden; flex-shrink: 0; position: relative;
   border: 2px solid var(--rarity-commune); background: var(--color-bg-secondary);
-  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
 }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb_RARE { border-color: var(--rarity-rare); }
 .thumb_ULTRA_RARE { border-color: var(--rarity-ultra-rare); box-shadow: var(--glow-ultra-rare); }
-.thumb_SHINY { border-color: var(--color-accent-gold); box-shadow: var(--glow-shiny); }
-.thumb_GOLD { border-color: #ffc800; box-shadow: var(--glow-gold); }
-.thumbLocked { background: linear-gradient(160deg, #2a221a, #4a3b2a); color: var(--color-accent-gold-light); font-family: var(--font-display); font-weight: 800; }
+.thumb_SHINY { border-color: var(--rarity-shiny-solid); box-shadow: var(--glow-shiny); }
+.thumb_GOLD { border-color: var(--rarity-gold-solid); box-shadow: var(--glow-gold); }
+.thumbLocked svg { display: block; width: 100%; height: 100%; }
 
 /* ---------- Fil d'activité ---------- */
 .feed { display: flex; flex-direction: column; }
-.event { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(26, 22, 18, 0.06); }
+.event { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 6%, transparent); }
 .event:last-child { border-bottom: none; }
 .eventBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .eventText { font-size: 0.88rem; line-height: 1.35; color: var(--color-text-primary); }
@@ -115,7 +105,7 @@
 .eventFamily { font-size: 1.6rem; width: 46px; text-align: center; flex-shrink: 0; }
 .moreBtn {
   margin-top: var(--space-sm); width: 100%; padding: 10px; border-radius: var(--radius-full);
-  border: 1px solid rgba(201, 168, 76, 0.3); background: white; font-weight: 600; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--color-accent-gold) 30%, transparent); background: white; font-weight: 600; cursor: pointer;
 }
 .moreBtn:hover { border-color: var(--color-accent-gold); }
 .emptyFeed { text-align: center; padding: var(--space-lg) var(--space-sm); color: var(--color-text-muted); font-size: 0.88rem; }

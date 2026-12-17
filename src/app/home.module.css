@@ -10,7 +10,7 @@
   justify-content: space-between;
   padding: var(--space-md) var(--space-md);
   background: var(--color-bg-card);
-  border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent-gold) 10%, transparent);
   position: sticky;
   top: 0;
   z-index: var(--z-card);
@@ -25,7 +25,8 @@
 }
 
 .headerLogo {
-  font-size: 1.5rem;
+  display: block;
+  flex-shrink: 0;
 }
 
 .headerTitle {
@@ -53,7 +54,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px 12px;
-  background: linear-gradient(135deg, rgba(201, 168, 76, 0.1), rgba(201, 168, 76, 0.05));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 10%, transparent), color-mix(in srgb, var(--color-accent-gold) 5%, transparent));
   border-radius: var(--radius-full);
   font-family: var(--font-display);
   font-weight: 600;
@@ -69,7 +70,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 2px solid rgba(201, 168, 76, 0.3);
+  border: 2px solid color-mix(in srgb, var(--color-accent-gold) 30%, transparent);
   overflow: hidden;
   cursor: pointer;
   transition: border-color var(--transition-fast);
@@ -92,7 +93,7 @@
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, var(--color-accent-gold-light), var(--color-accent-gold));
-  color: #fff;
+  color: var(--color-white);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.9rem;
@@ -154,7 +155,7 @@
 .boosterCount {
   padding: 2px 8px;
   background: linear-gradient(135deg, var(--color-accent-gold), var(--color-accent-gold-dark));
-  color: #fff;
+  color: var(--color-white);
   border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 700;
@@ -183,7 +184,7 @@
   align-items: center;
   justify-content: center;
   font-size: 2rem;
-  box-shadow: 0 4px 16px rgba(201, 168, 76, 0.3);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-accent-gold) 30%, transparent);
   flex-shrink: 0;
   position: relative;
   overflow: hidden;
@@ -304,7 +305,7 @@
   right: 0;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
-  border-top: 1px solid rgba(201, 168, 76, 0.1);
+  border-top: 1px solid color-mix(in srgb, var(--color-accent-gold) 10%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -350,7 +351,7 @@
   background: var(--color-bg-card);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-xl);
-  border: 1px solid rgba(201, 168, 76, 0.1);
+  border: 1px solid color-mix(in srgb, var(--color-accent-gold) 10%, transparent);
   min-width: 180px;
   overflow: hidden;
   animation: scaleIn 0.2s ease forwards;
@@ -373,14 +374,30 @@
 }
 
 .userMenuItem:hover {
-  background: rgba(201, 168, 76, 0.08);
+  background: color-mix(in srgb, var(--color-accent-gold) 8%, transparent);
 }
 
 .userMenuDivider {
   height: 1px;
-  background: rgba(201, 168, 76, 0.1);
+  background: color-mix(in srgb, var(--color-accent-gold) 10%, transparent);
 }
 
 .userMenuDanger {
   color: var(--color-accent-crimson);
+}
+
+/* Menu utilisateur et fil */
+.userMenuWrap { position: relative; }
+.userMenuName { font-weight: 600; pointer-events: none; }
+.userMenuEmail { font-size: 0.8rem; color: var(--color-text-muted); pointer-events: none; }
+.feedPanel { padding: 4px var(--space-md); }
+
+/* ==========================================
+   IMAGES CLÉS LOCALES
+   Les noms d'animation d'un module CSS sont renommés par Turbopack :
+   les @keyframes globales de globals.css ne sont pas trouvées, d'où ces copies.
+   ========================================== */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
 }

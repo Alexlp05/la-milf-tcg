@@ -111,7 +111,7 @@ export default function PlayerPage() {
             ))}
             {Array.from({ length: SHOWCASE_SIZE - profile.showcase.length }, (_, i) => (
               isMe
-                ? <button key={i} className={styles.slot} onClick={startEditing} style={{ cursor: 'pointer', background: 'none' }}>＋ Ajouter une carte</button>
+                ? <button key={i} className={`${styles.slot} ${styles.slotButton}`} onClick={startEditing}>＋ Ajouter une carte</button>
                 : <div key={i} className={styles.slot}>Emplacement libre</div>
             ))}
           </div>
@@ -146,7 +146,7 @@ export default function PlayerPage() {
             </div>
           )}
           {!isMe && profile.collection.some((g) => g.card.locked) && (
-            <p className={social.muted} style={{ marginTop: 'var(--space-md)' }}>Les cartes que tu n’as jamais eues restent mystère.</p>
+            <p className={`${social.muted} ${styles.mysteryNote}`}>Les cartes que tu n’as jamais eues restent mystère.</p>
           )}
         </section>
 

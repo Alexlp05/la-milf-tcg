@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import CardFrame, { LockedCardFrame, type CardRarity, type CardType } from '@/components/card/CardFrame';
+import { CardBackArt, Logo } from '@/components/brand/Brand';
 import { RARITY_LABELS } from '@/lib/game-constants';
 import type { CardView, PlayerRef } from '@/lib/social-types';
 import styles from './social.module.css';
@@ -36,7 +37,7 @@ export function PlayerLink({ player }: { player: PlayerRef }) {
 }
 
 export function RarityChip({ rarity }: { rarity: CardRarity }) {
-  return <span className={`${styles.rarity} ${styles[`r_${rarity}`]}`}>{RARITY_LABELS[rarity]}</span>;
+  return <span className={`rarity-chip rarity-${rarity}`}>{RARITY_LABELS[rarity]}</span>;
 }
 
 export const mintLabel = (mintNumber?: number | null, maxMint?: number | null) =>
@@ -55,14 +56,14 @@ export function CardTile({
     : `${card.name}, ${RARITY_LABELS[rarity]}${mintLabel(mintNumber, maxMint) ? ` ${mintLabel(mintNumber, maxMint)}` : ''}`;
   const face = card.locked ? (
     <div className={styles.locked}>
-      <LockedCardFrame size="small" />
+      <LockedCardFrame size="small" bare />
       <div className={styles.lockedInfo}>
         <span className={styles.lockedType}>{TYPE_LABELS[card.type]}</span>
         <RarityChip rarity={rarity} />
       </div>
     </div>
   ) : (
-    <CardFrame card={card} rarity={rarity} mintNumber={mintNumber ?? undefined} maxMint={maxMint ?? undefined} size="small" isFlipped revealPhase="C" />
+    <CardFrame card={card} rarity={rarity} mintNumber={mintNumber ?? undefined} maxMint={maxMint ?? undefined} size="small" isFlipped revealPhase="DONE" />
   );
   const body = <>{face}{caption && <span className={styles.tileCaption}>{caption}</span>}</>;
   if (!onClick) return <div className={cls} aria-label={label}>{body}</div>;
@@ -73,14 +74,14 @@ export function CardTile({
   );
 }
 
-/** Mini-vignette pour le fil : l'illustration, ou un « ? » aux couleurs de la rareté. */
+/** Mini-vignette pour le fil : l'illustration, ou le dos de carte (bordé aux couleurs de la rareté) si elle n'est pas révélée. */
 export function CardThumb({ card, rarity }: { card: CardView | null; rarity: CardRarity | null }) {
   const r = rarity ?? 'COMMUNE';
   const cls = [styles.thumb, styles[`thumb_${r}`], !card || card.locked ? styles.thumbLocked : ''].filter(Boolean).join(' ');
-  if (!card || card.locked) return <span className={cls} title={`Carte mystère ${RARITY_LABELS[r]}`}>?</span>;
+  if (!card || card.locked) return <span className={cls} title={`Carte mystère ${RARITY_LABELS[r]}`}><CardBackArt bare /></span>;
   return (
     <span className={cls} title={`${card.name} — ${RARITY_LABELS[r]}`}>
-      {card.illustrationUrl ? <img src={card.illustrationUrl} alt="" loading="lazy" /> : '🃏'}
+      {card.illustrationUrl ? <img src={card.illustrationUrl} alt="" loading="lazy" /> : <Logo size={30} />}
     </span>
   );
 }

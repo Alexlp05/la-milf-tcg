@@ -54,7 +54,7 @@ function CraftPanel({ cardId, costs, dust, stock, ownedQty, crafting, error, onC
         return (
           <div key={rarity} className={styles.craftRow}>
             <div className={styles.craftRarity}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', display: 'inline-block', background: RARITY_FILTERS.find(r => r.id === rarity)?.color }} />
+              <span className={`rarity-dot rarity-${rarity}`} />
               {RARITY_LABELS[rarity]}
               <span className={styles.craftMeta}>
                 {remaining === null ? '' : `${remaining} en stock`}{qty > 0 ? `${remaining === null ? '' : ' • '}possédée x${qty}` : ''}
@@ -83,12 +83,12 @@ const TYPE_FILTERS: { id: CardType; label: string; icon: string }[] = [
   { id: 'SOUVENIR', label: 'Souvenirs', icon: '💭' },
   { id: 'REFERENCE', label: 'Refs', icon: '📖' },
 ];
-const RARITY_FILTERS: { id: CardRarity; label: string; color: string }[] = [
-  { id: 'COMMUNE', label: 'Commune', color: '#8c8c8c' },
-  { id: 'RARE', label: 'Rare', color: '#4a7cc9' },
-  { id: 'ULTRA_RARE', label: 'Ultra', color: '#9b59b6' },
-  { id: 'SHINY', label: 'Shiny', color: '#c9a84c' },
-  { id: 'GOLD', label: 'Gold', color: '#daa520' },
+const RARITY_FILTERS: { id: CardRarity; label: string }[] = [
+  { id: 'COMMUNE', label: 'Commune' },
+  { id: 'RARE', label: 'Rare' },
+  { id: 'ULTRA_RARE', label: 'Ultra' },
+  { id: 'SHINY', label: 'Shiny' },
+  { id: 'GOLD', label: 'Gold' },
 ];
 
 export default function CollectionPage() {
@@ -221,75 +221,75 @@ export default function CollectionPage() {
       </header>
 
       <div className={styles.content}>
-        <div style={{background:'white',borderRadius:16,padding:14,border:'1px solid rgba(26,22,18,0.08)',boxShadow:'0 2px 12px rgba(0,0,0,0.04)',marginBottom:12}}>
-          <div style={{display:'flex',justifyContent:'space-between',fontSize:'0.85rem',marginBottom:6}}>
-            <strong>{stats.totalInGame - missing.length} / {stats.totalInGame} cartes</strong><span style={{color:'var(--color-text-muted)'}}>{stats.totalCards} exemplaires</span>
+        <div className={styles.progressPanel}>
+          <div className={styles.progressHead}>
+            <strong>{stats.totalInGame - missing.length} / {stats.totalInGame} cartes</strong><span className={styles.muted}>{stats.totalCards} exemplaires</span>
           </div>
-          <div style={{height:10,background:'rgba(26,22,18,0.08)',borderRadius:999,overflow:'hidden'}}>
-            <div style={{height:'100%',width:`${progress}%`,background:'linear-gradient(90deg, #c9a84c, #e8d48b)',borderRadius:999}}/>
+          <div className={styles.progressTrack}>
+            <div className={styles.progressFill} style={{ width: `${progress}%` }} />
           </div>
-          <div style={{fontSize:'0.72rem',color:'var(--color-text-muted)',marginTop:6}}>
+          <div className={styles.progressNote}>
             {missing.length>0 ? <>Manquent : <strong>{missing.map(m=>m.id).join(', ')}</strong></> : <>🎉 Full set !</>}
           </div>
         </div>
 
-        <div style={{display:'flex',gap:8,marginBottom:12}}>
+        <div className={styles.viewModes}>
           {(['all','owned','missing'] as ViewMode[]).map(m=>(
-            <button key={m} onClick={()=>setViewMode(m)} className={`${styles.filterBtn} ${viewMode===m?styles.active:''}`} style={{flex:1,justifyContent:'center',display:'flex',gap:6,padding:'10px 8px',fontWeight:700}}>
+            <button key={m} onClick={()=>setViewMode(m)} className={`${styles.filterBtn} ${styles.viewModeBtn} ${viewMode===m?styles.active:''}`}>
               {m==='all' ? `📚 Album (${stats.totalInGame})` : m==='owned' ? `✅ Possédées (${stats.totalInGame - missing.length})` : `❓ Manquantes (${missing.length})`}
             </button>
           ))}
         </div>
 
-        <input placeholder="Rechercher nom, titre, card_00x..." value={search} onChange={e=>setSearch(e.target.value)} style={{width:'100%',padding:'10px 14px',borderRadius:999,border:'1px solid rgba(26,22,18,0.12)',marginBottom:12,fontSize:'0.9rem'}}/>
+        <input className={styles.search} placeholder="Rechercher nom, titre, card_00x..." value={search} onChange={e=>setSearch(e.target.value)} aria-label="Rechercher une carte" />
 
         {families.length > 0 && (
-          <div style={{marginBottom:8}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
-              <div style={{fontSize:'0.75rem',fontWeight:700,color:'var(--color-text-muted)',letterSpacing:'0.04em'}}>FAMILLE {activeFamilies.length>0 && `• ${activeFamilies.length}`}</div>
-              {activeFamilies.length>0 && <button onClick={()=>setActiveFamilies([])} style={{fontSize:'0.7rem',color:'var(--color-accent-gold-dark)',textDecoration:'underline',background:'none',border:'none',cursor:'pointer'}}>Effacer</button>}
+          <div className={styles.filterGroup}>
+            <div className={styles.filterGroupHead}>
+              <div className={styles.filterGroupLabel}>FAMILLE {activeFamilies.length>0 && `• ${activeFamilies.length}`}</div>
+              {activeFamilies.length>0 && <button onClick={()=>setActiveFamilies([])} className={styles.clearLink}>Effacer</button>}
             </div>
-            <div className={styles.filters} style={{marginBottom:0}}>
+            <div className={`${styles.filters} ${styles.filtersTight}`}>
               {families.map(f=> {
                 const on = activeFamilies.includes(f);
                 const total = allCards.filter(c=>c.family===f).length;
                 const owned = total - missing.filter(c=>c.family===f).length;
-                return <button key={f} className={`${styles.filterBtn} ${on?styles.active:''}`} onClick={()=>toggleFamily(f)} style={on?{background:'var(--color-accent-gold-dark)',color:'white',borderColor:'var(--color-accent-gold-dark)'}:{}}>{f} <span style={{opacity:0.7}}>{owned}/{total}</span> {on?'✓':''}</button>
+                return <button key={f} className={`${styles.filterBtn} ${on?styles.active:''}`} onClick={()=>toggleFamily(f)} aria-pressed={on}>{f} <span className={styles.filterCount}>{owned}/{total}</span> {on?'✓':''}</button>
               })}
             </div>
           </div>
         )}
 
-        <div style={{marginBottom:8}}>
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
-            <div style={{fontSize:'0.75rem',fontWeight:700,color:'var(--color-text-muted)',letterSpacing:'0.04em'}}>TYPE {activeTypes.length>0 && `• ${activeTypes.length}`}</div>
-            {activeTypes.length>0 && <button onClick={()=>setActiveTypes([])} style={{fontSize:'0.7rem',color:'var(--color-accent-gold-dark)',textDecoration:'underline',background:'none',border:'none',cursor:'pointer'}}>Effacer</button>}
+        <div className={styles.filterGroup}>
+          <div className={styles.filterGroupHead}>
+            <div className={styles.filterGroupLabel}>TYPE {activeTypes.length>0 && `• ${activeTypes.length}`}</div>
+            {activeTypes.length>0 && <button onClick={()=>setActiveTypes([])} className={styles.clearLink}>Effacer</button>}
           </div>
-          <div className={styles.filters} style={{marginBottom:0}}>
+          <div className={`${styles.filters} ${styles.filtersTight}`}>
             {TYPE_FILTERS.map(f=> {
               const on = activeTypes.includes(f.id);
-              return <button key={f.id} className={`${styles.filterBtn} ${on?styles.active:''}`} onClick={()=>toggleType(f.id)} style={on?{background:'var(--color-text-primary)',color:'white',borderColor:'var(--color-text-primary)'}:{}}>{f.icon} {f.label} {on?'✓':''}</button>
+              return <button key={f.id} className={`${styles.filterBtn} ${on?styles.activeInk:''}`} onClick={()=>toggleType(f.id)} aria-pressed={on}>{f.icon} {f.label} {on?'✓':''}</button>
             })}
           </div>
         </div>
-        <div style={{marginBottom:8}}>
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
-            <div style={{fontSize:'0.75rem',fontWeight:700,color:'var(--color-text-muted)',letterSpacing:'0.04em'}}>RARETÉ {activeRarities.length>0 && `• ${activeRarities.length}`}</div>
-            {activeRarities.length>0 && <button onClick={()=>setActiveRarities([])} style={{fontSize:'0.7rem',color:'var(--color-accent-gold-dark)',textDecoration:'underline',background:'none',border:'none',cursor:'pointer'}}>Effacer</button>}
+        <div className={styles.filterGroup}>
+          <div className={styles.filterGroupHead}>
+            <div className={styles.filterGroupLabel}>RARETÉ {activeRarities.length>0 && `• ${activeRarities.length}`}</div>
+            {activeRarities.length>0 && <button onClick={()=>setActiveRarities([])} className={styles.clearLink}>Effacer</button>}
           </div>
           <div className={styles.filters}>
             {RARITY_FILTERS.map(f=> {
               const on = activeRarities.includes(f.id);
               return (
-                <button key={f.id} className={`${styles.filterBtn} ${on?styles.active:''}`} onClick={()=>toggleRarity(f.id)} style={on?{background:f.color,borderColor:f.color,color:'white'}:{borderColor:`${f.color}40`}}>
-                  <span style={{width:8,height:8,borderRadius:'50%',background:on?'white':f.color,display:'inline-block',marginRight:6}}/> {f.label} {on?'✓':''}
+                <button key={f.id} className={`${styles.filterBtn} ${styles.rarityFilter} rarity-${f.id} ${on?styles.rarityOn:''}`} onClick={()=>toggleRarity(f.id)} aria-pressed={on}>
+                  <span className="rarity-dot" /> {f.label} {on?'✓':''}
                 </button>
               )
             })}
           </div>
         </div>
         {(activeTypes.length>0 || activeRarities.length>0 || activeFamilies.length>0 || search) && (
-          <button onClick={clearFilters} style={{width:'100%',padding:'8px',borderRadius:999,border:'1px solid rgba(26,22,18,0.12)',background:'white',fontSize:'0.8rem',marginBottom:12}}>↺ Réinitialiser tous les filtres ({activeTypes.length+activeRarities.length+activeFamilies.length + (search?1:0)})</button>
+          <button onClick={clearFilters} className={styles.resetBtn}>↺ Réinitialiser tous les filtres ({activeTypes.length+activeRarities.length+activeFamilies.length + (search?1:0)})</button>
         )}
 
         <div className={styles.grid}>
@@ -297,23 +297,23 @@ export default function CollectionPage() {
             if(entry.type==='missingCard'){
               const c=entry.card as AlbumCard;
               return (
-                <div key={`missCard-${c.id}`} className={styles.cardItem} style={{opacity:0.9,cursor:'pointer'}} onClick={()=>{ setCraftError(null); setLockedCard(c); }}>
-                  <div style={{position:'relative'}}>
-                    <LockedCardFrame size="small" />
-                    <div style={{position:'absolute',inset:0,background:'rgba(17,14,12,0.55)',borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:4,border:'2px solid rgba(255,255,255,0.12)'}}>
-                      <span style={{fontSize:'1.6rem'}}>🔒</span><span style={{fontSize:'0.7rem',fontWeight:800,color:'white'}}>{c.id}</span>
+                <div key={`missCard-${c.id}`} className={`${styles.cardItem} ${styles.cardItemMissing}`} onClick={()=>{ setCraftError(null); setLockedCard(c); }}>
+                  <div className={styles.lockedWrap}>
+                    <LockedCardFrame size="small" bare />
+                    <div className={styles.lockedBadge}>
+                      <span aria-hidden="true">🔒</span><span>{c.id}</span>
                     </div>
                   </div>
-                  <div style={{textAlign:'center',marginTop:6}}><div style={{fontSize:'0.75rem',fontWeight:700,color:'var(--color-text-muted)'}}>???</div><div style={{fontSize:'0.6rem',color:'var(--color-text-muted)'}}>{c.id}</div></div>
+                  <div className={styles.caption}><div className={styles.captionMissing}>???</div><div className={styles.captionMeta}>{c.id}</div></div>
                 </div>
               );
             } else {
               const item=entry.item as any;
               return (
-                <div key={item.instances[0]} className={styles.cardItem} onClick={()=>setSelectedCard(item)} style={{cursor:'pointer'}}>
+                <div key={item.instances[0]} className={styles.cardItem} onClick={()=>setSelectedCard(item)}>
                   {item.quantity>1 && <div className={styles.quantityBadge}>x{item.quantity}</div>}
-                  <CardFrame card={item.card} rarity={item.rarity} mintNumber={item.mintNumber??undefined} maxMint={item.maxMint??undefined} size="small" isFlipped revealPhase="C" />
-                  <div style={{textAlign:'center',marginTop:6,lineHeight:1.1}}><div style={{fontSize:'0.75rem',fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center',gap:4}}>{item.card.name} <span style={{fontSize:'0.55rem',background: item.rarity==='SHINY'?'#fff7d4':item.rarity==='GOLD'?'#fff4b0':RARITY_FILTERS.find(r=>r.id===item.rarity)?.color || '#888',color: item.rarity==='SHINY'||item.rarity==='GOLD'?'#8b7634':'white',padding:'2px 5px',borderRadius:4,border: item.rarity==='SHINY'?'1px solid #c9a84c':item.rarity==='GOLD'?'1px solid #daa520':'none'}}>{item.rarity}</span></div><div style={{fontSize:'0.6rem',color:'var(--color-text-muted)'}}>{item.card.id} • {item.card.title}</div></div>
+                  <CardFrame card={item.card} rarity={item.rarity} mintNumber={item.mintNumber??undefined} maxMint={item.maxMint??undefined} size="small" isFlipped revealPhase="DONE" />
+                  <div className={styles.caption}><div className={styles.captionName}>{item.card.name} <span className={`rarity-chip rarity-chip-sm rarity-${item.rarity}`}>{RARITY_LABELS[item.rarity as CardRarity]}</span></div><div className={styles.captionMeta}>{item.card.id} • {item.card.title}</div></div>
                 </div>
               );
             }
@@ -327,8 +327,8 @@ export default function CollectionPage() {
             <button className={styles.closeBtn} onClick={closeModals}>✕</button>
             <div className={styles.modalCardSide}>
               <div className={styles.lockedPreview}>
-                <LockedCardFrame size="large" />
-                <div className={styles.lockedVeil}><span style={{fontSize:'2.4rem'}}>🔒</span><span>{lockedCard.id}</span></div>
+                <LockedCardFrame size="large" bare />
+                <div className={styles.lockedVeil}><span className={styles.lockedVeilIcon} aria-hidden="true">🔒</span><span>{lockedCard.id}</span></div>
               </div>
             </div>
             <div className={styles.modalInfoSide}>
@@ -345,9 +345,9 @@ export default function CollectionPage() {
         <div className={styles.modalOverlay} onClick={closeModals}>
           <div className={styles.modalContent} onClick={e=>e.stopPropagation()}>
             <button className={styles.closeBtn} onClick={closeModals}>✕</button>
-            <div className={styles.modalCardSide}><CardFrame card={selectedCard.card} rarity={selectedCard.rarity} mintNumber={selectedCard.mintNumber??undefined} maxMint={selectedCard.maxMint??undefined} size="large" isFlipped revealPhase="C" /></div>
+            <div className={styles.modalCardSide}><CardFrame card={selectedCard.card} rarity={selectedCard.rarity} mintNumber={selectedCard.mintNumber??undefined} maxMint={selectedCard.maxMint??undefined} size="large" isFlipped revealPhase="DONE" /></div>
             <div className={styles.modalInfoSide}>
-              <span className={styles.infoRarity}>{selectedCard.rarity.replace('_',' ')}</span>
+              <span className={styles.infoRarity}>{RARITY_LABELS[selectedCard.rarity]}</span>
               <h2 className={styles.infoTitle}>{selectedCard.card.name}</h2>
               <p className={styles.infoSubtitle}>{selectedCard.card.title} — {selectedCard.card.id}{selectedCard.card.family ? ` · ${selectedCard.card.family}` : ''}</p>
               <div className={styles.actionSection}><div className={styles.actionDesc}>{selectedCard.card.actionDescription}</div><div className={styles.actionScore}>{selectedCard.card.actionValue}</div></div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { signIn, signOut, useSession } from 'next-auth/react';
+import { Logo } from '@/components/brand/Brand';
 import styles from './login.module.css';
 
 export default function LoginPage() {
@@ -12,12 +13,12 @@ export default function LoginPage() {
       <main className={styles.loginPage}>
         <div className={styles.loginCard + ' surface-elevated'}>
           <div className={styles.brand}>
-            <div className={styles.logoIcon}>🃏</div>
+            <div className={styles.logoIcon}><Logo size={88} /></div>
             <h1 className={styles.brandName}>
               La <span>Milf</span> TCG
             </h1>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div className={styles.centerRow}>
             <div className="spinner" />
           </div>
         </div>
@@ -42,7 +43,7 @@ export default function LoginPage() {
             <br />
             Reviens vérifier dans quelques minutes. 😉
           </p>
-          <p className={styles.pendingText} style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+          <p className={`${styles.pendingText} ${styles.pendingNote}`}>
             Connecté en tant que <strong>{session.user.email}</strong>
           </p>
           <button
@@ -87,7 +88,7 @@ export default function LoginPage() {
 
       <div className={styles.loginCard + ' surface-elevated'}>
         <div className={styles.brand}>
-          <div className={styles.logoIcon}>🃏</div>
+          <div className={styles.logoIcon}><Logo size={88} /></div>
           <h1 className={styles.brandName}>
             La <span>Milf</span> TCG
           </h1>

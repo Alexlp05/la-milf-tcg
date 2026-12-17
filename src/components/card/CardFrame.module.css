@@ -37,40 +37,16 @@
   inset: 0;
   backface-visibility: hidden;
   border-radius: 14px;
-  background: linear-gradient(135deg, #2a2318 0%, #1a1612 50%, #2a2318 100%);
-  border: 3px solid var(--color-accent-gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: 3px solid var(--color-text-primary);
+  background: var(--color-bg-primary);
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-card);
 }
 
-.cardBack::before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border: 1.5px solid rgba(201, 168, 76, 0.3);
-  border-radius: 10px;
-}
-
-.cardBack::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    45deg,
-    transparent,
-    transparent 15px,
-    rgba(201, 168, 76, 0.03) 15px,
-    rgba(201, 168, 76, 0.03) 16px
-  );
-}
-
-.cardBackLogo {
-  font-size: 3.5rem;
-  z-index: 1;
-  filter: drop-shadow(0 2px 8px rgba(201, 168, 76, 0.4));
+.cardBackArt {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* ==========================================
@@ -99,11 +75,11 @@
   pointer-events: none;
 }
 
-.frameCommune { border-color: #8c8c8c; }
-.frameRare { border-color: #4a7cc9; }
+.frameCommune { border-color: var(--rarity-commune); }
+.frameRare { border-color: var(--rarity-rare); }
 
 .frameUltraRare {
-  border-color: #9b59b6;
+  border-color: var(--rarity-ultra-rare);
   box-shadow: inset 0 0 15px rgba(155, 89, 182, 0.2), 0 0 18px rgba(155, 89, 182, 0.25);
   position: relative;
 }
@@ -120,17 +96,17 @@
 .frameShiny {
   border-width: 3px;
   border-style: solid;
-  border-image: linear-gradient(135deg, #e8d48b 0%, #c9a84c 30%, #f5e6a3 50%, #c9a84c 70%, #a88932 100%) 1;
+  border-image: var(--rarity-shiny) 1;
   border-radius: 14px;
-  box-shadow: 
-    inset 0 0 20px rgba(201, 168, 76, 0.2),
-    0 0 20px rgba(201, 168, 76, 0.3);
+  box-shadow:
+    inset 0 0 20px rgba(180, 140, 255, 0.2),
+    var(--glow-shiny);
 }
 
 .frameGold {
   border-width: 4px;
   border-style: solid;
-  border-image: linear-gradient(135deg, #ffd700 0%, #ffb800 25%, #fff4b0 50%, #ffc800 75%, #daa520 100%) 1;
+  border-image: var(--rarity-gold) 1;
   border-radius: 14px;
   box-shadow: 
     inset 0 0 25px rgba(255, 215, 0, 0.15),
@@ -193,17 +169,17 @@
   margin-left: 8px;
 }
 
-.scoreCommune { background: #e8e8e8; color: #555; }
-.scoreRare { background: #d4e5f7; color: #2d5a8b; }
-.scoreUltraRare { background: #e8d8f4; color: #6b3d8f; }
-.scoreShiny { 
-  background: linear-gradient(135deg, #fff7d4, #f5e6a3); 
-  color: #8b7634; 
-  box-shadow: 0 0 10px rgba(201, 168, 76, 0.3);
+.scoreCommune { background: var(--rarity-commune-tint); color: var(--rarity-commune-ink); }
+.scoreRare { background: var(--rarity-rare-tint); color: var(--rarity-rare-ink); }
+.scoreUltraRare { background: var(--rarity-ultra-rare-tint); color: var(--rarity-ultra-rare-ink); }
+.scoreShiny {
+  background: var(--rarity-shiny);
+  color: var(--rarity-shiny-ink);
+  box-shadow: 0 0 10px rgba(180, 140, 255, 0.45);
 }
 .scoreGold { 
-  background: linear-gradient(135deg, #fff4b0, #ffd700); 
-  color: #7a5c00; 
+  background: var(--rarity-gold);
+  color: var(--rarity-gold-ink);
   box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
 }
 
@@ -217,7 +193,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #e8e4dc;
+  background: var(--color-bg-secondary);
   margin: 0 10px;
   border-radius: 4px;
   overflow: hidden;
@@ -265,7 +241,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(201, 168, 76, 0.15), rgba(201, 168, 76, 0.05));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 15%, transparent), color-mix(in srgb, var(--color-accent-gold) 5%, transparent));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -324,9 +300,9 @@
 }
 
 .mintCommune { color: var(--color-text-muted); }
-.mintShiny { color: var(--color-accent-gold-dark); }
+.mintShiny { color: var(--rarity-shiny-ink); }
 .mintGold { 
-  color: #b8860b;
+  color: var(--rarity-gold-solid);
   text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
 }
 
@@ -494,10 +470,14 @@
 }
 
 .revealPhaseC .cardIllustration {
-  animation: revealFlash 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation: revealFlash 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
+/* Carte déjà révélée (collection, profils, fil) : même fond, sans animation */
+.revealDone.ultraBg,
 .revealPhaseC.ultraBg {
   background: radial-gradient(ellipse at center, rgba(155,89,182,0.18) 0%, rgba(60,180,255,0.12) 50%, transparent 75%);
+}
+.revealPhaseC.ultraBg {
   animation: ultraPulse 1.2s ease;
 }
 @keyframes ultraPulse {
@@ -557,7 +537,7 @@
   margin: 0;
   border-radius: 14px;
   min-height: 0;
-  background: #1a1612;
+  background: var(--color-text-primary);
 }
 .isFullBleed .cardIllustration::after {
   content: '';
@@ -577,7 +557,7 @@
   background: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, transparent 100%);
   z-index: 4;
 }
-.isFullBleed .cardName { color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.5); }
+.isFullBleed .cardName { color: var(--color-white); text-shadow: 0 2px 10px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.5); }
 .isFullBleed .cardTitle { color: rgba(255,255,255,0.85); text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
 .isFullBleed .cardScore { box-shadow: 0 2px 12px rgba(0,0,0,0.4); }
 .isFullBleed .cardAction {
@@ -591,7 +571,7 @@
   z-index: 4;
 }
 .isFullBleed .actionText { color: rgba(255,255,255,0.92); }
-.isFullBleed .actionValue { color: #ffd700; text-shadow: 0 0 10px rgba(255,215,0,0.6); }
+.isFullBleed .actionValue { color: var(--rarity-gold-bright); text-shadow: 0 0 10px rgba(255,215,0,0.6); }
 .isFullBleed .cardFooter {
   position: absolute;
   bottom: 0; left: 0; right: 0;
@@ -637,4 +617,20 @@
 .cardLarge {
   width: 320px;
   height: 448px;
+}
+
+/* ==========================================
+   IMAGES CLÉS LOCALES
+   Les noms d'animation d'un module CSS sont renommés par Turbopack :
+   les @keyframes globales de globals.css ne sont pas trouvées, d'où ces copies.
+   ========================================== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes revealFlash {
+  0% { opacity: 0; filter: brightness(3) saturate(0); }
+  40% { opacity: 1; filter: brightness(2) saturate(0.5); }
+  100% { opacity: 1; filter: brightness(1) saturate(1); }
 }

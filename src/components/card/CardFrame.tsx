@@ -1,11 +1,13 @@
 'use client';
 
 import React from 'react';
+import { CardBackArt } from '@/components/brand/Brand';
 import styles from './CardFrame.module.css';
 
 export type CardRarity = 'COMMUNE' | 'RARE' | 'ULTRA_RARE' | 'SHINY' | 'GOLD';
 export type CardType = 'PERSONNAGE' | 'SOUVENIR' | 'LIEU' | 'OBJET' | 'REFERENCE';
-export type RevealPhase = 'NONE' | 'A' | 'B' | 'C';
+/** NONE : pas encore révélée · A/B/C : étapes de la révélation (booster) · DONE : carte déjà révélée, affichée sans effet. */
+export type RevealPhase = 'NONE' | 'A' | 'B' | 'C' | 'DONE';
 export type CardSize = 'small' | 'normal' | 'large';
 
 export interface CardData {
@@ -40,10 +42,10 @@ function sizeClass(size: CardSize): string {
   }
 }
 
-function CardBack() {
+function CardBack({ bare = false }: { bare?: boolean }) {
   return (
     <div className={styles.cardBack}>
-      <div className={styles.cardBackLogo}>🃏</div>
+      <CardBackArt className={styles.cardBackArt} bare={bare} />
     </div>
   );
 }
@@ -52,11 +54,11 @@ function CardBack() {
  * Carte pas encore obtenue : uniquement le dos. Ne reçoit aucune donnée de carte,
  * donc rien à espionner dans la page (contrairement à CardFrame non retournée, qui garde sa face cachée en mémoire).
  */
-export function LockedCardFrame({ size = 'normal' }: { size?: CardSize }) {
+export function LockedCardFrame({ size = 'normal', bare = false }: { size?: CardSize; bare?: boolean }) {
   return (
     <div className={[styles.cardWrapper, sizeClass(size)].filter(Boolean).join(' ')}>
       <div className={styles.cardInner}>
-        <CardBack />
+        <CardBack bare={bare} />
       </div>
     </div>
   );
@@ -107,6 +109,7 @@ export default function CardFrame({
       case 'A': return styles.revealPhaseA;
       case 'B': return styles.revealPhaseB;
       case 'C': return styles.revealPhaseC;
+      case 'DONE': return styles.revealDone;
       default: return '';
     }
   };
@@ -122,7 +125,7 @@ export default function CardFrame({
   const frontClasses = [
     styles.cardFront,
     getRevealClass(),
-    (revealPhase==='C' && rarity==='ULTRA_RARE') ? styles.ultraBg : '',
+    ((revealPhase==='C' || revealPhase==='DONE') && rarity==='ULTRA_RARE') ? styles.ultraBg : '',
     isFullBleed ? styles.isFullBleed : '',
   ].filter(Boolean).join(' ');
 

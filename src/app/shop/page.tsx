@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import Link from 'next/link';
 import styles from './shop.module.css';
 import { PackOdds, RARITY_LABELS, Weights, describeOdds, hitChance, toPercentages } from '@/lib/game-constants';
 import { useFeedback } from '@/components/ui/Feedback';
@@ -42,7 +43,7 @@ export default function ShopPage(){
     finally { setBuying(null); }
   };
 
-  if (status==='loading') return <div style={{display:'flex',justifyContent:'center',padding:100}}><div className="spinner"/></div>;
+  if (status==='loading') return <div className="page-center"><div className="spinner"/></div>;
   if (status==='unauthenticated') { router.replace('/login'); return null; }
 
   return (
@@ -53,7 +54,7 @@ export default function ShopPage(){
         <div className={styles.dustBadge}>✨ {dust}</div>
       </header>
       <div className={styles.content}>
-        <p className={styles.hint}>Dépense ta poussière obtenue en recyclant des doublons. Pour viser une carte précise, fabrique-la depuis ta <a href="/collection" style={{textDecoration:'underline'}}>Collection</a> 🔨</p>
+        <p className={styles.hint}>Dépense ta poussière obtenue en recyclant des doublons. Pour viser une carte précise, fabrique-la depuis ta <Link href="/collection" className={styles.hintLink}>Collection</Link> 🔨</p>
         <div className={styles.grid}>
           <div className={`${styles.shopCard} ${styles.standard}`}>
             <div className={styles.cardIcon}>📦</div>

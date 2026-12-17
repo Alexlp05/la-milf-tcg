@@ -5,7 +5,7 @@
 .ranks { display: flex; gap: var(--space-sm); flex-wrap: wrap; justify-content: center; }
 .rankPill {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-full);
-  background: rgba(201, 168, 76, 0.12); color: var(--color-accent-gold-dark); font-weight: 700; font-size: 0.8rem; text-decoration: none;
+  background: color-mix(in srgb, var(--color-accent-gold) 12%, transparent); color: var(--color-accent-gold-dark); font-weight: 700; font-size: 0.8rem; text-decoration: none;
 }
 .heroActions { display: flex; gap: var(--space-sm); margin-top: var(--space-sm); }
 
@@ -20,9 +20,12 @@
 }
 .showcase > * { flex-shrink: 0; scroll-snap-align: center; }
 .slot {
-  width: 140px; height: 196px; border-radius: 14px; border: 2px dashed rgba(201, 168, 76, 0.35);
+  width: 140px; height: 196px; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--color-accent-gold) 35%, transparent);
   display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); font-size: 0.75rem; text-align: center; padding: 8px;
 }
+.slotButton { cursor: pointer; background: none; font: inherit; font-size: 0.75rem; }
+.slotButton:hover { border-color: var(--color-accent-gold); color: var(--color-accent-gold-dark); }
+.mysteryNote { margin-top: var(--space-md); }
 
 .families { display: flex; flex-direction: column; gap: 10px; }
 .family { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; font-size: 0.85rem; }
@@ -30,17 +33,17 @@
 .family span { font-size: 0.75rem; color: var(--color-text-muted); }
 .bar { grid-column: 1 / -1; height: 8px; border-radius: var(--radius-full); background: var(--color-bg-secondary); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-accent-gold), var(--color-accent-gold-light)); }
-.familyDone .bar i { background: linear-gradient(90deg, #2e9e6b, #7ad3a6); }
+.familyDone .bar i { background: linear-gradient(90deg, var(--color-success-bright), color-mix(in srgb, var(--color-success-bright) 55%, var(--color-white))); }
 
 /* ---------- Classement ---------- */
 .podiumNote { font-size: 0.8rem; color: var(--color-text-secondary); }
 .board { display: flex; flex-direction: column; gap: 6px; }
 .row {
   display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md);
-  background: white; border: 1px solid rgba(26, 22, 18, 0.06); text-decoration: none; color: inherit;
+  background: white; border: 1px solid color-mix(in srgb, var(--color-text-primary) 6%, transparent); text-decoration: none; color: inherit;
 }
 .row:hover { border-color: var(--color-accent-gold); }
-.rowMe { background: linear-gradient(135deg, rgba(201, 168, 76, 0.12), white); border-color: rgba(201, 168, 76, 0.4); }
+.rowMe { background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 12%, transparent), white); border-color: color-mix(in srgb, var(--color-accent-gold) 40%, transparent); }
 .rank { width: 32px; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; color: var(--color-text-secondary); flex-shrink: 0; }
 .rowName { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .rowName strong { font-family: var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

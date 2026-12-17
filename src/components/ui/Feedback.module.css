@@ -23,7 +23,7 @@
   gap: var(--space-sm);
   padding: 10px 18px 10px 10px;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(201, 168, 76, 0.25);
+  border: 1px solid color-mix(in srgb, var(--color-accent-gold) 25%, transparent);
   background: var(--color-text-primary);
   color: var(--color-text-inverse);
   font-family: var(--font-body);
@@ -46,22 +46,22 @@
   font-family: var(--font-display);
   font-size: 0.8rem;
   font-weight: 800;
-  background: rgba(201, 168, 76, 0.2);
+  background: color-mix(in srgb, var(--color-accent-gold) 20%, transparent);
   color: var(--color-accent-gold-light);
 }
 
 .success .toastIcon {
   background: linear-gradient(135deg, var(--color-accent-gold), var(--color-accent-gold-dark));
-  color: #fff;
+  color: var(--color-white);
 }
 
 .error {
-  background: linear-gradient(135deg, var(--color-accent-crimson) 0%, #a33030 100%);
+  background: linear-gradient(135deg, var(--color-danger) 0%, var(--color-danger-deep) 100%);
   border-color: transparent;
 }
 .error .toastIcon {
   background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  color: var(--color-white);
 }
 
 /* ==========================================
@@ -108,4 +108,24 @@
   flex: 1;
   padding-top: 12px;
   padding-bottom: 12px;
+}
+
+/* ==========================================
+   IMAGES CLÉS LOCALES
+   Les noms d'animation d'un module CSS sont renommés par Turbopack :
+   les @keyframes globales de globals.css ne sont pas trouvées, d'où ces copies.
+   ========================================== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
 }

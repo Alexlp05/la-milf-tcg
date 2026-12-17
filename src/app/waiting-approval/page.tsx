@@ -38,20 +38,20 @@ export default function WaitingApprovalPage() {
 
         {session ? (
           <>
-            <p className={styles.pendingText} style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+            <p className={`${styles.pendingText} ${styles.pendingNote}`}>
               Connecté en tant que <strong>{session.user.email}</strong>
             </p>
-            <button className="btn btn-primary btn-lg" style={{ width: '100%' }} onClick={checkAgain} disabled={checking}>
+            <button className="btn btn-primary btn-lg btn-block" onClick={checkAgain} disabled={checking}>
               {checking ? 'Vérification…' : 'Vérifier à nouveau'}
             </button>
-            <div style={{ marginTop: 'var(--space-lg)' }}>
+            <div className={styles.signOutRow}>
               <button className={styles.signOutLink} onClick={() => signOut({ callbackUrl: '/login' })}>
                 Se déconnecter
               </button>
             </div>
           </>
         ) : (
-          <Link href="/login" className="btn btn-primary btn-lg" style={{ width: '100%' }}>
+          <Link href="/login" className="btn btn-primary btn-lg btn-block">
             Se reconnecter une fois validé
           </Link>
         )}

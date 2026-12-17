@@ -33,7 +33,7 @@ function AuthErrorContent() {
       <div className={styles.pendingIcon}>🚫</div>
       <h1 className={styles.pendingTitle}>{msg.title}</h1>
       <p className={styles.pendingText}>{msg.description}</p>
-      <Link href="/login" className="btn btn-primary btn-lg" style={{ width: '100%' }}>
+      <Link href="/login" className="btn btn-primary btn-lg btn-block">
         Réessayer la connexion
       </Link>
     </div>

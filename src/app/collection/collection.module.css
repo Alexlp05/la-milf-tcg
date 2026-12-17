@@ -8,7 +8,7 @@
 .header {
   padding: var(--space-md) var(--space-md);
   background: rgba(255, 255, 255, 0.85);
-  border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent-gold) 10%, transparent);
   position: sticky;
   top: 0;
   z-index: var(--z-card);
@@ -33,7 +33,7 @@
 
 .backBtn:hover {
   background: var(--color-bg-card);
-  border-color: rgba(201, 168, 76, 0.3);
+  border-color: color-mix(in srgb, var(--color-accent-gold) 30%, transparent);
   transform: translateX(-2px);
 }
 
@@ -46,7 +46,7 @@
 }
 
 .statsBadge {
-  background: linear-gradient(135deg, rgba(201, 168, 76, 0.1), rgba(201, 168, 76, 0.05));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 10%, transparent), color-mix(in srgb, var(--color-accent-gold) 5%, transparent));
   padding: 4px 12px;
   border-radius: var(--radius-full);
   font-size: 0.8rem;
@@ -80,7 +80,7 @@
   padding: 6px 16px;
   border-radius: var(--radius-full);
   background: var(--color-bg-card);
-  border: 1px solid rgba(26, 22, 18, 0.1);
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
   font-size: 0.85rem;
   font-weight: 500;
   white-space: nowrap;
@@ -92,13 +92,13 @@
   border-color: var(--color-accent-gold);
   color: var(--color-accent-gold-dark);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(201,168,76,0.15);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-accent-gold) 15%, transparent);
 }
 .filterBtn.active {
   background: var(--color-accent-gold-dark);
-  color: #fff;
+  color: var(--color-white);
   border-color: var(--color-accent-gold-dark);
-  box-shadow: 0 4px 12px rgba(139, 118, 52, 0.2);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent-gold-dark) 20%, transparent);
 }
 
 /* Grid */
@@ -119,7 +119,42 @@
 .cardItem {
   transition: transform var(--transition-base);
   position: relative;
+  cursor: pointer;
 }
+
+.cardItemMissing { opacity: 0.92; }
+.lockedWrap { position: relative; }
+
+/* Carte non obtenue : le dos de carte, et une pastille avec le cadenas */
+.lockedBadge {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-primary);
+  color: var(--color-white);
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}
+
+.caption { text-align: center; margin-top: 6px; line-height: 1.1; }
+.captionName {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.captionMissing { font-size: 0.75rem; font-weight: 700; color: var(--color-text-muted); }
+.captionMeta { font-size: 0.6rem; color: var(--color-text-muted); }
 
 .cardItem:hover {
   transform: translateY(-4px);
@@ -130,7 +165,7 @@
   top: -8px;
   right: -8px;
   background: var(--color-accent-gold-dark);
-  color: #fff;
+  color: var(--color-white);
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -148,7 +183,7 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(17, 14, 12, 0.85);
+  background: color-mix(in srgb, var(--color-ink-deep) 85%, transparent);
   backdrop-filter: blur(8px);
   z-index: var(--z-modal);
   display: flex;
@@ -198,7 +233,7 @@
 /* Detail Modal - Card Side */
 .modalCardSide {
   padding: var(--space-xl);
-  background: radial-gradient(circle at center, #2a2318 0%, #110e0c 100%);
+  background: radial-gradient(circle at center, var(--color-ink-warm) 0%, var(--color-ink-deep) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -247,7 +282,7 @@
   background: var(--color-bg-card);
   padding: var(--space-md);
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(201, 168, 76, 0.15);
+  border: 1px solid color-mix(in srgb, var(--color-accent-gold) 15%, transparent);
   margin-bottom: var(--space-lg);
   box-shadow: var(--shadow-sm);
 }
@@ -277,14 +312,14 @@
   gap: var(--space-md);
   margin-bottom: var(--space-xl);
   padding-bottom: var(--space-md);
-  border-bottom: 1px solid rgba(26, 22, 18, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
 }
 
 .actionIconBox {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(201, 168, 76, 0.15), rgba(201, 168, 76, 0.05));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 15%, transparent), color-mix(in srgb, var(--color-accent-gold) 5%, transparent));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -326,7 +361,7 @@
 .dustBtn {
   composes: btn from global;
   background: var(--color-bg-card);
-  border: 1px solid rgba(26, 22, 18, 0.1);
+  border: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
   color: var(--color-text-primary);
   font-size: 0.85rem;
   padding: 8px 16px;
@@ -360,7 +395,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 0;
-  border-top: 1px solid rgba(26, 22, 18, 0.06);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 6%, transparent);
 }
 
 .craftRarity {
@@ -381,7 +416,7 @@
 .craftBtn {
   composes: btn from global;
   background: var(--color-bg-card);
-  border: 1px solid rgba(201, 168, 76, 0.5);
+  border: 1px solid color-mix(in srgb, var(--color-accent-gold) 50%, transparent);
   color: var(--color-accent-gold-dark);
   font-size: 0.78rem;
   padding: 6px 12px;
@@ -412,19 +447,132 @@
 
 .lockedVeil {
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: white;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-primary);
+  color: var(--color-white);
   font-weight: 800;
-  background: rgba(17, 14, 12, 0.55);
-  border-radius: 14px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
 }
+
+.lockedVeilIcon { font-size: 1.2rem; }
 
 .dustBtn:hover {
   border-color: var(--color-accent-crimson);
   color: var(--color-accent-crimson);
+}
+
+/* ==========================================
+   PROGRESSION, VUES, RECHERCHE, FILTRES
+   ========================================== */
+.progressPanel {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.progressHead { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; }
+.muted { color: var(--color-text-muted); }
+.progressTrack { height: 10px; background: var(--color-line); border-radius: var(--radius-full); overflow: hidden; }
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent-gold), var(--color-accent-gold-light));
+  border-radius: var(--radius-full);
+  transition: width var(--transition-slow);
+}
+.progressNote { font-size: 0.72rem; color: var(--color-text-muted); margin-top: 6px; }
+
+.viewModes { display: flex; gap: 8px; margin-bottom: 12px; }
+.viewModeBtn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+.search {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  font-size: 0.9rem;
+}
+.search:focus { outline: none; border-color: var(--color-accent-gold); }
+
+.filterGroup { margin-bottom: 8px; }
+.filterGroupHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.filterGroupLabel { font-size: 0.75rem; font-weight: 700; color: var(--color-text-muted); letter-spacing: 0.04em; }
+.clearLink {
+  font-size: 0.7rem;
+  color: var(--color-accent-gold-dark);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.filtersTight { margin-bottom: 0; }
+.filterCount { opacity: 0.7; }
+
+.filterBtn.activeInk {
+  background: var(--color-text-primary);
+  color: var(--color-white);
+  border-color: var(--color-text-primary);
+}
+
+/* Filtres de rareté : la couleur vient de la classe globale .rarity-XXX */
+.rarityFilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: color-mix(in srgb, var(--r-solid) 30%, transparent);
+}
+.filterBtn.rarityOn {
+  background: var(--r-solid);
+  border-color: var(--r-solid);
+  color: var(--color-white);
+}
+.rarityOn :global(.rarity-dot) { background: var(--color-white); }
+
+.resetBtn {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  font-size: 0.8rem;
+}
+
+/* ==========================================
+   IMAGES CLÉS LOCALES
+   Les noms d'animation d'un module CSS sont renommés par Turbopack :
+   les @keyframes globales de globals.css ne sont pas trouvées, d'où ces copies.
+   ========================================== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
 }

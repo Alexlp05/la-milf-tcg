@@ -15,9 +15,9 @@
   position: absolute;
   inset: 0;
   background: 
-    radial-gradient(ellipse at 20% 20%, rgba(201, 168, 76, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 20%, color-mix(in srgb, var(--color-accent-gold) 8%, transparent) 0%, transparent 50%),
     radial-gradient(ellipse at 80% 80%, rgba(124, 92, 191, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 50%, rgba(201, 168, 76, 0.03) 0%, transparent 70%);
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--color-accent-gold) 3%, transparent) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -27,11 +27,12 @@
   position: absolute;
   width: 200px;
   height: 280px;
-  border: 2px solid rgba(201, 168, 76, 0.06);
+  border: 2px solid color-mix(in srgb, var(--color-accent-gold) 6%, transparent);
   border-radius: 12px;
   top: 15%;
   right: -40px;
-  transform: rotate(15deg);
+  --tilt: 15deg;
+  transform: rotate(var(--tilt));
   pointer-events: none;
   animation: float 6s ease-in-out infinite;
 }
@@ -55,14 +56,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, var(--color-accent-gold) 0%, var(--color-accent-gold-dark) 100%);
-  box-shadow: 0 8px 30px rgba(201, 168, 76, 0.35);
-  margin-bottom: var(--space-lg);
-  font-size: 2rem;
-  animation: pulse-glow 3s ease-in-out infinite;
+  margin-bottom: var(--space-md);
+  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--color-text-primary) 22%, transparent));
+  animation: logoFloat 6s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoIcon { animation: none; }
 }
 
 .brandName {
@@ -102,7 +107,7 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.2), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-accent-gold) 20%, transparent), transparent);
 }
 
 /* Google Button */
@@ -119,7 +124,7 @@
   gap: var(--space-sm);
   background: var(--color-bg-card);
   color: var(--color-text-primary);
-  border: 1.5px solid rgba(26, 22, 18, 0.1);
+  border: 1.5px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
   box-shadow: var(--shadow-md);
   transition: all var(--transition-base);
   cursor: pointer;
@@ -127,7 +132,7 @@
 
 .googleBtn:hover {
   border-color: var(--color-accent-gold);
-  box-shadow: var(--shadow-lg), 0 0 0 3px rgba(201, 168, 76, 0.1);
+  box-shadow: var(--shadow-lg), 0 0 0 3px color-mix(in srgb, var(--color-accent-gold) 10%, transparent);
   transform: translateY(-2px);
 }
 
@@ -171,7 +176,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(201, 168, 76, 0.15), rgba(201, 168, 76, 0.05));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-gold) 15%, transparent), color-mix(in srgb, var(--color-accent-gold) 5%, transparent));
   margin-bottom: var(--space-lg);
   font-size: 1.8rem;
   animation: float 4s ease-in-out infinite;
@@ -191,6 +196,10 @@
   margin-bottom: var(--space-xl);
 }
 
+.pendingNote { font-size: 0.85rem; color: var(--color-text-muted); }
+.signOutRow { margin-top: var(--space-lg); }
+.centerRow { display: flex; justify-content: center; }
+
 .signOutLink {
   font-size: 0.85rem;
   color: var(--color-text-muted);
@@ -209,7 +218,7 @@
 /* Decorative card shapes */
 .floatingCard {
   position: absolute;
-  border: 2px solid rgba(201, 168, 76, 0.06);
+  border: 2px solid color-mix(in srgb, var(--color-accent-gold) 6%, transparent);
   border-radius: 10px;
   pointer-events: none;
 }
@@ -219,7 +228,8 @@
   height: 168px;
   top: 10%;
   left: -30px;
-  transform: rotate(-12deg);
+  --tilt: -12deg;
+  transform: rotate(var(--tilt));
   animation: float 7s ease-in-out infinite;
 }
 
@@ -228,7 +238,8 @@
   height: 126px;
   bottom: 15%;
   left: 10%;
-  transform: rotate(8deg);
+  --tilt: 8deg;
+  transform: rotate(var(--tilt));
   animation: float 5s ease-in-out infinite 1s;
 }
 
@@ -237,6 +248,31 @@
   height: 140px;
   bottom: 20%;
   right: -20px;
-  transform: rotate(-6deg);
+  --tilt: -6deg;
+  transform: rotate(var(--tilt));
   animation: float 6s ease-in-out infinite 2s;
+}
+
+/* ==========================================
+   IMAGES CLÉS LOCALES
+   Les noms d'animation d'un module CSS sont renommés par Turbopack :
+   les @keyframes globales de globals.css ne sont pas trouvées, d'où ces copies.
+   ========================================== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-6px) rotate(var(--tilt, 0deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loginPage::after,
+  .brand,
+  .pendingIcon,
+  .floatingCard1,
+  .floatingCard2,
+  .floatingCard3 { animation: none; }
 }

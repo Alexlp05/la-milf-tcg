@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import styles from './admin.module.css';
-import { DEFAULT_CRAFT_COSTS, DEFAULT_PITY_THRESHOLD } from '@/lib/game-constants';
+import { DEFAULT_CRAFT_COSTS, DEFAULT_PITY_THRESHOLD, RARITY_LABELS } from '@/lib/game-constants';
 import { useFeedback } from '@/components/ui/Feedback';
 
 interface User {
@@ -228,14 +228,14 @@ export default function AdminPage() {
                   <h3>Collection de {viewColl.user.name} — {viewColl.collection.length} variantes</h3>
                   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(120px,1fr))',gap:10,marginTop:12}}>
                     {viewColl.collection.map((c:any)=>(
-                      <div key={c.instances[0]} style={{border:'1px solid #eee',borderRadius:8,padding:8,textAlign:'center'}}>
-                        <div style={{fontSize:'0.7rem',fontWeight:700,background: c.rarity==='GOLD'?'#daa520':c.rarity==='SHINY'?'#c9a84c':c.rarity==='ULTRA_RARE'?'#9b59b6':c.rarity==='RARE'?'#4a7cc9':'#888',color:'white',borderRadius:4,padding:'2px 4px',display:'inline-block',marginBottom:4}}>{c.rarity}</div>
+                      <div key={c.instances[0]} style={{border:'1px solid var(--color-line)',borderRadius:8,padding:8,textAlign:'center'}}>
+                        <div className={`rarity-chip rarity-${c.rarity}`} style={{marginBottom:4}}>{RARITY_LABELS[c.rarity as keyof typeof RARITY_LABELS] ?? c.rarity}</div>
                         <div style={{fontWeight:700,fontSize:'0.85rem'}}>{c.card.name}</div>
-                        <div style={{fontSize:'0.7rem',color:'#888'}}>{c.card.id} x{c.quantity}</div>
+                        <div style={{fontSize:'0.7rem',color:'var(--color-text-muted)'}}>{c.card.id} x{c.quantity}</div>
                         <div style={{fontSize:'0.7rem'}}>{c.card.title}</div>
                       </div>
                     ))}
-                    {viewColl.collection.length===0 && <div style={{gridColumn:'1/-1',textAlign:'center',padding:20,color:'#888'}}>Aucune carte</div>}
+                    {viewColl.collection.length===0 && <div style={{gridColumn:'1/-1',textAlign:'center',padding:20,color:'var(--color-text-muted)'}}>Aucune carte</div>}
                   </div>
                   <div className={styles.modalActions}><button className={styles.cancelBtn} onClick={()=>setViewColl(null)}>Fermer</button></div>
                 </div>
@@ -245,7 +245,7 @@ export default function AdminPage() {
             <div className="surface" style={{padding:14,marginBottom:14,display:'flex',gap:8,overflowX:'auto'}}>
               <strong style={{whiteSpace:'nowrap'}}>🏆 Ranking :</strong>
               {users.slice(0,5).map((u:any,idx)=>(
-                <span key={u.id} style={{whiteSpace:'nowrap',background: idx===0?'#ffd700':idx===1?'#c0c0c0':idx===2?'#cd7f32':'#f0ece4',padding:'4px 8px',borderRadius:999,fontSize:'0.75rem',fontWeight:700}}>
+                <span key={u.id} style={{whiteSpace:'nowrap',background: idx===0?'var(--medal-gold)':idx===1?'var(--medal-silver)':idx===2?'var(--medal-bronze)':'var(--color-bg-secondary)',padding:'4px 8px',borderRadius:999,fontSize:'0.75rem',fontWeight:700}}>
                   {idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':'#' + (idx+1)} {u.name} — {u.stats?.score ?? 0}pts ({u.stats?.byRarity?.ULTRA_RARE||0}U {u.stats?.byRarity?.SHINY||0}S {u.stats?.byRarity?.GOLD||0}G)
                 </span>
               ))}
@@ -254,22 +254,22 @@ export default function AdminPage() {
             {loading ? <div className={styles.loading}>Chargement...</div> : (
               <div className={styles.tableContainer}><table className={styles.table}><thead><tr><th>#</th><th>Joueur</th><th>Statut</th><th>Score / Ultra / Shiny / Gold</th><th>Ressources</th><th>Actions</th></tr></thead>
                 <tbody>{users.map((u:any, idx)=>(
-                  <tr key={u.id}><td style={{fontWeight:700, color: idx<3?'#c9a84c':'#888'}}>#{idx+1}</td>
-                    <td><div className={styles.userCell}><div className={styles.userAvatar}>{(u.name || u.username || u.email || '?').charAt(0).toUpperCase()}</div><div><span className={styles.userName}>{u.name || u.username || u.email} {u.role==='ADMIN'&&'👑'}</span><span className={styles.userEmail}>{u.email}</span><div style={{fontSize:'0.7rem',color:'#888'}}>{u.stats?.unique||0} variantes • score {u.stats?.score||0}</div></div></div></td>
+                  <tr key={u.id}><td style={{fontWeight:700, color: idx<3?'var(--color-accent-gold)':'var(--color-text-muted)'}}>#{idx+1}</td>
+                    <td><div className={styles.userCell}><div className={styles.userAvatar}>{(u.name || u.username || u.email || '?').charAt(0).toUpperCase()}</div><div><span className={styles.userName}>{u.name || u.username || u.email} {u.role==='ADMIN'&&'👑'}</span><span className={styles.userEmail}>{u.email}</span><div style={{fontSize:'0.7rem',color:'var(--color-text-muted)'}}>{u.stats?.unique||0} variantes • score {u.stats?.score||0}</div></div></div></td>
                     <td><span className={`${styles.statusBadge} ${u.status==='PENDING'?styles.statusPending:u.status==='APPROVED'?styles.statusApproved:styles.statusBanned}`}>{u.status}</span></td>
                     <td style={{fontSize:'0.8rem'}}>
                       <div>⭐ {u.stats?.score||0} pts</div>
-                      <div style={{color:'#9b59b6'}}>◆ {u.stats?.byRarity?.ULTRA_RARE||0} U • ✨ {u.stats?.byRarity?.SHINY||0} S • 👑 {u.stats?.byRarity?.GOLD||0} G</div>
-                      <div style={{fontSize:'0.7rem',color:'#888'}}>C {u.stats?.byRarity?.COMMUNE||0} • R {u.stats?.byRarity?.RARE||0}</div>
+                      <div style={{color:'var(--rarity-ultra-rare)'}}>◆ {u.stats?.byRarity?.ULTRA_RARE||0} U • ✨ {u.stats?.byRarity?.SHINY||0} S • 👑 {u.stats?.byRarity?.GOLD||0} G</div>
+                      <div style={{fontSize:'0.7rem',color:'var(--color-text-muted)'}}>C {u.stats?.byRarity?.COMMUNE||0} • R {u.stats?.byRarity?.RARE||0}</div>
                     </td>
                     <td><div style={{fontSize:'0.85rem'}}>📦 {u._count.boosters} | ✨ {u.dustBalance}</div></td>
                     <td><div className={styles.actionGroup} style={{flexWrap:'wrap'}}>
-                      <button className={`${styles.actionBtn} ${styles.approveBtn}`} onClick={()=>openCollection(u)} style={{background:'#eef2ff',borderColor:'#c7d2fe'}}>👁 Voir</button>
+                      <button className={`${styles.actionBtn} ${styles.approveBtn}`} onClick={()=>openCollection(u)} style={{background:'color-mix(in srgb, var(--color-accent-purple) 10%, var(--color-white))',borderColor:'color-mix(in srgb, var(--color-accent-purple) 30%, transparent)'}}>👁 Voir</button>
                       {u.status==='PENDING' && <button className={`${styles.actionBtn} ${styles.approveBtn}`} onClick={()=>handleUserAction(u.id,'approve')}>✓ Approuver</button>}
                       {u.status==='APPROVED' && u.role!=='ADMIN' && <><button className={`${styles.actionBtn} ${styles.sendPackBtn}`} onClick={()=>setSendPack({userId:u.id,type:'STANDARD',count:1})}>+1 Pack</button><button className={`${styles.actionBtn} ${styles.banBtn}`} onClick={()=>handleUserAction(u.id,'ban')}>Bannir</button></>}
                       {u.status==='BANNED' && <button className={`${styles.actionBtn} ${styles.approveBtn}`} onClick={()=>handleUserAction(u.id,'unban')}>Débannir</button>}
-                      <button className={`${styles.actionBtn}`} onClick={()=>handleResetUser(u.id)} style={{background:'#fff7ed',borderColor:'#fed7aa',color:'#9a3412'}}>↺ Reset</button>
-                      <button className={`${styles.actionBtn}`} onClick={()=>handleDeleteUser(u.id)} style={{background:'#fef2f2',borderColor:'#fecaca',color:'#b91c1c'}}>🗑 Suppr</button>
+                      <button className={`${styles.actionBtn}`} onClick={()=>handleResetUser(u.id)} style={{background:'var(--color-warning-tint)',borderColor:'color-mix(in srgb, var(--color-warning) 35%, transparent)',color:'var(--color-warning)'}}>↺ Reset</button>
+                      <button className={`${styles.actionBtn}`} onClick={()=>handleDeleteUser(u.id)} style={{background:'var(--color-danger-tint)',borderColor:'var(--color-danger-soft)',color:'var(--color-danger-deep)'}}>🗑 Suppr</button>
                     </div></td></tr>
                 ))}</tbody></table></div>
             )}
@@ -282,10 +282,10 @@ export default function AdminPage() {
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><h3>📊 Stocks globaux</h3><button className={`${styles.actionBtn} ${styles.sendPackBtn}`} onClick={openCreate}>+ Nouvelle carte</button></div>
               <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
                 {totals.map((t:any)=>(
-                  <div key={t.rarity} style={{background:'white',padding:'10px 14px',borderRadius:8,border:'1px solid #eee',flex:1,minWidth:120}}>
-                    <div style={{fontSize:'0.75rem',color:'#888'}}>{t.rarity}</div>
+                  <div key={t.rarity} style={{background:'var(--color-bg-card)',padding:'10px 14px',borderRadius:8,border:'1px solid var(--color-line)',flex:1,minWidth:120}}>
+                    <div style={{fontSize:'0.75rem',color:'var(--color-text-muted)'}}>{t.rarity}</div>
                     <div style={{fontWeight:700}}>{t._sum.currentSupply} / {t._sum.maxSupply ?? '∞'}</div>
-                    <div style={{fontSize:'0.7rem',color: t._sum.maxSupply && t._sum.currentSupply>=t._sum.maxSupply ? 'red' : '#2d6b45'}}>
+                    <div style={{fontSize:'0.7rem',color: t._sum.maxSupply && t._sum.currentSupply>=t._sum.maxSupply ? 'var(--color-danger)' : 'var(--color-success)'}}>
                       {t._sum.maxSupply===null?'illimité':`${(t._sum.maxSupply - t._sum.currentSupply)} restants`}
                     </div>
                   </div>
@@ -300,14 +300,14 @@ export default function AdminPage() {
                   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
                     <div><label style={{fontSize:'0.8rem'}}>Slots 1-2 (COMMUNE/RARE)</label>
                       <div style={{display:'flex',gap:8,marginTop:4}}>
-                        <input type="number" value={config.SLOT_1_2_WEIGHTS?.COMMUNE ?? 90} onChange={e=>setConfig({...config, SLOT_1_2_WEIGHTS:{...config.SLOT_1_2_WEIGHTS, COMMUNE:Number(e.target.value)}})} style={{width:80,padding:6,border:'1px solid #ddd',borderRadius:6}}/> COMMUNE
-                        <input type="number" value={config.SLOT_1_2_WEIGHTS?.RARE ?? 10} onChange={e=>setConfig({...config, SLOT_1_2_WEIGHTS:{...config.SLOT_1_2_WEIGHTS, RARE:Number(e.target.value)}})} style={{width:80,padding:6,border:'1px solid #ddd',borderRadius:6}}/> RARE
+                        <input type="number" value={config.SLOT_1_2_WEIGHTS?.COMMUNE ?? 90} onChange={e=>setConfig({...config, SLOT_1_2_WEIGHTS:{...config.SLOT_1_2_WEIGHTS, COMMUNE:Number(e.target.value)}})} style={{width:80,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6}}/> COMMUNE
+                        <input type="number" value={config.SLOT_1_2_WEIGHTS?.RARE ?? 10} onChange={e=>setConfig({...config, SLOT_1_2_WEIGHTS:{...config.SLOT_1_2_WEIGHTS, RARE:Number(e.target.value)}})} style={{width:80,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6}}/> RARE
                       </div>
                     </div>
                     <div><label style={{fontSize:'0.8rem'}}>Hit (RARE/ULTRA/SHINY/GOLD)</label>
                       <div style={{display:'flex',gap:6,marginTop:4,flexWrap:'wrap'}}>
                         {['RARE','ULTRA_RARE','SHINY','GOLD'].map(k=>(
-                          <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" value={config.SLOT_3_WEIGHTS?.[k] ?? 0} onChange={e=>setConfig({...config, SLOT_3_WEIGHTS:{...config.SLOT_3_WEIGHTS,[k]:Number(e.target.value)}})} style={{width:60,padding:6,border:'1px solid #ddd',borderRadius:6,marginLeft:4}}/></label>
+                          <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" value={config.SLOT_3_WEIGHTS?.[k] ?? 0} onChange={e=>setConfig({...config, SLOT_3_WEIGHTS:{...config.SLOT_3_WEIGHTS,[k]:Number(e.target.value)}})} style={{width:60,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6,marginLeft:4}}/></label>
                         ))}
                       </div>
                     </div>
@@ -315,12 +315,12 @@ export default function AdminPage() {
                   <div style={{marginTop:12}}><label style={{fontSize:'0.8rem'}}>Dust values</label>
                     <div style={{display:'flex',gap:6,marginTop:4,flexWrap:'wrap'}}>
                       {['COMMUNE','RARE','ULTRA_RARE','SHINY','GOLD'].map(k=>(
-                        <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" value={config.DUST_VALUES?.[k] ?? 0} onChange={e=>setConfig({...config, DUST_VALUES:{...config.DUST_VALUES,[k]:Number(e.target.value)}})} style={{width:60,padding:6,border:'1px solid #ddd',borderRadius:6,marginLeft:4}}/></label>
+                        <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" value={config.DUST_VALUES?.[k] ?? 0} onChange={e=>setConfig({...config, DUST_VALUES:{...config.DUST_VALUES,[k]:Number(e.target.value)}})} style={{width:60,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6,marginLeft:4}}/></label>
                       ))}
                     </div>
                   </div>
                   <div style={{marginTop:12}}><label style={{fontSize:'0.8rem'}}>🎯 Anti-malchance : Ultra Rare+ garantie au plus tard tous les N boosters standard</label>
-                    <div style={{marginTop:4}}><input type="number" min={1} value={config.PITY_THRESHOLD ?? DEFAULT_PITY_THRESHOLD} onChange={e=>setConfig({...config, PITY_THRESHOLD:Math.max(1, Number(e.target.value)||1)})} style={{width:80,padding:6,border:'1px solid #ddd',borderRadius:6}}/> boosters</div>
+                    <div style={{marginTop:4}}><input type="number" min={1} value={config.PITY_THRESHOLD ?? DEFAULT_PITY_THRESHOLD} onChange={e=>setConfig({...config, PITY_THRESHOLD:Math.max(1, Number(e.target.value)||1)})} style={{width:80,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6}}/> boosters</div>
                   </div>
                   <div style={{marginTop:12}}><label style={{fontSize:'0.8rem'}}>🔨 Coûts de fabrication (vide = non fabricable)</label>
                     <div style={{display:'flex',gap:6,marginTop:4,flexWrap:'wrap'}}>
@@ -328,7 +328,7 @@ export default function AdminPage() {
                         const defaults = DEFAULT_CRAFT_COSTS;
                         const current = config.CRAFT_COSTS && k in config.CRAFT_COSTS ? config.CRAFT_COSTS[k] : defaults[k];
                         return (
-                          <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" min={0} placeholder="—" value={current ?? ''} onChange={e=>setConfig({...config, CRAFT_COSTS:{...defaults, ...config.CRAFT_COSTS, [k]: e.target.value==='' ? null : Number(e.target.value)}})} style={{width:70,padding:6,border:'1px solid #ddd',borderRadius:6,marginLeft:4}}/></label>
+                          <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" min={0} placeholder="—" value={current ?? ''} onChange={e=>setConfig({...config, CRAFT_COSTS:{...defaults, ...config.CRAFT_COSTS, [k]: e.target.value==='' ? null : Number(e.target.value)}})} style={{width:70,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6,marginLeft:4}}/></label>
                         );
                       })}
                     </div>
@@ -341,11 +341,11 @@ export default function AdminPage() {
             <div className={styles.tableContainer}><table className={styles.table}><thead><tr><th>Carte</th><th>Type / Score / Famille</th><th>Lore</th><th>Stocks (restants)</th><th>Actions</th></tr></thead>
               <tbody>{cards.map(row=>(
                 <tr key={row.card.id}>
-                  <td><div style={{fontWeight:600}}>{row.card.name}</div><div style={{fontSize:'0.75rem',color:'#888'}}>{row.card.id} — {row.card.title}</div>{row.card.illustrationUrl && <img src={row.card.illustrationUrl} alt="" style={{width:40,height:40,objectFit:'cover',borderRadius:4,marginTop:4}}/>}</td>
+                  <td><div style={{fontWeight:600}}>{row.card.name}</div><div style={{fontSize:'0.75rem',color:'var(--color-text-muted)'}}>{row.card.id} — {row.card.title}</div>{row.card.illustrationUrl && <img src={row.card.illustrationUrl} alt="" style={{width:40,height:40,objectFit:'cover',borderRadius:4,marginTop:4}}/>}</td>
                   <td><span className="badge" style={{fontSize:'0.7rem'}}>{row.card.type}</span><div style={{marginTop:4}}>Score {row.card.overallScore}</div>{row.card.family && <div style={{marginTop:4,fontSize:'0.75rem',color:'var(--color-accent-gold-dark)'}}>{row.card.family}</div>}</td>
-                  <td style={{maxWidth:220,fontSize:'0.8rem'}}><div style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{row.card.loreAlbum}</div><div style={{color:'#888'}}>{row.card.actionDescription} ({row.card.actionValue})</div></td>
+                  <td style={{maxWidth:220,fontSize:'0.8rem'}}><div style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{row.card.loreAlbum}</div><div style={{color:'var(--color-text-muted)'}}>{row.card.actionDescription} ({row.card.actionValue})</div></td>
                   <td style={{fontSize:'0.75rem'}}>{row.scarcity.map(s=>(
-                    <div key={s.rarity} style={{display:'flex',gap:6,justifyContent:'space-between',color: s.maxSupply!==null && s.remaining===0 ? 'red' : '#333'}}>
+                    <div key={s.rarity} style={{display:'flex',gap:6,justifyContent:'space-between',color: s.maxSupply!==null && s.remaining===0 ? 'var(--color-danger)' : 'var(--color-text-primary)'}}>
                       <span>{s.rarity}</span><span>{s.currentSupply}/{s.maxSupply??'∞'} {s.remaining!==null && `(${s.remaining})`}</span>
                     </div>
                   ))}</td>
@@ -358,45 +358,45 @@ export default function AdminPage() {
                 <div className={styles.modalContent} onClick={e=>e.stopPropagation()} style={{maxWidth:600, maxHeight:'90vh', overflowY:'auto'}}>
                   <h3>{editingCard?'Éditer':'Nouvelle'} carte</h3>
                   <div style={{display:'grid',gap:8,marginTop:12}}>
-                    <input placeholder="ID (card_009)" value={form.id} onChange={e=>setForm({...form,id:e.target.value})} disabled={!!editingCard} style={{padding:8,border:'1px solid #ddd',borderRadius:6}}/>
-                    <input placeholder="Nom" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} style={{padding:8,border:'1px solid #ddd',borderRadius:6}}/>
-                    <input placeholder="Titre" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} style={{padding:8,border:'1px solid #ddd',borderRadius:6}}/>
-                    <select value={form.type} onChange={e=>setForm({...form,type:e.target.value})} style={{padding:8,border:'1px solid #ddd',borderRadius:6}}><option>PERSONNAGE</option><option>OBJET</option><option>LIEU</option><option>SOUVENIR</option><option>REFERENCE</option></select>
-                    <input list="card-families" placeholder="Famille (ex. Biarritz 2026) — optionnel" value={form.family} onChange={e=>setForm({...form,family:e.target.value})} style={{padding:8,border:'1px solid #ddd',borderRadius:6}}/>
+                    <input placeholder="ID (card_009)" value={form.id} onChange={e=>setForm({...form,id:e.target.value})} disabled={!!editingCard} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
+                    <input placeholder="Nom" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
+                    <input placeholder="Titre" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
+                    <select value={form.type} onChange={e=>setForm({...form,type:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}><option>PERSONNAGE</option><option>OBJET</option><option>LIEU</option><option>SOUVENIR</option><option>REFERENCE</option></select>
+                    <input list="card-families" placeholder="Famille (ex. Biarritz 2026) — optionnel" value={form.family} onChange={e=>setForm({...form,family:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <datalist id="card-families">{[...new Set(cards.map(c=>c.card.family).filter(Boolean))].map(f=><option key={f} value={f as string}/>)}</datalist>
-                    <input type="number" placeholder="Score 0-100" value={form.overallScore} onChange={e=>setForm({...form,overallScore:e.target.value})} style={{padding:8,border:'1px solid #ddd',borderRadius:6}}/>
-                    <input placeholder="Illustration URL" value={form.illustrationUrl} onChange={e=>setForm({...form,illustrationUrl:e.target.value})} style={{padding:8,border:'1px solid #ddd',borderRadius:6}}/>
+                    <input type="number" placeholder="Score 0-100" value={form.overallScore} onChange={e=>setForm({...form,overallScore:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
+                    <input placeholder="Illustration URL" value={form.illustrationUrl} onChange={e=>setForm({...form,illustrationUrl:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <div style={{display:'flex',gap:8,alignItems:'center'}}>
-                      <label className="btn" style={{padding:'6px 12px',border:'1px solid #ddd',borderRadius:6,cursor:'pointer',background: uploading?'#eee':'white'}}>
+                      <label className="btn" style={{padding:'6px 12px',border:'1px solid var(--color-line-strong)',borderRadius:6,cursor:'pointer',background: uploading?'var(--color-bg-secondary)':'var(--color-bg-card)'}}>
                         {uploading ? 'Upload...' : '📤 Choisir fichier'}
                         <input type="file" accept="image/*" onChange={handleFileUpload} style={{display:'none'}} disabled={uploading}/>
                       </label>
-                      {form.illustrationUrl && <img src={form.illustrationUrl} alt={`Aperçu ${form.name || form.id}`} style={{width:48,height:64,objectFit:'cover',borderRadius:6,border:'1px solid #ddd'}}/>}
-                      <span style={{fontSize:'0.7rem',color:'#888'}}>Recommandé 840×1176 WebP &lt;500KB</span>
+                      {form.illustrationUrl && <img src={form.illustrationUrl} alt={`Aperçu ${form.name || form.id}`} style={{width:48,height:64,objectFit:'cover',borderRadius:6,border:'1px solid var(--color-line-strong)'}}/>}
+                      <span style={{fontSize:'0.7rem',color:'var(--color-text-muted)'}}>Recommandé 840×1176 WebP &lt;500KB</span>
                     </div>
                     {/* iconUrl caché */}
-                    <input placeholder="Action description" value={form.actionDescription} onChange={e=>setForm({...form,actionDescription:e.target.value})} style={{padding:8,border:'1px solid #ddd',borderRadius:6}}/>
-                    <input type="number" placeholder="Action value" value={form.actionValue} onChange={e=>setForm({...form,actionValue:e.target.value})} style={{padding:8,border:'1px solid #ddd',borderRadius:6}}/>
-                    <textarea placeholder="Lore album" value={form.loreAlbum} onChange={e=>setForm({...form,loreAlbum:e.target.value})} style={{padding:8,border:'1px solid #ddd',borderRadius:6,minHeight:60}}/>
+                    <input placeholder="Action description" value={form.actionDescription} onChange={e=>setForm({...form,actionDescription:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
+                    <input type="number" placeholder="Action value" value={form.actionValue} onChange={e=>setForm({...form,actionValue:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
+                    <textarea placeholder="Lore album" value={form.loreAlbum} onChange={e=>setForm({...form,loreAlbum:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6,minHeight:60}}/>
                     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
                       {['COMMUNE','RARE','ULTRA_RARE','SHINY','GOLD'].map(k=>{
                         const exists = form.scarcity[k]!=='NONE';
                         return (
-                          <div key={k} style={{border:'1px solid #ddd',borderRadius:6,padding:6, background: exists?'white':'#f5f5f5'}}>
+                          <div key={k} style={{border:'1px solid var(--color-line-strong)',borderRadius:6,padding:6, background: exists?'var(--color-bg-card)':'var(--color-bg-secondary)'}}>
                             <label style={{fontSize:'0.8rem',display:'flex',gap:6,alignItems:'center',fontWeight:700}}>
                               <input type="checkbox" checked={exists} onChange={e=> setForm({...form, scarcity:{...form.scarcity,[k]: e.target.checked ? '' : 'NONE'}})} />
                               {k} {exists?'':'— n\'existe pas'}
                             </label>
                             {exists && <>
-                              <input placeholder="vide=∞ (ex: 3)" value={form.scarcity[k]} onChange={e=>setForm({...form, scarcity:{...form.scarcity,[k]:e.target.value}})} style={{width:'100%',padding:6,border:'1px solid #ddd',borderRadius:6,marginTop:4}} />
-                              <input placeholder="Illustration variante URL (optionnel)" value={form.illustrations?.[k]||''} onChange={e=>setForm({...form, illustrations:{...form.illustrations,[k]:e.target.value}})} style={{width:'100%',padding:4,border:'1px dashed #c9a84c',borderRadius:6,marginTop:4,fontSize:'0.7rem'}} />
-                              <label style={{fontSize:'0.7rem',display:'flex',gap:4,alignItems:'center',marginTop:4,cursor:'pointer',color:'#6b5e52'}}>
+                              <input placeholder="vide=∞ (ex: 3)" value={form.scarcity[k]} onChange={e=>setForm({...form, scarcity:{...form.scarcity,[k]:e.target.value}})} style={{width:'100%',padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6,marginTop:4}} />
+                              <input placeholder="Illustration variante URL (optionnel)" value={form.illustrations?.[k]||''} onChange={e=>setForm({...form, illustrations:{...form.illustrations,[k]:e.target.value}})} style={{width:'100%',padding:4,border:'1px dashed var(--color-accent-gold)',borderRadius:6,marginTop:4,fontSize:'0.7rem'}} />
+                              <label style={{fontSize:'0.7rem',display:'flex',gap:4,alignItems:'center',marginTop:4,cursor:'pointer',color:'var(--color-text-secondary)'}}>
                                 {uploadingRarity===k ? 'Upload...' : '📤 Image variante'}
                                 <input type="file" accept="image/*" onChange={e=>handleFileUpload(e,k)} style={{display:'none'}} disabled={uploadingRarity===k}/>
                               </label>
                               {form.illustrations?.[k] && <img src={form.illustrations[k]} alt={`Variante ${k} ${form.name}`} style={{width:40,height:40,objectFit:'cover',borderRadius:4,marginTop:4}}/>}
                             </>}
-                            {!exists && <div style={{fontSize:'0.7rem',color:'#888',marginTop:4}}>Variante non créée</div>}
+                            {!exists && <div style={{fontSize:'0.7rem',color:'var(--color-text-muted)',marginTop:4}}>Variante non créée</div>}
                           </div>
                         );
                       })}
