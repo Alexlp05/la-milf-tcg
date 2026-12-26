@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const { id, name, title, type, overallScore, illustrationUrl, iconUrl, actionDescription, actionValue, loreAlbum, family, series, secret, scarcity, illustrations } = body;
 
-  if (!id || !name || !title || !type) return NextResponse.json({ error: 'id/name/title/type requis' }, { status: 400 });
+  if (!id || !name || typeof title !== 'string' || !type) return NextResponse.json({ error: 'id/name/type requis' }, { status: 400 });
 
   try {
     const card = await prisma.card.create({

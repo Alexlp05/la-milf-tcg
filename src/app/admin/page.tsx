@@ -343,7 +343,7 @@ export default function AdminPage() {
             <div className={styles.tableContainer}><table className={styles.table}><thead><tr><th>Carte</th><th>Type / Score / Famille</th><th>Lore</th><th>Stocks (restants)</th><th>Actions</th></tr></thead>
               <tbody>{cards.map(row=>(
                 <tr key={row.card.id}>
-                  <td><div style={{fontWeight:600}}>{row.card.name}</div><div style={{fontSize:'0.75rem',color:'var(--color-text-muted)'}}>{row.card.id} — {row.card.title}</div>{row.card.illustrationUrl && <img src={row.card.illustrationUrl} alt="" style={{width:40,height:40,objectFit:'cover',borderRadius:4,marginTop:4}}/>}</td>
+                  <td><div style={{fontWeight:600}}>{row.card.name}</div><div style={{fontSize:'0.75rem',color:'var(--color-text-muted)'}}>{[row.card.id, row.card.title].filter(Boolean).join(' — ')}</div>{row.card.illustrationUrl && <img src={row.card.illustrationUrl} alt="" style={{width:40,height:40,objectFit:'cover',borderRadius:4,marginTop:4}}/>}</td>
                   <td><span className="badge" style={{fontSize:'0.7rem'}}>{row.card.type}</span><div style={{marginTop:4}}>Score {row.card.overallScore}</div>{row.card.family && <div style={{marginTop:4,fontSize:'0.75rem',color:'var(--color-accent-gold-dark)'}}>{row.card.family}</div>}{row.card.secret && <div style={{marginTop:4,fontSize:'0.75rem',fontWeight:700}}>🥚 Secrète</div>}</td>
                   <td style={{maxWidth:220,fontSize:'0.8rem'}}><div style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{row.card.loreAlbum}</div><div style={{color:'var(--color-text-muted)'}}>{row.card.actionDescription} ({row.card.actionValue})</div></td>
                   <td style={{fontSize:'0.75rem'}}>{row.scarcity.map(s=>(

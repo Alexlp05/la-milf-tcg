@@ -213,7 +213,7 @@ export default function OpenPackPage() {
                   <div className={styles.detailInfo}>
                     <span className={`rarity-chip rarity-${selectedFinished.rarity}`}>{RARITY_LABELS[selectedFinished.rarity]}</span>
                     <h2 className={styles.detailName}>{selectedFinished.card.name}</h2>
-                    <p className={styles.detailTitle}>{selectedFinished.card.title} — {selectedFinished.card.id}</p>
+                    <p className={styles.detailTitle}>{[selectedFinished.card.title, selectedFinished.card.id].filter(Boolean).join(' — ')}</p>
                     <p className={styles.detailAction}>{selectedFinished.card.actionDescription} <strong>({selectedFinished.card.actionValue})</strong></p>
                     <div className={styles.detailLore}><div className={styles.detailLoreLabel}><Icon name="lore" size={18} /> Lore</div><div className={styles.detailLoreText}>{selectedFinished.card.loreAlbum}</div></div>
                     <button onClick={()=>setSelectedFinished(null)} className={styles.detailClose}>Fermer</button>

@@ -322,7 +322,7 @@ export default function CollectionPage() {
                 <div key={item.instances[0]} className={styles.cardItem} onClick={()=>setSelectedCard(item)}>
                   {item.quantity>1 && <div className={styles.quantityBadge}>x{item.quantity}</div>}
                   <CardFrame card={item.card} rarity={item.rarity} mintNumber={item.mintNumber??undefined} maxMint={item.maxMint??undefined} size="small" isFlipped revealPhase="DONE" />
-                  <div className={styles.caption}><div className={styles.captionName}>{item.card.name} <span className={`rarity-chip rarity-chip-sm rarity-${item.rarity}`}>{RARITY_LABELS[item.rarity as CardRarity]}</span></div><div className={styles.captionMeta}>{item.card.id} • {item.card.title}</div></div>
+                  <div className={styles.caption}><div className={styles.captionName}>{item.card.name} <span className={`rarity-chip rarity-chip-sm rarity-${item.rarity}`}>{RARITY_LABELS[item.rarity as CardRarity]}</span></div><div className={styles.captionMeta}>{[item.card.id, item.card.title].filter(Boolean).join(' • ')}</div></div>
                 </div>
               );
             }
@@ -358,7 +358,7 @@ export default function CollectionPage() {
             <div className={styles.modalInfoSide}>
               <span className={styles.infoRarity}>{RARITY_LABELS[selectedCard.rarity]}</span>
               <h2 className={styles.infoTitle}>{selectedCard.card.name}</h2>
-              <p className={styles.infoSubtitle}>{selectedCard.card.title} — {selectedCard.card.id}{selectedCard.card.family ? ` · ${selectedCard.card.family}` : ''}</p>
+              <p className={styles.infoSubtitle}>{[selectedCard.card.title, selectedCard.card.id].filter(Boolean).join(' — ')}{selectedCard.card.family ? ` · ${selectedCard.card.family}` : ''}</p>
               <div className={styles.actionSection}><div className={styles.actionDesc}>{selectedCard.card.actionDescription}</div><div className={styles.actionScore}>{selectedCard.card.actionValue}</div></div>
               <div className={styles.loreSection}><div className={styles.loreLabel}><Icon name="lore" size={20} /> Lore</div><div className={styles.loreText}>{selectedCard.card.loreAlbum}</div></div>
               {selectedCard.quantity>1 && <div className={styles.dustAction}><div className={styles.dustInfo}>x{selectedCard.quantity} — recycler 1 pour {selectedCard.dustValue}✨</div><button className={styles.dustBtn} onClick={()=>handleDust(selectedCard)} disabled={!!dusting}>{dusting?'...':'Recycler 1x'}</button></div>}
