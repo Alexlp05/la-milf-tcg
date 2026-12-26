@@ -34,12 +34,29 @@ Guide de style des illustrations : `.claude/skills/nouvelle-carte/style.md` (lu 
 ## Déroulé
 
 1. **État des lieux** — `node scripts/cartes/list.mjs --full` : cartes en jeu (ton, familles, prochain identifiant libre) et cartes en préparation.
-2. **Texte** — pour chaque dossier ciblé : lis `idee.md` et regarde les photos (outil Read). Si sa rubrique « À trancher » est remplie, pose ces questions d'abord, regroupées pour tout le lot (l'utilisateur préfère les régler carte par carte à ce moment-là plutôt qu'à la préparation). Écris `carte.json`. Les identifiants se suivent à partir du prochain libre ; ne réutilise jamais un identifiant existant. Présente ensuite toutes les cartes du lot dans un tableau compact (identifiant, nom, titre, type, famille, action, lore, combo et faiblesse de duel) et ajuste selon les retours avant de générer la moindre image.
+2. **Texte** — pour chaque dossier ciblé : lis `idee.md` et regarde les photos (outil Read). **Fais ensuite raconter le lore** (section suivante) et attends la réponse. Écris alors `carte.json`. Les identifiants se suivent à partir du prochain libre ; ne réutilise jamais un identifiant existant. Présente ensuite toutes les cartes du lot dans un tableau compact (identifiant, nom, titre, type, famille, action, lore, combo et faiblesse de duel) et ajuste selon les retours avant de générer la moindre image.
 3. **Illustrations** — `node scripts/cartes/generate.mjs <dossier> --n 4` pour chaque carte (environ 0,05 $ l'image en 2K ; annonce le coût total avant un lot de plus de 5 cartes). Pour un lot, lance les cartes l'une après l'autre en tâche de fond et continue pendant ce temps.
 4. **Choix** — `node scripts/cartes/planche.mjs [dossiers]`, puis montre `cartes/planche.html` à l'utilisateur. Il répond par exemple « tmax 2, kebab 4, canape refais ». Note le choix dans `illustration.choice`. Retouche : `generate.mjs <dossier> --edit N "consigne en anglais"` ; nouvelle série : relance avec `--n 4` (la numérotation continue). Si rien ne va, retravaille `illustration.scene` plutôt que d'enchaîner les essais.
 5. **Variantes** — pour chaque carte choisie : `generate.mjs <dossier> --variant SHINY` et `--variant GOLD` (à partir de `illustration.choice`). Montre la planche, puis note les retenues dans `illustration.variants`, par exemple `{ "SHINY": "variantes/SHINY-1.webp", "GOLD": "variantes/GOLD-1.webp" }`. Les autres raretés utilisent l'illustration principale.
 6. **Références de style** — après les 2 ou 3 premières cartes validées, propose de copier les meilleures illustrations dans `cartes/_style/refs/` : les suivantes leur ressembleront.
 7. **Publication** — `node scripts/cartes/publish.mjs <dossier> --dry-run` pour chaque carte, montre le résumé, puis **demande une confirmation explicite** : la publication écrit dans la base de production et rend la carte tirable par tous les joueurs. Après accord : `publish.mjs <dossier>`. Pour corriger une carte déjà publiée, remets son dossier dans `cartes/a-faire/` puis lance `publish.mjs <dossier> --update` (les stocks existants ne sont jamais modifiés).
+
+## Faire raconter le lore
+
+À chaque création de carte, avant d'écrire `carte.json`, demande à l'utilisateur de raconter le lore, même si `idee.md` contient déjà une anecdote : pars alors de ce qui est écrit et demande ce qui manque. C'est la matière de l'action, du combo, de la faiblesse et de la scène.
+
+- Pose la demande en texte libre dans le chat, sans choix multiples : il doit pouvoir raconter à sa façon.
+- Adapte 3 à 5 questions courtes à la carte, par exemple :
+  - l'histoire culte : que s'est-il passé, où, avec qui ?
+  - sa phrase, son tic ou sa manie : de quoi tirer **l'action** (l'attaque de la carte) ;
+  - avec qui ou quoi ça fait la paire : de quoi tirer **le combo** ;
+  - son point faible, sa bête noire, son rival : de quoi tirer **la faiblesse** ;
+  - le détail visuel à ne pas oublier, et ce qu'il vaut mieux éviter.
+- Ajoute dans le même message les questions « À trancher » de `idee.md`.
+- Pour un lot, avance par groupes de 3 à 5 cartes, une rubrique par carte, pour que ça reste facile à raconter.
+- Si la réponse est maigre, relance une seule fois sur le détail le plus prometteur. S'il dit « invente » ou « passe », avance avec ce que tu as et signale ce que tu as inventé.
+- Note ses réponses dans `idee.md` (« L'anecdote », « Pistes de duel », « À éviter ») et vide les questions réglées, pour ne jamais les reposer.
+- Dans le tableau de présentation, indique de quel élément du lore viennent l'action, le combo et la faiblesse. N'attribue pas à la bande un souvenir qu'il n'a pas raconté.
 
 ## Format de `carte.json`
 
