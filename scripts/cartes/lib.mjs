@@ -19,7 +19,6 @@ for (const f of ['.env.local', '.env']) {
 
 export const RARITIES = ['COMMUNE', 'RARE', 'ULTRA_RARE', 'SHINY', 'GOLD'];
 export const TYPES = ['PERSONNAGE', 'SOUVENIR', 'LIEU', 'OBJET', 'REFERENCE'];
-export const DEFAULT_SCARCITY = { COMMUNE: null, RARE: null, ULTRA_RARE: 20, SHINY: 3, GOLD: 1 };
 
 // Format des cartes : 5:7 (CardFrame 280×392). Exporté en 1000×1400 (net jusqu'à ~3,5× sur mobile).
 export const CARD_W = 1000;
@@ -32,6 +31,24 @@ const PRICES = {
   'gemini-3-pro-image': { '1K': 0.134, '2K': 0.134, '4K': 0.24 },
 };
 export const priceOf = (model, size) => PRICES[model]?.[size] ?? null;
+
+// --- Budget : plafond de dépense Gemini, suivi dans cartes/_budget.json (local) ---
+// 15 € TTC maximum, ramenés à 13 $ hors taxes par prudence (TVA, change). Chaque image est comptée 10 % plus cher
+// que son prix pour couvrir les photos jointes. C'est une estimation : la facture Google fait foi.
+export const BUDGET_USD = 13;
+const BUDGET_FILE = path.join(CARTES, '_budget.json');
+export const costOf = (model, size) => { const p = priceOf(model, size); return p === null ? null : p * 1.1; };
+export function readBudget() {
+  return fs.existsSync(BUDGET_FILE) ? JSON.parse(fs.readFileSync(BUDGET_FILE, 'utf8')) : { spent: 0, images: 0 };
+}
+/** Ajoute (ou rend, avec des valeurs négatives) une dépense au suivi. */
+export function addSpending(usd, images) {
+  const b = readBudget();
+  const next = { spent: Math.max(0, Number((b.spent + usd).toFixed(4))), images: Math.max(0, b.images + images) };
+  fs.mkdirSync(CARTES, { recursive: true });
+  fs.writeFileSync(BUDGET_FILE, JSON.stringify(next, null, 2) + '\n');
+  return next;
+}
 
 export function die(msg) {
   console.error(`\n✖ ${msg}`);

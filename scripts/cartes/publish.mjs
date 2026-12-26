@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { PrismaClient } from '@prisma/client';
-import { DEFAULT_SCARCITY, PUBLIEES, RARITIES, ROOT, TYPES, cardDir, die, parseArgs, readCard } from './lib.mjs';
+import { PUBLIEES, RARITIES, ROOT, TYPES, cardDir, die, parseArgs, readCard } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const slug = args._[0];
@@ -19,11 +19,13 @@ const card = readCard(dir);
 const problems = [];
 const isInt = (v) => Number.isInteger(v);
 if (!/^card_\d{3,}$/.test(card.id ?? '')) problems.push('id doit ressembler à card_011');
-for (const k of ['name', 'title', 'actionDescription', 'loreAlbum']) if (!card[k]?.trim?.()) problems.push(`${k} manquant`);
+for (const k of ['name', 'actionDescription', 'loreAlbum']) if (!card[k]?.trim?.()) problems.push(`${k} manquant`);
+if (typeof card.title !== 'string') problems.push('title manquant ("" pour une carte sans titre)');
 if (!TYPES.includes(card.type)) problems.push(`type doit valoir ${TYPES.join(', ')}`);
 if (!isInt(card.overallScore) || card.overallScore < 0 || card.overallScore > 100) problems.push('overallScore : entier de 0 à 100');
 if (!isInt(card.actionValue)) problems.push('actionValue : entier');
-const scarcity = card.scarcity ?? DEFAULT_SCARCITY;
+const scarcity = card.scarcity ?? {};
+if (!Object.keys(scarcity).length) problems.push('scarcity : raretés à demander à l’utilisateur (aucune valeur par défaut)');
 for (const [r, v] of Object.entries(scarcity)) {
   if (!RARITIES.includes(r)) problems.push(`rareté inconnue : ${r}`);
   else if (v !== null && (!isInt(v) || v < 1)) problems.push(`stock ${r} : null (illimité) ou entier ≥ 1`);
@@ -56,7 +58,7 @@ for (const w of weaknesses) {
 if (card.secret !== undefined && typeof card.secret !== 'boolean') problems.push('secret : true ou false');
 if (problems.length) die(`Carte incomplète (${slug}) :\n  - ${problems.join('\n  - ')}`);
 
-const summary = `${card.id} · ${card.name} — ${card.title} · ${card.type} · score ${card.overallScore}` +
+const summary = `${card.id} · ${card.name}${card.title ? ` — ${card.title}` : ' (sans titre)'} · ${card.type} · score ${card.overallScore}` +
   `${card.family ? ` · famille « ${card.family} »` : ''} · série ${card.series ?? 1}\n` +
   `  stocks : ${Object.entries(scarcity).map(([r, v]) => `${r} ${v ?? '∞'}`).join(', ')}\n` +
   `  images : proposition ${choice}${variants.length ? ` + ${variants.map(([r]) => r).join(', ')}` : ''}` +

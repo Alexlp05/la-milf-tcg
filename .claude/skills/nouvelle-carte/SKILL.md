@@ -15,7 +15,7 @@ cartes/                      ignoré par Git (dépôt public) : photos privées 
   _style/refs/               2-3 illustrations validées, envoyées à chaque génération (cohérence de la série)
   a-faire/<dossier>/         une carte en préparation
     idee.md                  l'anecdote (modèle : .claude/skills/nouvelle-carte/idee-modele.md)
-    *.jpg|png|webp           les photos de la ou des personnes
+    *.jpg|png|webp           les photos : personnes, lieu ou objet
     carte.json               le texte de la carte, écrit par toi (format plus bas)
     propositions/N.webp      illustrations proposées, au format carte 5:7
     variantes/SHINY-N.webp   variantes Shiny et Gold
@@ -34,10 +34,10 @@ Guide de style des illustrations : `.claude/skills/nouvelle-carte/style.md` (lu 
 ## Déroulé
 
 1. **État des lieux** — `node scripts/cartes/list.mjs --full` : cartes en jeu (ton, familles, prochain identifiant libre) et cartes en préparation.
-2. **Texte** — pour chaque dossier ciblé : lis `idee.md` et regarde les photos (outil Read). **Fais ensuite raconter le lore** (section suivante) et attends la réponse. Écris alors `carte.json`. Les identifiants se suivent à partir du prochain libre ; ne réutilise jamais un identifiant existant. Présente ensuite toutes les cartes du lot dans un tableau compact (identifiant, nom, titre, type, famille, action, lore, combo et faiblesse de duel) et ajuste selon les retours avant de générer la moindre image.
-3. **Illustrations** — `node scripts/cartes/generate.mjs <dossier> --n 4` pour chaque carte (environ 0,05 $ l'image en 2K ; annonce le coût total avant un lot de plus de 5 cartes). Pour un lot, lance les cartes l'une après l'autre en tâche de fond et continue pendant ce temps.
-4. **Choix** — `node scripts/cartes/planche.mjs [dossiers]`, puis montre `cartes/planche.html` à l'utilisateur. Il répond par exemple « tmax 2, kebab 4, canape refais ». Note le choix dans `illustration.choice`. Retouche : `generate.mjs <dossier> --edit N "consigne en anglais"` ; nouvelle série : relance avec `--n 4` (la numérotation continue). Si rien ne va, retravaille `illustration.scene` plutôt que d'enchaîner les essais.
-5. **Variantes** — pour chaque carte choisie : `generate.mjs <dossier> --variant SHINY` et `--variant GOLD` (à partir de `illustration.choice`). Montre la planche, puis note les retenues dans `illustration.variants`, par exemple `{ "SHINY": "variantes/SHINY-1.webp", "GOLD": "variantes/GOLD-1.webp" }`. Les autres raretés utilisent l'illustration principale.
+2. **Texte** — pour chaque dossier ciblé : lis `idee.md` et regarde les photos (outil Read). **Fais ensuite raconter le lore et demande les raretés** (deux sections suivantes, dans le même message) et attends la réponse. Écris alors `carte.json`. Les identifiants se suivent à partir du prochain libre ; ne réutilise jamais un identifiant existant. Présente ensuite toutes les cartes du lot dans un tableau compact (identifiant, nom, titre, type, famille, raretés et stocks, action, lore, combo et faiblesse de duel) et ajuste selon les retours avant de générer la moindre image.
+3. **Illustrations** — `node scripts/cartes/generate.mjs <dossier> --n 2` pour chaque carte (environ 0,04 $ l'image en 1K, assez net pour le format des cartes). **Budget : 15 € maximum pour toute la série**, fixé par l'utilisateur. Le script suit la dépense dans `cartes/_budget.json` et refuse de dépasser 13 $ hors taxes. Prévois au plus 4 images par carte (2 propositions, plus Shiny et Gold si la carte existe dans ces raretés) ; le reste, environ 90 images, sert aux retouches. Donne la dépense cumulée après chaque lot, et ne relève jamais le plafond ni la taille sans son accord. Pour un lot, lance les cartes l'une après l'autre en tâche de fond et continue pendant ce temps.
+4. **Choix** — `node scripts/cartes/planche.mjs [dossiers]`, puis montre `cartes/planche.html` à l'utilisateur. Il répond par exemple « tmax 2, kebab 4, canape refais ». Note le choix dans `illustration.choice`. Retouche : `generate.mjs <dossier> --edit N "consigne en anglais"` ; nouvelle série : relance avec `--n 2` (la numérotation continue). Si rien ne va, retravaille `illustration.scene` plutôt que d'enchaîner les essais.
+5. **Variantes** — pour chaque carte choisie, seulement pour les raretés Shiny et Gold que l'utilisateur lui a données : `generate.mjs <dossier> --variant SHINY` et `--variant GOLD` (à partir de `illustration.choice`). Montre la planche, puis note les retenues dans `illustration.variants`, par exemple `{ "SHINY": "variantes/SHINY-1.webp", "GOLD": "variantes/GOLD-1.webp" }`. Les autres raretés utilisent l'illustration principale.
 6. **Références de style** — après les 2 ou 3 premières cartes validées, propose de copier les meilleures illustrations dans `cartes/_style/refs/` : les suivantes leur ressembleront.
 7. **Publication** — `node scripts/cartes/publish.mjs <dossier> --dry-run` pour chaque carte, montre le résumé, puis **demande une confirmation explicite** : la publication écrit dans la base de production et rend la carte tirable par tous les joueurs. Après accord : `publish.mjs <dossier>`. Pour corriger une carte déjà publiée, remets son dossier dans `cartes/a-faire/` puis lance `publish.mjs <dossier> --update` (les stocks existants ne sont jamais modifiés).
 
@@ -57,6 +57,17 @@ Guide de style des illustrations : `.claude/skills/nouvelle-carte/style.md` (lu 
 - Si la réponse est maigre, relance une seule fois sur le détail le plus prometteur. S'il dit « invente » ou « passe », avance avec ce que tu as et signale ce que tu as inventé.
 - Note ses réponses dans `idee.md` (« L'anecdote », « Pistes de duel », « À éviter ») et vide les questions réglées, pour ne jamais les reposer.
 - Dans le tableau de présentation, indique de quel élément du lore viennent l'action, le combo et la faiblesse. N'attribue pas à la bande un souvenir qu'il n'a pas raconté.
+
+## Demander les raretés
+
+Pour chaque carte, demande à l'utilisateur dans quelles raretés elle doit exister. C'est son choix : ne le fais jamais à sa place, même s'il dit « invente » ou « passe » pour le lore. S'il oublie d'y répondre, repose seulement cette question avant d'écrire `carte.json`.
+
+- Pose la question à la fin de la rubrique de chaque carte, dans le même message que le lore : « Raretés ? C · R · UR · S · G », avec en une ligne ta suggestion et sa raison (statut dans la bande, force de l'anecdote, équilibre du lot).
+- Rappelle une fois par lot les stocks habituels : Commune et Rare illimitées, Ultra Rare 20, Shiny 3, Gold 1. Ils s'appliquent sauf s'il donne un autre nombre (« UR 10 »).
+- Il peut répondre en abrégé : « toutes », « C R UR », « tout sauf Gold », ou une même réponse pour tout le lot.
+- Écris dans `scarcity` seulement les raretés choisies. Une carte sans Commune ni Rare est plus dure à obtenir : signale-le, sans bloquer.
+- `list.mjs` compte les raretés déjà choisies. Préviens si la série manque de Communes ou de Rares, qui remplissent les boosters.
+- `publish.mjs --update` peut ajouter une rareté à une carte publiée, mais n'en retire pas et ne change pas les stocks. Fais donc confirmer les raretés avant la publication.
 
 ## Format de `carte.json`
 
@@ -81,13 +92,14 @@ Guide de style des illustrations : `.claude/skills/nouvelle-carte/style.md` (lu 
   "illustration": {
     "scene": "In English: who does what, where, with which expression and key props.",
     "people": ["ludo-1.jpg", "ludo-2.jpg"],
+    "decor": ["tribune.jpg"],
     "choice": null,
     "variants": {}
   }
 }
 ```
 
-- `scarcity` : `null` = illimité, un nombre = exemplaires numérotés ; une rareté absente n'existe pas pour cette carte. Par défaut : Commune et Rare illimitées, Ultra Rare 20, Shiny 3, Gold 1.
+- `scarcity` : `null` = illimité, un nombre = exemplaires numérotés ; une rareté absente n'existe pas pour cette carte. Toujours rempli d'après la réponse de l'utilisateur (section « Demander les raretés »).
 - `series` : 1 pour toutes les cartes du lancement du 2 janvier 2027.
 - `secret` : `true` pour une carte secrète, jamais en booster ni en fabrication. Elle ne s'obtient que par un easter egg, à créer ensuite dans l'admin (onglet « Combos & secrets »). Propose-le seulement si `idee.md` le demande ou si l'anecdote est un vrai délire d'initiés.
 - `duel` : règles du mini-jeu de duel. Pour chaque nouvelle carte, propose **un combo et une faiblesse** tirés de l'anecdote, avec des cartes déjà en jeu ou du même lot. `list.mjs` liste les règles existantes ; évite les doublons. Pars des « Pistes de duel » de `idee.md` : elles citent l'autre carte par son nom de dossier. Un lien ne s'enregistre que vers une carte qui a déjà un identifiant (en jeu ou dans le même lot) ; sinon, garde la piste pour la carte publiée en second.
@@ -95,6 +107,8 @@ Guide de style des illustrations : `.claude/skills/nouvelle-carte/style.md` (lu 
   - `weaknesses` : la carte « craint » `fears`. Face à elle, l'équipe perd `value` d'attaque (10 à 20) et l'action de la carte est bloquée.
   - Le nom est court et drôle, comme un titre de carte (« Le duo du dimanche », « Allergie au réveil »). Un combo relie des cartes qui vont ensemble dans les souvenirs de la bande, une faiblesse une rivalité ou une gêne connue.
   - Au duel, un perso est l'attaquant, un objet ajoute la moitié de sa note, un lieu fait la défense, un souvenir ou une référence sert de joker.
+- `illustration.decor` : facultatif, les photos d'un lieu, d'un objet ou d'une tenue à garder reconnaissable. Regarde chaque photo et range-la dans `people` ou `decor`. Sans liste, toutes les photos vont dans `decor` pour une carte LIEU ou OBJET, et dans `people` pour les autres types. `generate.mjs` signale les photos qui ne seraient pas envoyées ; `--dry-run` montre le prompt et les images jointes sans rien dépenser.
+- `scene` : nomme la source de lumière et la couleur dominante de la carte, et varie cette couleur d'une carte à l'autre. Jamais d'enfant avec de l'alcool.
 - `illustration.people` : facultatif (par défaut, toutes les photos du dossier, dans l'ordre alphabétique). Avec plusieurs personnes, désigne-les dans `scene` par leur rang dans cette liste, par exemple « the bald man with a beard from people photo 1 ».
 
 ## Le ton des cartes

@@ -4,7 +4,7 @@
 //   node scripts/cartes/list.mjs --full     avec le texte complet des cartes en jeu
 import fs from 'node:fs';
 import path from 'node:path';
-import { A_FAIRE, ROLES, ROLE_OF_TYPE, parseArgs, readIdea } from './lib.mjs';
+import { A_FAIRE, RARITIES, ROLES, ROLE_OF_TYPE, parseArgs, readIdea } from './lib.mjs';
 import { PrismaClient } from '@prisma/client';
 
 const args = parseArgs(process.argv.slice(2));
@@ -30,7 +30,7 @@ const drafts = fs.existsSync(A_FAIRE)
     const photos = fs.readdirSync(dir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).length;
     const idea = readIdea(dir);
     return { slug: d.name, id: card?.id ?? null, name: card?.name ?? null, type: card?.type ?? idea?.type ?? null, family: card?.family ?? idea?.famille ?? null, photos, idee: !!idea,
-      texte: !!card, propositions: count('propositions'), choix: card?.illustration?.choice ?? null, variantes: count('variantes') };
+      texte: !!card, raretes: Object.keys(card?.scarcity ?? {}), propositions: count('propositions'), choix: card?.illustration?.choice ?? null, variantes: count('variantes') };
   })
   : [];
 
@@ -56,6 +56,8 @@ if (drafts.length) {
   const byRole = Object.fromEntries(ROLES.map((r) => [r, drafts.filter((d) => d.type && ROLE_OF_TYPE[d.type] === r).length]));
   console.log(`  Rôles en duel : ${ROLES.map((r) => `${r} ${byRole[r]}`).join(' · ')} · prêtes à écrire (photos + idée) : ${drafts.filter((d) => d.photos && d.idee && !d.texte).length}`);
 }
+const chosen = drafts.filter((d) => d.raretes.length);
+if (chosen.length) console.log(`  Raretés choisies (${chosen.length} carte(s)) : ${RARITIES.map((r) => `${r} ${chosen.filter((d) => d.raretes.includes(r)).length}`).join(' · ')}`);
 for (const d of drafts) {
-  console.log(`  ${d.slug} → ${d.id ?? '—'} ${d.name ?? ''}${d.family ? ` (${d.family})` : ''} | photos ${d.photos} | idée ${d.idee ? 'oui' : 'NON'} | texte ${d.texte ? 'oui' : 'non'} | propositions ${d.propositions} | choix ${d.choix ?? '—'} | variantes ${d.variantes}`);
+  console.log(`  ${d.slug} → ${d.id ?? '—'} ${d.name ?? ''}${d.family ? ` (${d.family})` : ''} | photos ${d.photos} | idée ${d.idee ? 'oui' : 'NON'} | texte ${d.texte ? 'oui' : 'non'} | raretés ${d.raretes.join('+') || '—'} | propositions ${d.propositions} | choix ${d.choix ?? '—'} | variantes ${d.variantes}`);
 }
