@@ -63,12 +63,30 @@ export async function GET() {
     }
 
     // Anti-spoil : on n'envoie au navigateur que l'identifiant, le type et la famille des cartes.
-    // Le contenu (nom, illustration, lore…) n'arrive que via `collection`, donc uniquement pour les cartes possédées.
+    // Le contenu (nom, illustration, lore…) n'arrive que via `collection`, donc uniquement pour les cartes possédées,
+    // ou via `previews` pour les admins, qui voient toutes les cartes de l'album.
     const ownedCardIds = new Set(userCards.map(u => u.cardId));
     const allCards = cardRows.filter(c => !c.secret);
     const secretCards = cardRows.filter(c => c.secret);
     const album = cardRows.filter(c => !c.secret || ownedCardIds.has(c.id)).map(c => ({ id: c.id, type: c.type, family: c.family }));
     const missing = album.filter(c => !ownedCardIds.has(c.id));
+
+    const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { role: true, status: true } });
+    const isAdmin = me?.role === 'ADMIN' && me.status === 'APPROVED';
+    const previewCards = isAdmin && missing.length
+      ? await prisma.card.findMany({
+          where: { id: { in: missing.map(c => c.id) } },
+          select: {
+            id: true, name: true, title: true, type: true, overallScore: true, illustrationUrl: true, iconUrl: true,
+            actionDescription: true, actionValue: true, loreAlbum: true, family: true,
+          },
+        })
+      : [];
+    const previews = Object.fromEntries(previewCards.map(card => [card.id, {
+      card,
+      variants: allVariants.filter(v => v.cardId === card.id)
+        .map(v => ({ rarity: v.rarity, illustrationUrl: v.illustrationUrl || card.illustrationUrl })),
+    }]));
 
     return NextResponse.json({
       collection: Object.values(grouped),
@@ -82,6 +100,7 @@ export async function GET() {
       },
       allCards: album,
       missing,
+      previews,
       totalInGame: allCards.length,
       secrets: { found: secretCards.filter(c => ownedCardIds.has(c.id)).length, total: secretCards.length },
       allVariants: allVariants.map(v => ({
