@@ -260,7 +260,7 @@
 
 /* --- Dossier kraft : l'action et le lore --- */
 .file {
-  margin-top: 42px;
+  margin-top: 25px;
   flex: 0 1 auto;
   min-height: 0;
   overflow: hidden;
@@ -486,12 +486,51 @@
 }
 .rRare .glit,
 .rRare .artFoil,
-.rUltra .glit,
-.rUltra .artFoil { display: none; }
+.cardSmall.rUltra .glit,
+.cardSmall.rUltra .artFoil,
+.masked.rUltra .artFoil { display: none; }
 
 /* Ultra rare : néon violet éclatant, cadre arc-en-ciel */
-.rUltra .tcg { --aura: #b98cff; --auraf: rgba(155, 92, 255, 0.5); }
+.rUltra .tcg { --aura: #c99bff; --auraf: rgba(155, 92, 255, 0.55); }
 .rUltra .chip { --a: #b98cff; }
+.rUltra .artImg { filter: saturate(1.18) contrast(1.06); }
+/* Néon violet qui tourne et respire derrière la carte */
+.rUltra .tilt::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border-radius: 20px;
+  background: conic-gradient(from var(--ang), #6a2bff, #d84dff, #ff4fa3, #6a2bff 45%, #37b6ff 60%, #b98cff 80%, #6a2bff);
+  filter: blur(11px);
+  opacity: 0.8;
+}
+/* Rayon de lumière qui balaie l'illustration */
+.rUltra .artFoil {
+  --fo: 0.75;
+  -webkit-mask: none;
+  mask: none;
+  background-image: linear-gradient(108deg, transparent 40%, rgba(185, 110, 255, 0.35) 45%, rgba(255, 236, 255, 0.75) 50%, rgba(255, 110, 200, 0.35) 55%, transparent 60%);
+  background-size: 320% 100%;
+  background-position: 120% 0;
+  background-blend-mode: normal;
+  mix-blend-mode: screen;
+  filter: none;
+}
+/* Braises violettes et dorées qui montent */
+.rUltra .glit {
+  --go: 0.85;
+  background-image:
+    radial-gradient(circle at 22% 30%, #ffe3a6 0 1px, rgba(255, 170, 80, 0.4) 1.8px, transparent 3px),
+    radial-gradient(circle at 74% 66%, #f3dcff 0 1.2px, rgba(190, 100, 255, 0.5) 2.4px, transparent 4px),
+    radial-gradient(circle at 48% 84%, #ffd0ee 0 0.8px, rgba(255, 90, 180, 0.4) 1.6px, transparent 2.6px);
+  background-size: 92px 130px, 136px 196px, 70px 98px;
+  background-position: 0 0, 0 0, 0 0;
+  background-blend-mode: normal;
+  mix-blend-mode: screen;
+  -webkit-mask: linear-gradient(#000 45%, rgba(0, 0, 0, 0.25) 70%);
+  mask: linear-gradient(#000 45%, rgba(0, 0, 0, 0.25) 70%);
+}
 
 /* Shiny : toute la carte en prisme, paillettes, néon arc-en-ciel */
 .rShiny { --gl: 0.7; }
@@ -579,6 +618,25 @@
 }
 @keyframes ang { to { --ang: 360deg; } }
 
+/* Ultra rare en grand : l'image vit (la Rare, elle, reste immobile dans son cadre) */
+.interactive.rUltra .artImg { animation: alive 14s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.interactive.rUltra .artFoil { animation: sweep 6s ease-in-out infinite; }
+.interactive.rUltra .glit { animation: embers 11s linear infinite; }
+.interactive.rUltra .tilt::before { animation: ang 7s linear infinite, breathe 3.4s ease-in-out infinite; }
+@keyframes alive {
+  0%, 100% { transform: scale(1.02); }
+  50% { transform: scale(1.1) translate(-1%, -1.2%); }
+}
+@keyframes sweep {
+  0%, 35% { background-position: 120% 0; }
+  80%, 100% { background-position: -20% 0; }
+}
+@keyframes embers { to { background-position: 92px -520px, -136px -784px, 0 -490px; } }
+@keyframes breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
 /* Survol (ordinateur) */
 @media (hover: hover) {
   .cardWrapper:hover .cardInner { transform: translateY(-4px); }
@@ -594,7 +652,7 @@
 .revealA .foot { animation: fadeInUp 0.4s ease both; }
 .revealB .artbox > :not(.danger) { opacity: 0; }
 .revealB .file { animation: fadeInUp 0.4s ease 0.1s both; }
-.revealC .artImg { animation: revealFlash 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.cardFront.revealC .artImg.artImg { animation: revealFlash 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 /* Flash de l'appareil photo */
 .revealC .tcg::after {
   content: '';
@@ -652,8 +710,12 @@
   .cardSmall.rShiny,
   .cardSmall.rGold,
   .ring,
+  .interactive.rUltra .artImg,
+  .interactive.rUltra .artFoil,
+  .interactive.rUltra .glit,
+  .interactive.rUltra .tilt::before,
   .cardWrapper.spinning .cardInner,
-  .revealC .artImg,
+  .cardFront.revealC .artImg.artImg,
   .revealA .placard,
   .revealA .foot,
   .revealB .file { animation: none; }
