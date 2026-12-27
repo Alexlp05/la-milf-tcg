@@ -337,7 +337,8 @@
 
 /* ==========================================
    PLEINE ILLUSTRATION (Ultra rare, Shiny, Gold)
-   La photo remplit toute la carte, la fiche se pose en bas, par-dessus.
+   La photo remplit toute la carte, la fiche se pose en bas, par-dessus,
+   en verre fumé semi-transparent (--glass : opacité) pour laisser voir l'illustration.
    ========================================== */
 .fullArt .artbox {
   position: absolute;
@@ -350,23 +351,31 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent 48%, rgba(11, 12, 16, 0.55) 70%, rgba(11, 12, 16, 0.92) 100%);
+  background: linear-gradient(180deg, transparent 50%, rgba(11, 12, 16, 0.3) 72%, rgba(11, 12, 16, 0.6) 100%);
 }
 .fullArt .placeholder { justify-content: center; padding-bottom: 120px; }
 .fullArt .placard {
   position: relative;
   left: auto;
   top: auto;
-  margin: auto auto -13px;
+  margin: auto auto 4px;
+  padding: 3px 10px 4px;
+  background: rgba(11, 12, 16, var(--glass, 0.45));
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.8);
 }
 .fullArt .file {
   position: relative;
   z-index: 2;
   margin-top: 0;
-  padding-top: 15px;
-  background: rgba(220, 194, 143, 0.95);
-  box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.55);
+  background: rgba(11, 12, 16, var(--glass, 0.45));
+  color: #fff8e8;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, 0.85);
 }
+.fullArt .file i { border-top-color: rgba(255, 255, 255, 0.35); }
+.fullArt .fileText b { color: #ff8a75; }
 .fullArt .foot {
   position: relative;
   z-index: 2;
@@ -501,9 +510,12 @@
     repeating-radial-gradient(circle at 50% 40%, rgba(90, 55, 10, 0.16) 0 1px, transparent 1px 5px),
     linear-gradient(135deg, #7a4e12, #f6d27a 28%, #a8741f 50%, #ffe9a8 72%, #8a5a12);
 }
-.rGold .placard { color: #ffd968; }
-.rGold .placard b { text-shadow: 0 0 10px rgba(255, 201, 58, 0.7); }
-.rGold .file { background: rgba(248, 235, 194, 0.96); }
+.rGold .placard { color: #ffe08a; }
+.rGold .placard b { text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 10px rgba(0, 0, 0, 0.7); }
+.rGold .fullArt { --glass: 0.6; }
+.rGold .fullArt .placard,
+.rGold .fullArt .file { border-color: rgba(255, 217, 104, 0.5); }
+.rGold .fullArt .fileText b { color: #ffd968; }
 .rGold .danger { border-color: #a8741f; color: #7a4e12; background: #fff3c4; }
 .rGold .foot { color: #ffe9a8; }
 .rGold .chip { --a: #ffc531; }
