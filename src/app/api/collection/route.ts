@@ -73,9 +73,11 @@ export async function GET() {
 
     const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { role: true, status: true } });
     const isAdmin = me?.role === 'ADMIN' && me.status === 'APPROVED';
-    const previewCards = isAdmin && missing.length
+    // Une carte possédée dans une rareté peut encore manquer dans une autre : elle a aussi son aperçu.
+    const incompleteIds = [...new Set(allVariants.filter(v => !grouped[`${v.cardId}-${v.rarity}`]).map(v => v.cardId))];
+    const previewCards = isAdmin && incompleteIds.length
       ? await prisma.card.findMany({
-          where: { id: { in: missing.map(c => c.id) } },
+          where: { id: { in: incompleteIds } },
           select: {
             id: true, name: true, title: true, type: true, overallScore: true, illustrationUrl: true, iconUrl: true,
             actionDescription: true, actionValue: true, loreAlbum: true, family: true,
@@ -101,6 +103,7 @@ export async function GET() {
       allCards: album,
       missing,
       previews,
+      isAdmin,
       totalInGame: allCards.length,
       secrets: { found: secretCards.filter(c => ownedCardIds.has(c.id)).length, total: secretCards.length },
       allVariants: allVariants.map(v => ({

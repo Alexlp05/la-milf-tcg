@@ -66,6 +66,7 @@
 .search { order: 1; }
 .filterGroup { order: 2; }
 .resetBtn { order: 3; }
+.playerView { order: 3; align-self: flex-start; margin-bottom: 4px; }
 .viewModes { order: 4; }
 .grid { order: 5; }
 
@@ -261,7 +262,7 @@
 .cardItemMissing { opacity: 0.95; }
 .lockedWrap { position: relative; }
 
-/* Carte non obtenue : le dos, et la plaque « inconnu » */
+/* Aperçu admin d'une carte non obtenue : la plaque « Pas encore » */
 .lockedBadge {
   position: absolute;
   left: 50%;
@@ -553,31 +554,6 @@
   font-size: 0.8rem;
   font-weight: 700;
   color: #ff8a80;
-}
-
-/* Carte verrouillée en grand */
-.lockedPreview {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
-.lockedVeil {
-  position: absolute;
-  left: 50%;
-  bottom: 30px;
-  transform: translateX(-50%) rotate(-2deg);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 14px;
-  background: #121318;
-  color: var(--paper);
-  border: 3px solid var(--ink);
-  box-shadow: inset 0 0 0 2px #6b6f84, 3px 4px 0 rgba(0, 0, 0, 0.6);
-  font-family: var(--font-display);
-  white-space: nowrap;
-  --if: var(--paper);
-  --if2: var(--kraft);
 }
 
 .loading {

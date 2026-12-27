@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './collection.module.css';
-import CardFrame, { CardData, CardRarity, CardType, LockedCardFrame } from '@/components/card/CardFrame';
+import CardFrame, { CardData, CardRarity, CardType, MaskedCardFrame } from '@/components/card/CardFrame';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { claimEgg } from '@/components/eggs/EggCelebration';
@@ -27,6 +27,9 @@ interface CardPreview {
   variants: { rarity: CardRarity; illustrationUrl: string | null }[];
 }
 
+/** Un emplacement de l'album = une carte dans une rareté. */
+type Slot = { owned: true; item: CollectionItem } | { owned: false; card: AlbumCard; rarity: CardRarity };
+
 type ViewMode = 'all' | 'owned' | 'missing';
 type CraftCosts = Partial<Record<CardRarity, number | null>>;
 
@@ -34,8 +37,10 @@ const RARITY_ORDER: CardRarity[] = ['COMMUNE', 'RARE', 'ULTRA_RARE', 'SHINY', 'G
 const RARITY_LABELS: Record<CardRarity, string> = { COMMUNE: 'Commune', RARE: 'Rare', ULTRA_RARE: 'Ultra Rare', SHINY: 'Shiny', GOLD: 'Gold' };
 
 /** Atelier : dépense de la poussière pour fabriquer une carte précise dans la rareté voulue. */
-function CraftPanel({ cardId, costs, dust, stock, ownedQty, crafting, error, onCraft }: {
+function CraftPanel({ cardId, only, costs, dust, stock, ownedQty, crafting, error, onCraft }: {
   cardId: string;
+  /** Emplacement masqué : ne propose que sa rareté, sans rien dire des autres versions. */
+  only?: CardRarity;
   costs: CraftCosts;
   dust: number;
   stock: Record<string, number | null>;
@@ -50,7 +55,7 @@ function CraftPanel({ cardId, costs, dust, stock, ownedQty, crafting, error, onC
         <span className={styles.craftTitle}><Icon name="hammer" size={20} /> Atelier</span>
         <span className={styles.craftBalance}>Solde : {dust}✨</span>
       </div>
-      {RARITY_ORDER.map(rarity => {
+      {(only ? [only] : RARITY_ORDER).map(rarity => {
         const key = `${cardId}-${rarity}`;
         if (!(key in stock)) return null; // variante inexistante pour cette carte
         const cost = costs[rarity];
@@ -127,11 +132,13 @@ export default function CollectionPage() {
   const [craftError, setCraftError] = useState<string | null>(null);
   const [lockedCard, setLockedCard] = useState<AlbumCard | null>(null);
   const [previews, setPreviews] = useState<Record<string, CardPreview>>({});
-  const [previewRarity, setPreviewRarity] = useState<CardRarity | null>(null);
+  const [lockedRarity, setLockedRarity] = useState<CardRarity>('COMMUNE');
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [asPlayer, setAsPlayer] = useState(false); // admin : voir l'album masqué, comme un joueur
   const { toast, confirm: confirmAction } = useFeedback();
 
   const applyCollection = (d: any) => {
-    setCollection(d.collection||[]); setAllCards(d.allCards||[]); setMissing(d.missing||[]); setPreviews(d.previews||{});
+    setCollection(d.collection||[]); setAllCards(d.allCards||[]); setMissing(d.missing||[]); setPreviews(d.previews||{}); setIsAdmin(!!d.isAdmin);
     setStats({ totalCards:d.stats?.totalCards||0, uniqueCards:d.stats?.uniqueCards||0, totalInGame:d.totalInGame||0, secretsFound:d.secrets?.found||0, secretsTotal:d.secrets?.total||0 });
     setStock(Object.fromEntries((d.allVariants||[]).map((v:any)=> [`${v.cardId}-${v.rarity}`, v.remaining ?? null])));
     return (d.collection||[]) as CollectionItem[];
@@ -154,7 +161,7 @@ export default function CollectionPage() {
   const handleCraft = async (cardId: string, rarity: CardRarity) => {
     const cost = craftCosts[rarity];
     const ok = await confirmAction({
-      title: `Fabriquer ${cardId} en ${RARITY_LABELS[rarity]} ?`,
+      title: `Fabriquer cette carte en ${RARITY_LABELS[rarity]} ?`,
       message: `Cela coûte ${cost} ✨ de poussière.`,
       confirmLabel: `Fabriquer (${cost} ✨)`,
     });
@@ -176,18 +183,18 @@ export default function CollectionPage() {
   const toggleFamily = (f: string) => setActiveFamilies(prev => prev.includes(f) ? prev.filter(x=>x!==f) : [...prev, f]);
   const clearFilters = () => { setActiveTypes([]); setActiveRarities([]); setActiveFamilies([]); setSearch(''); };
   const families = [...new Set(allCards.map(c => c.family).filter((f): f is string => !!f))].sort((a, b) => a.localeCompare(b, 'fr'));
-  const matchesFilters = (cardType: CardType, rarity: CardRarity | null, family: string | null | undefined) => {
+  const matchesFilters = (cardType: CardType, rarity: CardRarity, family: string | null | undefined) => {
     if (activeTypes.length > 0 && !activeTypes.includes(cardType)) return false;
-    if (activeRarities.length > 0 && rarity && !activeRarities.includes(rarity)) return false;
+    if (activeRarities.length > 0 && !activeRarities.includes(rarity)) return false;
     if (activeFamilies.length > 0 && (!family || !activeFamilies.includes(family))) return false;
     return true;
   };
 
   const progress = stats.totalInGame ? Math.round(((stats.totalInGame - missing.length) / stats.totalInGame) * 100) : 0;
 
-  /** Aperçu d'une carte non possédée dans une rareté donnée (par défaut, la plus courante). Null pour un joueur. */
-  const previewOf = (id: string, wanted: CardRarity | null = null) => {
-    const p = previews[id];
+  /** Aperçu d'une carte manquante dans une rareté donnée. Null pour un joueur : il ne voit que l'emplacement masqué. */
+  const previewOf = (id: string, wanted: CardRarity) => {
+    const p = asPlayer ? null : previews[id];
     if (!p) return null;
     const variants = [...p.variants].sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity));
     const variant = variants.find(v => v.rarity === wanted) ?? variants[0];
@@ -200,26 +207,29 @@ export default function CollectionPage() {
   const matchesSearch = (text: string) => !search || text.toLowerCase().includes(search.toLowerCase());
   const searchText = (c: AlbumCard) => {
     const owned = ownedOf(c.id);
-    const known = owned?.card ?? previews[c.id]?.card;
+    const known = owned?.card ?? (asPlayer ? null : previews[c.id]?.card);
     return known ? `${known.name} ${known.title} ${c.id}` : c.id;
   };
 
-  const lockedPreview = lockedCard ? previewOf(lockedCard.id, previewRarity) : null;
+  const lockedPreview = lockedCard ? previewOf(lockedCard.id, lockedRarity) : null;
 
-  let display: any[] = [];
-  if (viewMode==='owned') display = collection.filter(item=>{
-    if(!matchesSearch(`${item.card.name} ${item.card.title} ${item.card.id} ${item.rarity}`)) return false;
-    return matchesFilters(item.card.type, item.rarity, item.card.family);
-  }).map(item=>({type:'owned', item}));
-  else if (viewMode==='missing') {
-    display = missing.filter(c=> matchesSearch(searchText(c)) && matchesFilters(c.type, null, c.family))
-      .map(c=>({type:'missingCard', card: c}));
-  } else {
-    display = allCards.filter(c=> matchesSearch(searchText(c)) && matchesFilters(c.type, null, c.family)).map(c=>{
-      const owned = ownedOf(c.id);
-      return owned ? {type:'owned', item:owned} : {type:'missingCard', card: c};
-    });
-  }
+  // Album déplié : chaque rareté de chaque carte a son emplacement, rempli ou masqué.
+  const slots: Slot[] = allCards.flatMap(card => RARITY_ORDER.flatMap((rarity): Slot[] => {
+    const item = collection.find(c => c.card.id === card.id && c.rarity === rarity);
+    if (item) return [{ owned: true, item }];
+    return `${card.id}-${rarity}` in stock ? [{ owned: false, card, rarity }] : [];
+  }));
+  const missingSlots = slots.filter(s => !s.owned);
+  const ownedSlots = slots.filter(s => s.owned);
+  const missingByRarity = RARITY_ORDER
+    .map(r => ({ rarity: r, count: missingSlots.filter(s => !s.owned && s.rarity === r).length }))
+    .filter(x => x.count > 0);
+
+  const display = (viewMode === 'owned' ? ownedSlots : viewMode === 'missing' ? missingSlots : slots).filter(s => s.owned
+    ? matchesSearch(`${s.item.card.name} ${s.item.card.title} ${s.item.card.id} ${s.item.rarity}`) && matchesFilters(s.item.card.type, s.item.rarity, s.item.card.family)
+    : matchesSearch(searchText(s.card)) && matchesFilters(s.card.type, s.rarity, s.card.family));
+
+  const openLocked = (card: AlbumCard, rarity: CardRarity) => { setCraftError(null); setLockedRarity(rarity); setLockedCard(card); };
 
   const handleDust = async (item: CollectionItem) => {
     const ok = await confirmAction({
@@ -253,23 +263,29 @@ export default function CollectionPage() {
       <div className={styles.content}>
         <div className={styles.progressPanel}>
           <div className={styles.progressHead}>
-            <strong className="tape">{stats.totalInGame - missing.length} / {stats.totalInGame} fichés</strong><span className={styles.muted}>{stats.totalCards} exemplaires{stats.secretsTotal > 0 && ` · ${stats.secretsFound}/${stats.secretsTotal} secrète${stats.secretsTotal > 1 ? 's' : ''}`}</span>
+            <strong className="tape">{stats.totalInGame - missing.length} / {stats.totalInGame} fichés</strong><span className={styles.muted}>{ownedSlots.length}/{slots.length} versions{stats.secretsTotal > 0 && ` · ${stats.secretsFound}/${stats.secretsTotal} secrète${stats.secretsTotal > 1 ? 's' : ''}`}</span>
           </div>
           <div className={styles.progressTrack}>
             <div className={styles.progressFill} style={{ width: `${progress}%` }} />
           </div>
           <div className={styles.progressNote}>
-            {missing.length>0 ? <>Manquent : <strong>{missing.map(m=>m.id).join(', ')}</strong></> : <>Full set : toute la bande est fichée !</>}
+            {missingSlots.length>0 ? <>Il te manque : <strong>{missingByRarity.map(m=>`${m.count} ${RARITY_LABELS[m.rarity]}`).join(' · ')}</strong></> : <>Full set : toute la bande est fichée !</>}
           </div>
         </div>
 
         <div className={styles.viewModes}>
           {(['all','owned','missing'] as ViewMode[]).map(m=>(
             <button key={m} onClick={()=>setViewMode(m)} className={`${styles.filterBtn} ${styles.viewModeBtn} ${viewMode===m?styles.active:''}`}>
-              {m==='all' ? `Album (${stats.totalInGame})` : m==='owned' ? `Possédées (${stats.totalInGame - missing.length})` : `Manquantes (${missing.length})`}
+              {m==='all' ? `Album (${slots.length})` : m==='owned' ? `Possédées (${ownedSlots.length})` : `Manquantes (${missingSlots.length})`}
             </button>
           ))}
         </div>
+
+        {isAdmin && (
+          <button className={`${styles.filterBtn} ${styles.playerView} ${asPlayer?styles.active:''}`} onClick={()=>{ closeModals(); setAsPlayer(v=>!v); }} aria-pressed={asPlayer}>
+            <Icon name="lock" size={16} /> Vue joueur {asPlayer?'✓':''}
+          </button>
+        )}
 
         <input className={styles.search} placeholder="Rechercher nom, titre, card_00x..." value={search} onChange={e=>setSearch(e.target.value)} aria-label="Rechercher une carte" />
 
@@ -323,37 +339,34 @@ export default function CollectionPage() {
         )}
 
         <div className={styles.grid}>
-          {display.length===0 ? <div className={styles.emptyState}><p>Aucune carte.</p></div> : display.map((entry:any)=>{
-            if(entry.type==='missingCard'){
-              const c=entry.card as AlbumCard;
-              const preview = previewOf(c.id);
+          {display.length===0 ? <div className={styles.emptyState}><p>Aucune carte.</p></div> : display.map(slot=>{
+            if(!slot.owned){
+              const { card: c, rarity } = slot;
+              const key = `${c.id}-${rarity}`;
+              const chip = <span className={`rarity-chip rarity-chip-sm rarity-${rarity}`}>{RARITY_LABELS[rarity]}</span>;
+              const preview = previewOf(c.id, rarity);
               if (preview) return (
-                <div key={`missCard-${c.id}`} className={`${styles.cardItem} ${styles.cardItemMissing}`} onClick={()=>{ setCraftError(null); setPreviewRarity(null); setLockedCard(c); }}>
+                <div key={key} className={`${styles.cardItem} ${styles.cardItemMissing}`} onClick={()=>openLocked(c, rarity)}>
                   <div className={styles.lockedWrap}>
                     <CardFrame card={preview.card} rarity={preview.rarity} size="small" isFlipped revealPhase="DONE" />
                     <div className={styles.lockedBadge}><Icon name="lock" size={14} /><span>Pas encore</span></div>
                   </div>
-                  <div className={styles.caption}><div className={styles.captionName}>{preview.card.name}</div><div className={styles.captionMeta}>{[c.id, preview.card.title].filter(Boolean).join(' • ')}</div></div>
+                  <div className={styles.caption}><div className={styles.captionName}>{preview.card.name} {chip}</div><div className={styles.captionMeta}>{[c.id, preview.card.title].filter(Boolean).join(' • ')}</div></div>
                 </div>
               );
               return (
-                <div key={`missCard-${c.id}`} className={`${styles.cardItem} ${styles.cardItemMissing}`} onClick={()=>{ setCraftError(null); setLockedCard(c); }}>
-                  <div className={styles.lockedWrap}>
-                    <LockedCardFrame size="small" bare />
-                    <div className={styles.lockedBadge}>
-                      <Icon name="lock" size={14} /><span>{c.id}</span>
-                    </div>
-                  </div>
-                  <div className={styles.caption}><div className={styles.captionMissing}>???</div><div className={styles.captionMeta}>{c.id}</div></div>
+                <div key={key} className={styles.cardItem} onClick={()=>openLocked(c, rarity)}>
+                  <MaskedCardFrame rarity={rarity} type={c.type} size="small" />
+                  <div className={styles.caption}><div className={styles.captionName}><span className={styles.captionMissing}>???</span> {chip}</div></div>
                 </div>
               );
             } else {
-              const item=entry.item as any;
+              const { item } = slot;
               return (
                 <div key={item.instances[0]} className={styles.cardItem} onClick={()=>setSelectedCard(item)}>
                   {item.quantity>1 && <div className={styles.quantityBadge}>x{item.quantity}</div>}
                   <CardFrame card={item.card} rarity={item.rarity} mintNumber={item.mintNumber??undefined} maxMint={item.maxMint??undefined} size="small" isFlipped revealPhase="DONE" />
-                  <div className={styles.caption}><div className={styles.captionName}>{item.card.name} <span className={`rarity-chip rarity-chip-sm rarity-${item.rarity}`}>{RARITY_LABELS[item.rarity as CardRarity]}</span></div><div className={styles.captionMeta}>{[item.card.id, item.card.title].filter(Boolean).join(' • ')}</div></div>
+                  <div className={styles.caption}><div className={styles.captionName}>{item.card.name} <span className={`rarity-chip rarity-chip-sm rarity-${item.rarity}`}>{RARITY_LABELS[item.rarity]}</span></div><div className={styles.captionMeta}>{[item.card.id, item.card.title].filter(Boolean).join(' • ')}</div></div>
                 </div>
               );
             }
@@ -372,7 +385,7 @@ export default function CollectionPage() {
               <p className={styles.infoSubtitle}>{[lockedPreview.card.title, lockedCard.id].filter(Boolean).join(' — ')}{lockedCard.family ? ` · ${lockedCard.family}` : ''}</p>
               <div className={styles.filters} role="group" aria-label="Rareté affichée">
                 {lockedPreview.rarities.map(r => (
-                  <button key={r} className={`${styles.filterBtn} ${styles.rarityFilter} rarity-${r} ${r===lockedPreview.rarity?styles.rarityOn:''}`} onClick={()=>setPreviewRarity(r)} aria-pressed={r===lockedPreview.rarity}>
+                  <button key={r} className={`${styles.filterBtn} ${styles.rarityFilter} rarity-${r} ${r===lockedPreview.rarity?styles.rarityOn:''}`} onClick={()=>setLockedRarity(r)} aria-pressed={r===lockedPreview.rarity}>
                     <span className="rarity-dot" /> {RARITY_LABELS[r]}
                   </button>
                 ))}
@@ -390,16 +403,13 @@ export default function CollectionPage() {
           <div className={styles.modalContent} onClick={e=>e.stopPropagation()}>
             <button className={styles.closeBtn} onClick={closeModals} aria-label="Fermer"><Icon name="close" size={18} /></button>
             <div className={styles.modalCardSide}>
-              <div className={styles.lockedPreview}>
-                <LockedCardFrame size="large" bare />
-                <div className={styles.lockedVeil}><Icon name="lock" size={22} /><span>{lockedCard.id}</span></div>
-              </div>
+              <MaskedCardFrame rarity={lockedRarity} type={lockedCard.type} size="large" />
             </div>
             <div className={styles.modalInfoSide}>
-              <span className={styles.infoRarity}>Carte verrouillée{lockedCard.family ? ` · ${lockedCard.family}` : ''}</span>
+              <span className={styles.infoRarity}>{RARITY_LABELS[lockedRarity]} · pas encore obtenue</span>
               <h2 className={styles.infoTitle}>???</h2>
               <p className={styles.infoSubtitle}>Tire-la dans un booster… ou fabrique-la avec ta poussière. Elle ne sera révélée qu’une fois obtenue.</p>
-              <CraftPanel cardId={lockedCard.id} costs={craftCosts} dust={dust} stock={stock} ownedQty={ownedQty} crafting={crafting} error={craftError} onCraft={handleCraft} />
+              <CraftPanel cardId={lockedCard.id} only={lockedRarity} costs={craftCosts} dust={dust} stock={stock} ownedQty={ownedQty} crafting={crafting} error={craftError} onCraft={handleCraft} />
             </div>
           </div>
         </div>

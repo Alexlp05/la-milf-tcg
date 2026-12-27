@@ -526,6 +526,32 @@
 .rGold .artFoil { --fo: 0.35; }
 
 /* ==========================================
+   CARTE MASQUÉE (emplacement vide de l'album)
+   Le cadre de la rareté reste visible, le contenu est caviardé.
+   Immobile : l'album peut en afficher plus d'une centaine d'un coup.
+   ========================================== */
+.maskArt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #30344a, #181a26 72%);
+}
+.maskArt svg { width: 150px; fill: #08090d; }
+.maskArt text { font-family: var(--font-display); fill: #6b7090; }
+.fullArt .maskArt { align-items: center; padding-bottom: 96px; }
+.fullArt .maskArt svg { width: 190px; }
+.rGold .maskArt { background: radial-gradient(circle at 50% 35%, #6a4a14, #1d1405 74%); }
+.rGold .maskArt text { fill: #d9a437; }
+.redacted { display: grid; gap: 4px; padding: 4px 0 3px; }
+.redacted s { height: 9px; border-radius: 1px; background: #0b0c10; }
+.redacted s:nth-child(2) { width: 88%; }
+.redacted s:nth-child(3) { width: 56%; }
+.fullArt .redacted s { background: rgba(255, 255, 255, 0.2); }
+.masked .artFoil { --fo: 0.22; }
+
+/* ==========================================
    MOUVEMENT
    Au repos, la carte bouge seule ; sous le pointeur (.live), elle suit le geste.
    En petit (grilles), seules les Ultra rares, Shiny et Gold font courir leur reflet.
@@ -536,6 +562,8 @@
 .cardSmall.rGold { animation: idleLight 7s ease-in-out infinite; animation-delay: var(--d, 0s); }
 .cardSmall .tilt { transform: none; }
 .cardWrapper.live { animation: none; }
+.cardWrapper.masked.masked,
+.masked .ring { animation: none; }
 
 @keyframes idle {
   0%, 100% { --mx: 18%; --my: 22%; --rx: 7deg; --ry: -11deg; }

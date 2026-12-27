@@ -113,6 +113,55 @@ function MugshotPlaceholder() {
   );
 }
 
+/**
+ * Emplacement vide de l'album : le cadre et les effets de la rareté, mais un dossier caviardé.
+ * Comme LockedCardFrame, ne reçoit ni nom, ni illustration, ni texte : rien à espionner dans la page.
+ */
+export function MaskedCardFrame({ rarity, type, size = 'normal' }: { rarity: CardRarity; type: CardType; size?: CardSize }) {
+  const fullArt = FULL_ART.includes(rarity);
+  return (
+    <div
+      className={[styles.cardWrapper, RARITY_CLASS[rarity] ?? styles.rCommune, sizeClass(size), styles.cardFlipped, styles.masked].filter(Boolean).join(' ')}
+      role="img"
+      aria-label={`Carte manquante, ${RARITY_LABELS[rarity]}`}
+    >
+      <div className={styles.scaler}>
+        <div className={styles.cardInner}>
+          <div className={styles.cardFront}>
+            <div className={styles.tilt}>
+              {rarity === 'SHINY' && <><i className={`${styles.ring} ${styles.ringBlur}`} /><i className={styles.ring} /></>}
+              <div className={`${styles.tcg} ${fullArt ? styles.fullArt : ''}`}>
+                <div className={styles.artbox}>
+                  <div className={styles.maskArt}>
+                    <svg viewBox="0 0 70 80" aria-hidden="true" focusable="false">
+                      {type === 'PERSONNAGE' && <><circle cx="35" cy="26" r="17" /><path d="M4 80c0-20 14-32 31-32s31 12 31 32Z" /></>}
+                      <text x="35" y={type === 'PERSONNAGE' ? 35 : 62} fontSize={type === 'PERSONNAGE' ? 26 : 64} textAnchor="middle">?</text>
+                    </svg>
+                  </div>
+                  <div className={styles.artFoil} />
+                  {rarity === 'SHINY' && <div className={`${styles.sticker} ${styles.stickerShiny}`}>SHINY</div>}
+                  {rarity === 'GOLD' && <div className={`${styles.sticker} ${styles.stickerGold}`}>OR</div>}
+                </div>
+                <div className={styles.placard}><b>???</b><span>Identité inconnue</span></div>
+                <div className={styles.file}>
+                  <small>FAITS REPROCHÉS</small>
+                  <div className={styles.redacted}><s /><s /><s /></div>
+                </div>
+                <div className={styles.foot}>
+                  <span>{TYPE_LABELS[type] ?? type}</span>
+                  <span className={styles.chip}>{RARITY_LABELS[rarity]}</span>
+                </div>
+              </div>
+              <div className={styles.foil} />
+              <div className={styles.glare} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CardFrame({
   card,
   rarity,
