@@ -380,6 +380,7 @@
   position: relative;
   z-index: 2;
   margin-top: 0;
+  padding: 6px 4px 3px 6px;
   color: #e4deed;
   text-shadow: 0 1px 2px #000;
 }
@@ -413,7 +414,6 @@
 
 /* Le reflet se concentre là où tombe la lumière : l'illustration reste lisible */
 .artFoil,
-.rShiny .foil,
 .rGold .foil {
   -webkit-mask: radial-gradient(farthest-corner circle at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.6) 28%, rgba(0, 0, 0, 0.1) 70%);
   mask: radial-gradient(farthest-corner circle at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.6) 28%, rgba(0, 0, 0, 0.1) 70%);
@@ -435,19 +435,18 @@
   opacity: var(--gl, 0.6);
 }
 
-/* Néon arc-en-ciel qui tourne autour de la Shiny */
+/* Contour de la Shiny : large tranche de chrome irisé, dont les couleurs glissent avec la lumière */
 .ring {
   position: absolute;
-  inset: -4px;
-  border-radius: 17px;
+  inset: -5px;
+  border-radius: 18px;
   z-index: -1;
-  background: conic-gradient(from var(--ang), #ff3d8b, #ffb340, #fff35c, #4dff9a, #33e1ff, #7a6bff, #ff3d8b);
-  animation: ang 3s linear infinite;
+  background: var(--prism) var(--mx) var(--my) / 300% 300%;
 }
 .ringBlur {
-  inset: -6px;
-  filter: blur(14px);
-  opacity: 0.9;
+  inset: -7px;
+  filter: blur(12px) saturate(1.5);
+  opacity: 0.75;
 }
 
 /* ==========================================
@@ -490,20 +489,31 @@
 .cardSmall.rUltra .artFoil,
 .masked.rUltra .artFoil { display: none; }
 
-/* Ultra rare : néon violet éclatant, cadre arc-en-ciel */
-.rUltra .tcg { --aura: #c99bff; --auraf: rgba(155, 92, 255, 0.55); }
+/* Ultra rare : cadre sombre cerclé d'un tube néon, une seule couleur, le violet */
+.rUltra .tcg {
+  box-shadow: 0 0 0 1.5px #f6ecff, 0 0 0 4px #9b5cff, 0 0 14px 5px rgba(155, 92, 255, 0.9), 0 0 46px 10px rgba(123, 44, 255, 0.55), 6px 8px 0 4px var(--ink);
+}
 .rUltra .chip { --a: #b98cff; }
 .rUltra .artImg { filter: saturate(1.18) contrast(1.06); }
-/* Néon violet qui tourne et respire derrière la carte */
+.rUltra .foil {
+  --fo: 0.9;
+  background-image: repeating-linear-gradient(115deg, #2a0f5c 0%, #7b2cff 5%, #d9b8ff 8%, #7b2cff 11%, #2a0f5c 16%);
+  background-size: 300% 300%;
+  background-position: var(--mx) var(--my);
+  background-blend-mode: normal;
+  mix-blend-mode: screen;
+  filter: none;
+}
+/* Le courant : un éclair blanc fait le tour du tube, le halo respire */
 .rUltra .tilt::before {
   content: '';
   position: absolute;
-  inset: -7px;
+  inset: -8px;
   z-index: -1;
-  border-radius: 20px;
-  background: conic-gradient(from var(--ang), #6a2bff, #d84dff, #ff4fa3, #6a2bff 45%, #37b6ff 60%, #b98cff 80%, #6a2bff);
-  filter: blur(11px);
-  opacity: 0.8;
+  border-radius: 21px;
+  background: conic-gradient(from var(--ang), #7b2cff 0 72%, #c99bff 84%, #ffffff 92%, #7b2cff);
+  filter: blur(9px);
+  opacity: 0.85;
 }
 /* Rayon de lumière qui balaie l'illustration */
 .rUltra .artFoil {
@@ -532,13 +542,51 @@
   mask: linear-gradient(#000 45%, rgba(0, 0, 0, 0.25) 70%);
 }
 
-/* Shiny : toute la carte en prisme, paillettes, néon arc-en-ciel */
-.rShiny { --gl: 0.7; }
-.rShiny .tcg { box-shadow: 6px 8px 0 var(--ink); }
-.rShiny .foil { --fo: 0.5; }
-.rShiny .glit { --go: 0.7; }
-.rShiny .artFoil { --fo: 0.45; }
-.rShiny .chip { --a: #ff3d8b; }
+/* Shiny : tranche de chrome irisé et illustration sous un prisme à facettes.
+   Ni néon ni étincelles : les couleurs changent quand la carte bouge. */
+.rShiny { --gl: 0.5; }
+.rShiny .tcg {
+  border-color: #fff;
+  background: var(--prism) var(--my) var(--mx) / 300% 300%;
+  box-shadow: 6px 8px 0 5px var(--ink);
+}
+.rShiny .foil,
+.rShiny .glit { display: none; }
+.rShiny .artFoil {
+  --fo: 0.88;
+  background: none;
+  mix-blend-mode: color-dodge;
+  filter: none;
+  /* Les facettes s'allument dans une bande de lumière qui traverse la carte (les couleurs de l'image restent nettes
+     autour) et s'effacent au centre haut, là où se trouvent les visages. */
+  --shine: linear-gradient(115deg, rgba(0, 0, 0, 0.26) 34%, #000 47%, #000 53%, rgba(0, 0, 0, 0.26) 66%) var(--mx) var(--my) / 300% 300%;
+  --face: radial-gradient(ellipse 52% 36% at 50% 34%, rgba(0, 0, 0, 0.3) 45%, #000 100%);
+  -webkit-mask: var(--shine), var(--face);
+  -webkit-mask-composite: source-in;
+  mask: var(--shine), var(--face);
+  mask-composite: intersect;
+}
+.rShiny .artFoil::before,
+.rShiny .artFoil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--rainbow) var(--mx) var(--my) / 300% 300%;
+  -webkit-mask: var(--facets-a) 0 0 / 168px;
+  mask: var(--facets-a) 0 0 / 168px;
+}
+.rShiny .artFoil::after {
+  background-position: var(--my) calc(100% - var(--mx));
+  -webkit-mask-image: var(--facets-b);
+  mask-image: var(--facets-b);
+}
+.rShiny .chip {
+  background: var(--prism) var(--mx) var(--my) / 300% 300%;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1.5px #fff;
+  color: var(--ink);
+  text-shadow: none;
+}
 
 /* Gold : feuille d'or gravée et holographique */
 .rGold { --gl: 0.65; }
@@ -589,6 +637,7 @@
 .redacted s:nth-child(3) { width: 56%; }
 .fullArt .redacted s { background: rgba(255, 255, 255, 0.2); }
 .masked .artFoil { --fo: 0.22; }
+.masked.rShiny .artFoil { --fo: 0.55; }
 
 /* ==========================================
    MOUVEMENT
@@ -601,8 +650,7 @@
 .cardSmall.rGold { animation: idleLight 7s ease-in-out infinite; animation-delay: var(--d, 0s); }
 .cardSmall .tilt { transform: none; }
 .cardWrapper.live { animation: none; }
-.cardWrapper.masked.masked,
-.masked .ring { animation: none; }
+.cardWrapper.masked.masked { animation: none; }
 
 @keyframes idle {
   0%, 100% { --mx: 18%; --my: 22%; --rx: 7deg; --ry: -11deg; }
@@ -709,7 +757,6 @@
   .cardSmall.rUltra,
   .cardSmall.rShiny,
   .cardSmall.rGold,
-  .ring,
   .interactive.rUltra .artImg,
   .interactive.rUltra .artFoil,
   .interactive.rUltra .glit,
