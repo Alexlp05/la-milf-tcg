@@ -19,8 +19,8 @@ button.dcard:disabled { cursor: default; }
 
 .rar_COMMUNE { --rar: var(--rarity-commune); }
 .rar_RARE { --rar: var(--rarity-rare); --glow: rgba(74, 168, 255, 0.55); }
-.rar_ULTRA_RARE { --rar: var(--rarity-ultra-rare); --glow: rgba(155, 92, 255, 0.65); }
-.rar_SHINY { --rar: var(--rarity-shiny-solid); --glow: rgba(255, 61, 139, 0.6); }
+.rar_ULTRA_RARE { --rar: var(--rarity-ultra-rare); --glow: rgba(255, 61, 139, 0.65); }
+.rar_SHINY { --rar: var(--rarity-shiny-solid); --glow: rgba(216, 246, 255, 0.6); }
 .rar_GOLD { --rar: var(--rarity-gold-solid); --glow: rgba(255, 197, 49, 0.7); }
 
 .dcardArt {

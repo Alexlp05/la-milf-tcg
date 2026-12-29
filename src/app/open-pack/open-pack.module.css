@@ -327,7 +327,7 @@
 .bgCOMMUNE::before { background: linear-gradient(180deg, rgba(201, 194, 210, 0.22), transparent 75%); }
 .bgRARE::before { background: linear-gradient(180deg, rgba(74, 168, 255, 0.4), rgba(74, 168, 255, 0.08) 60%, transparent 80%); }
 .bgULTRA_RARE::before {
-  background: linear-gradient(180deg, rgba(185, 140, 255, 0.5), rgba(155, 92, 255, 0.12) 60%, transparent 85%);
+  background: linear-gradient(180deg, rgba(255, 106, 166, 0.5), rgba(255, 61, 139, 0.12) 60%, transparent 85%);
   animation: bgPulse 2.4s ease-in-out infinite;
 }
 .bgSHINY::before {

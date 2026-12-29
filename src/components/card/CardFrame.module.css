@@ -489,15 +489,15 @@
 .cardSmall.rUltra .artFoil,
 .masked.rUltra .artFoil { display: none; }
 
-/* Ultra rare : cadre sombre cerclé d'un tube néon, une seule couleur, le violet */
+/* Ultra rare : cadre sombre cerclé d'un tube néon, une seule couleur, le rose de l'app */
 .rUltra .tcg {
-  box-shadow: 0 0 0 1.5px #f6ecff, 0 0 0 4px #9b5cff, 0 0 14px 5px rgba(155, 92, 255, 0.9), 0 0 46px 10px rgba(123, 44, 255, 0.55), 6px 8px 0 4px var(--ink);
+  box-shadow: 0 0 0 1.5px #ffeaf3, 0 0 0 4px var(--neon-pink), 0 0 14px 5px rgba(255, 61, 139, 0.85), 0 0 46px 10px rgba(255, 30, 120, 0.45), 6px 8px 0 4px var(--ink);
 }
-.rUltra .chip { --a: #b98cff; }
+.rUltra .chip { --a: var(--neon-pink); }
 .rUltra .artImg { filter: saturate(1.18) contrast(1.06); }
 .rUltra .foil {
   --fo: 0.9;
-  background-image: repeating-linear-gradient(115deg, #2a0f5c 0%, #7b2cff 5%, #d9b8ff 8%, #7b2cff 11%, #2a0f5c 16%);
+  background-image: repeating-linear-gradient(115deg, #4d0b28 0%, #e0246f 5%, #ffc2da 8%, #e0246f 11%, #4d0b28 16%);
   background-size: 300% 300%;
   background-position: var(--mx) var(--my);
   background-blend-mode: normal;
@@ -511,7 +511,7 @@
   inset: -8px;
   z-index: -1;
   border-radius: 21px;
-  background: conic-gradient(from var(--ang), #7b2cff 0 72%, #c99bff 84%, #ffffff 92%, #7b2cff);
+  background: conic-gradient(from var(--ang), #ff1e78 0 72%, #ff9cc4 84%, #ffffff 92%, #ff1e78);
   filter: blur(9px);
   opacity: 0.85;
 }
@@ -520,19 +520,19 @@
   --fo: 0.75;
   -webkit-mask: none;
   mask: none;
-  background-image: linear-gradient(108deg, transparent 40%, rgba(185, 110, 255, 0.35) 45%, rgba(255, 236, 255, 0.75) 50%, rgba(255, 110, 200, 0.35) 55%, transparent 60%);
+  background-image: linear-gradient(108deg, transparent 40%, rgba(255, 90, 160, 0.35) 45%, rgba(255, 238, 246, 0.75) 50%, rgba(255, 90, 160, 0.35) 55%, transparent 60%);
   background-size: 320% 100%;
   background-position: 120% 0;
   background-blend-mode: normal;
   mix-blend-mode: screen;
   filter: none;
 }
-/* Braises violettes et dorées qui montent */
+/* Braises roses et dorées qui montent */
 .rUltra .glit {
   --go: 0.85;
   background-image:
     radial-gradient(circle at 22% 30%, #ffe3a6 0 1px, rgba(255, 170, 80, 0.4) 1.8px, transparent 3px),
-    radial-gradient(circle at 74% 66%, #f3dcff 0 1.2px, rgba(190, 100, 255, 0.5) 2.4px, transparent 4px),
+    radial-gradient(circle at 74% 66%, #ffdcea 0 1.2px, rgba(255, 80, 155, 0.5) 2.4px, transparent 4px),
     radial-gradient(circle at 48% 84%, #ffd0ee 0 0.8px, rgba(255, 90, 180, 0.4) 1.6px, transparent 2.6px);
   background-size: 92px 130px, 136px 196px, 70px 98px;
   background-position: 0 0, 0 0, 0 0;

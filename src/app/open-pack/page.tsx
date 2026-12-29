@@ -35,8 +35,8 @@ type PackState = 'SELECTING' | 'TEARING' | 'PILE' | 'FINISHED';
 const REVEAL: Record<CardRarity, { title: string; neon: string }> = {
   COMMUNE: { title: 'Suspect identifié', neon: '#c9c2d2' },
   RARE: { title: 'Suspect fiché', neon: '#4aa8ff' },
-  ULTRA_RARE: { title: 'Gros poisson', neon: '#b98cff' },
-  SHINY: { title: 'Avis de recherche', neon: '#ff3d8b' },
+  ULTRA_RARE: { title: 'Gros poisson', neon: '#ff3d8b' },
+  SHINY: { title: 'Avis de recherche', neon: '#d8f6ff' },
   GOLD: { title: 'Exemplaire en or', neon: '#ffc531' },
 };
 const BAG_TONE: Record<BoosterPack['packType'], BagTone> = { STANDARD: 'standard', PREMIUM: 'premium', WELCOME: 'welcome' };

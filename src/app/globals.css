@@ -101,10 +101,10 @@
   --rarity-commune: #9a93a0;
   --rarity-peu-commune: #4a9e6b;
   --rarity-rare: #4aa8ff;
-  --rarity-ultra-rare: #9b5cff;
-  --rarity-ultra-rare-neon: #b98cff;
-  --rarity-shiny: linear-gradient(115deg, #ff3d8b 0%, #ffb340 20%, #fff35c 38%, #4dff9a 56%, #33e1ff 74%, #7a6bff 100%);
-  --rarity-shiny-solid: #ff3d8b;
+  --rarity-ultra-rare: #ff3d8b;
+  --rarity-ultra-rare-neon: #ff6aa6;
+  --rarity-shiny: linear-gradient(115deg, #ffffff 0%, #ffb8dc 20%, #fff3a8 38%, #b4ffd9 56%, #a9ecff 74%, #cfc2ff 100%);
+  --rarity-shiny-solid: #d8f6ff;
   --rarity-shiny-ink: #0b0c10;
   --rarity-gold: linear-gradient(135deg, #7a4e12 0%, #f6d27a 28%, #a8741f 50%, #ffe9a8 72%, #8a5a12 100%);
   --rarity-gold-solid: #ffc531;
@@ -115,15 +115,15 @@
   --rarity-commune-ink: #d6d0dc;
   --rarity-rare-tint: rgba(74, 168, 255, 0.16);
   --rarity-rare-ink: #9fd0ff;
-  --rarity-ultra-rare-tint: rgba(155, 92, 255, 0.18);
-  --rarity-ultra-rare-ink: #d2bcff;
+  --rarity-ultra-rare-tint: rgba(255, 61, 139, 0.18);
+  --rarity-ultra-rare-ink: #ffb3d1;
 
   /* --- Halo néon par rareté --- */
   --glow-commune: 0 0 0 transparent;
   --glow-peu-commune: 0 0 10px rgba(74, 158, 107, 0.5);
   --glow-rare: 0 0 10px rgba(74, 168, 255, 0.65);
-  --glow-ultra-rare: 0 0 14px rgba(155, 92, 255, 0.75);
-  --glow-shiny: 0 0 12px rgba(255, 61, 139, 0.65), 0 0 26px rgba(51, 225, 255, 0.35);
+  --glow-ultra-rare: 0 0 14px rgba(255, 61, 139, 0.75);
+  --glow-shiny: 0 0 12px rgba(216, 246, 255, 0.7), 0 0 26px rgba(207, 194, 255, 0.4);
   --glow-gold: 0 0 14px rgba(255, 197, 49, 0.75), 0 0 32px rgba(255, 197, 49, 0.3);
 
   /* --- Typographie --- */
@@ -527,7 +527,7 @@ h3 { font-size: clamp(1.05rem, 3vw, 1.35rem); }
    ========================================== */
 .rarity-COMMUNE { --r-bg: var(--rarity-commune); --r-solid: var(--rarity-commune); --r-ink: var(--ink); --r-glow2: var(--rarity-commune); }
 .rarity-RARE { --r-bg: var(--rarity-rare); --r-solid: var(--rarity-rare); --r-ink: var(--ink); --r-glow2: var(--rarity-rare); }
-.rarity-ULTRA_RARE { --r-bg: var(--rarity-ultra-rare); --r-solid: var(--rarity-ultra-rare-neon); --r-ink: #fff; --r-glow2: var(--rarity-ultra-rare); }
+.rarity-ULTRA_RARE { --r-bg: var(--rarity-ultra-rare); --r-solid: var(--rarity-ultra-rare-neon); --r-ink: var(--ink); --r-glow2: var(--rarity-ultra-rare); }
 .rarity-SHINY { --r-bg: var(--rarity-shiny); --r-solid: var(--rarity-shiny-solid); --r-ink: var(--rarity-shiny-ink); --r-glow2: var(--neon-cyan); }
 .rarity-GOLD { --r-bg: var(--rarity-gold); --r-solid: var(--rarity-gold-solid); --r-ink: var(--rarity-gold-ink); --r-glow2: var(--rarity-gold-solid); }
 

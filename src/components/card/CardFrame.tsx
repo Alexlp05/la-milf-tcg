@@ -39,7 +39,7 @@ export interface CardFrameProps {
  * La carte est une fiche signalétique de commissariat (DA « Le Casier »), dessinée à 280×392 px
  * puis mise à l'échelle pour les tailles small et large.
  * Raretés : Commune mate · Rare néon bleu et reflet argenté sur le cadre · Ultra rare cadre sombre
- * et tube néon violet, l'image vit · Shiny tranche de chrome irisé et prisme à facettes · Gold feuille d'or gravée.
+ * et tube néon rose, l'image vit · Shiny tranche de chrome irisé et prisme à facettes · Gold feuille d'or gravée.
  * À partir de l'Ultra rare, l'illustration occupe toute la carte et la fiche se pose par-dessus.
  */
 
