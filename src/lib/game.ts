@@ -17,8 +17,9 @@ export { DEFAULT_DUST_VALUES, DEFAULT_CRAFT_COSTS, DEFAULT_PITY_THRESHOLD } from
 
 export const HIT_RARITIES: Rarity[] = ['ULTRA_RARE', 'SHINY', 'GOLD'];
 
-export async function getConfig<T>(key: string, fallback: T): Promise<T> {
-  const row = await prisma.gameConfig.findUnique({ where: { key } });
+/** Dans une transaction, passer `tx` : sinon la lecture attend une deuxième connexion pendant que la première est bloquée. */
+export async function getConfig<T>(key: string, fallback: T, db: Tx = prisma): Promise<T> {
+  const row = await db.gameConfig.findUnique({ where: { key } });
   if (!row) return fallback;
   try { return JSON.parse(row.value) as T; } catch { return fallback; }
 }
@@ -142,17 +143,30 @@ export async function releaseOwnedCardsToStock(tx: Tx, ownerId: string): Promise
   return released;
 }
 
+/** Conflit d'écriture (40001) ou interblocage (40P01) : Postgres a tout annulé, on peut rejouer sans risque. */
+function isWriteConflict(e: unknown): boolean {
+  if (e instanceof Prisma.PrismaClientKnownRequestError) return e.code === 'P2034';
+  return e instanceof Prisma.PrismaClientUnknownRequestError && /40P01|40001|deadlock detected/i.test(e.message);
+}
+
+/** Base saturée : aucune connexion libre (P2024) ou transaction trop longue à démarrer ou à finir (P2028). Rien n'a été écrit. */
+function isOverloaded(e: unknown): boolean {
+  return e instanceof Prisma.PrismaClientKnownRequestError && (e.code === 'P2024' || e.code === 'P2028');
+}
+
 /**
  * Exécute une transaction en la rejouant si Postgres détecte un conflit d'écriture ou un interblocage
  * (deux ouvertures simultanées qui verrouillent les mêmes cartes).
+ * Une base saturée (P2028) n'est pas rejouée : le joueur a déjà attendu, et insister aggraverait l'embouteillage.
  */
-export async function withTransaction<T>(fn: (tx: Tx) => Promise<T>, attempts = 3): Promise<T> {
+export async function withTransaction<T>(fn: (tx: Tx) => Promise<T>, attempts = 5): Promise<T> {
   for (let i = 1; ; i++) {
     try {
       return await prisma.$transaction(fn, { maxWait: 10_000, timeout: 20_000 });
     } catch (e) {
-      const retryable = e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2034';
-      if (!retryable || i >= attempts) throw e;
+      if (!isWriteConflict(e) || i >= attempts) throw e;
+      // Petite pause au hasard : deux transactions rejouées au même instant se bloqueraient de nouveau.
+      await new Promise((r) => setTimeout(r, Math.random() * 50 * i));
     }
   }
 }
@@ -161,5 +175,8 @@ export async function withTransaction<T>(fn: (tx: Tx) => Promise<T>, attempts = 
 export function errorResponse(e: unknown, context: string) {
   if (e instanceof GameError) return Response.json({ error: e.message }, { status: e.status });
   console.error(`${context}:`, e);
+  if (isOverloaded(e) || isWriteConflict(e)) {
+    return Response.json({ error: 'Trop de monde en même temps, réessaie dans un instant' }, { status: 503 });
+  }
   return Response.json({ error: 'Erreur serveur' }, { status: 500 });
 }

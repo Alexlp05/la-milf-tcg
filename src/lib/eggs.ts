@@ -29,7 +29,7 @@ export interface GrantedEgg {
 export async function grantEggs(tx: Tx, userId: string, eggIds: string[]): Promise<GrantedEgg[]> {
   if (!eggIds.length) return [];
   const eggs = await tx.easterEgg.findMany({ where: { id: { in: eggIds }, active: true } });
-  const dustValues = await getConfig<Record<Rarity, number>>('DUST_VALUES', DEFAULT_DUST_VALUES);
+  const dustValues = await getConfig<Record<Rarity, number>>('DUST_VALUES', DEFAULT_DUST_VALUES, tx);
   const granted: GrantedEgg[] = [];
   for (const egg of eggs) {
     const already = await tx.easterEggFind.findUnique({ where: { eggId_userId: { eggId: egg.id, userId } } });
@@ -49,8 +49,8 @@ export async function grantEggs(tx: Tx, userId: string, eggIds: string[]): Promi
 }
 
 /** Easter eggs actifs pour un déclencheur, pas encore trouvés par ce joueur. */
-export async function eggsFor(userId: string, trigger: EggTrigger, code?: string): Promise<string[]> {
-  const eggs = await prisma.easterEgg.findMany({
+export async function eggsFor(userId: string, trigger: EggTrigger, code?: string, db: Tx = prisma): Promise<string[]> {
+  const eggs = await db.easterEgg.findMany({
     where: {
       active: true, trigger,
       ...(trigger === 'code' ? { secretHash: hashSecret(code ?? '') } : {}),

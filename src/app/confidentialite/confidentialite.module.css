@@ -1,0 +1,14 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.page h1 { color: var(--color-text-primary); font-size: 2rem; margin-bottom: 12px; }
+.page h2 { color: var(--color-accent-gold); font-size: 1.2rem; margin: 28px 0 8px; }
+.page ul { padding-left: 20px; list-style: disc; }
+.page li + li { margin-top: 6px; }
+
+.back { display: inline-block; margin-top: 32px; padding: 12px 0; color: var(--color-text-primary); text-decoration: underline; }

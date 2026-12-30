@@ -32,8 +32,8 @@ export const sideOf = (row: Pick<Duel, 'challengerId' | 'opponentId'>, userId: s
   row.challengerId === userId ? 'A' : row.opponentId === userId ? 'B' : null;
 const userOf = (row: Pick<Duel, 'challengerId' | 'opponentId'>, side: E.Side) => (side === 'A' ? row.challengerId : row.opponentId);
 
-export async function getDuelRewards(): Promise<DuelRewards> {
-  return { ...DEFAULT_DUEL_REWARDS, ...(await getConfig<Partial<DuelRewards>>('DUEL_REWARDS', {})) };
+export async function getDuelRewards(db: Tx = prisma): Promise<DuelRewards> {
+  return { ...DEFAULT_DUEL_REWARDS, ...(await getConfig<Partial<DuelRewards>>('DUEL_REWARDS', {}, db)) };
 }
 
 /** Erreurs de règle du moteur → message clair pour le joueur. */
@@ -137,7 +137,7 @@ async function load(id: string): Promise<Row | null> {
 
 /** Récompenses, fil d'activité et easter egg de fin de duel (dans la transaction de la sauvegarde). */
 async function settle(tx: Tx, row: Row, state: Stored, now: number) {
-  const rewards = await getDuelRewards();
+  const rewards = await getDuelRewards(tx);
   const dayStart = parisDayStart(new Date(now));
   const amounts: Record<E.Side, number> = { A: 0, B: 0 };
   for (const side of E.SIDES) {
@@ -169,7 +169,7 @@ async function settle(tx: Tx, row: Row, state: Stored, now: number) {
   const eggs: Stored['eggs'] = {};
   if (state.winner && state.reason === 'KO' && state.assaults.length === 1) {
     const winnerId = userOf(row, state.winner);
-    const ids = await eggsFor(winnerId, 'duel-ko');
+    const ids = await eggsFor(winnerId, 'duel-ko', undefined, tx);
     const granted = await grantEggs(tx, winnerId, ids);
     if (granted.length) eggs[state.winner] = granted.map((g) => ({ cardId: g.cardId, rarity: g.rarity }));
   }
