@@ -26,29 +26,31 @@
 @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
 
 .shopCard {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-  padding: 18px 18px 20px; background: var(--night); border: 3px solid var(--ink); border-radius: 16px;
+  position: relative; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center;
+  padding: 16px; background: var(--night); border: 3px solid var(--ink); border-radius: 16px;
   box-shadow: var(--ink-ring), var(--shadow-card);
 }
-.shopCard h3 { font-weight: 400; font-size: 1.15rem; text-shadow: 2px 2px 0 var(--ink); }
-.shopCard p { font-size: 0.85rem; font-weight: 600; color: var(--color-text-secondary); min-height: 36px; line-height: 1.4; }
-.cardIcon { transform: rotate(-6deg); filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, 0.55)); margin: 2px 0 4px; }
-.standard { background: radial-gradient(circle at 50% 22%, rgba(255, 61, 139, 0.24), transparent 55%), var(--night); }
+.shopInfo { min-width: 0; }
+.shopCard h3 { font-weight: 400; font-size: 1.25rem; line-height: 1.1; text-shadow: 2px 2px 0 var(--ink); }
+.shopCard p { font-size: 0.88rem; font-weight: 600; color: var(--color-text-secondary); line-height: 1.35; }
+.shopCard .promise { margin-top: 6px; font-family: var(--font-type); font-weight: 400; font-size: 0.8rem; color: var(--paper); }
+.cardIcon { transform: rotate(-6deg); filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, 0.55)); }
+.standard { background: radial-gradient(circle at 16% 40%, rgba(255, 61, 139, 0.24), transparent 55%), var(--night); }
+.viree { background: radial-gradient(circle at 16% 40%, rgba(126, 224, 74, 0.2), transparent 55%), var(--night); }
+.refs { background: radial-gradient(circle at 16% 40%, rgba(167, 139, 255, 0.24), transparent 55%), var(--night); }
 .premium {
-  background: radial-gradient(circle at 50% 22%, rgba(255, 227, 77, 0.2), transparent 55%), var(--night);
+  background: radial-gradient(circle at 16% 40%, rgba(255, 227, 77, 0.2), transparent 55%), var(--night);
   box-shadow: var(--ink-ring), 0 0 0 2px rgba(255, 227, 77, 0.55), 0 0 22px rgba(255, 227, 77, 0.25), var(--shadow-card);
 }
-.price {
-  display: flex; align-items: center; gap: 4px; margin: 6px 0;
-  font-family: var(--font-neon); font-size: 1.9rem; line-height: 1; color: #fff; text-shadow: 0 0 8px var(--neon-yellow), 0 0 18px var(--neon-yellow);
-  --if: var(--neon-yellow); --acc: var(--neon-yellow);
-}
-.buyBtn { width: 100%; }
-.odds { display: block; margin-top: 6px; font-family: var(--font-type); font-size: 0.78rem; font-weight: 400; color: var(--kraft); }
-.shopCard .pity {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 3px 10px;
-  background: var(--neon-yellow); color: var(--ink); font-family: var(--font-type); font-weight: 400; font-size: 0.74rem;
-  transform: rotate(-1.5deg); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); --if: var(--paper); --acc: var(--stamp);
+.buyBtn { grid-column: 1 / -1; width: 100%; margin-top: 10px; }
+.odds { margin-top: 4px; font-family: var(--font-type); font-size: 0.76rem; color: var(--kraft); }
+.odds summary { cursor: pointer; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+.shopCard .odds p { font-size: 0.76rem; font-weight: 400; color: var(--kraft); }
+.odds ol { margin: 4px 0 0; padding-left: 20px; line-height: 1.5; }
+.pity {
+  display: flex; width: fit-content; align-items: center; gap: 6px; margin-bottom: 18px; padding: 4px 10px;
+  background: var(--neon-yellow); color: var(--ink); font-family: var(--font-type); font-size: 0.78rem; line-height: 1.25;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); --if: var(--paper); --acc: var(--stamp);
 }
 .note { margin-top: 18px; text-align: center; font-family: var(--font-type); font-size: 0.78rem; color: var(--color-text-muted); }
 .actions { display: flex; gap: 12px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }

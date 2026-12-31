@@ -1,5 +1,5 @@
 'use client';
-// Admin : combos et faiblesses nommés (règles des duels), et easter eggs qui offrent les cartes secrètes.
+// Admin : duos et bêtes noires (règles des duels), et easter eggs qui offrent les cartes secrètes.
 import { useCallback, useEffect, useState } from 'react';
 import { useFeedback } from '@/components/ui/Feedback';
 import { RARITY_LABELS } from '@/lib/game-constants';
@@ -50,7 +50,7 @@ export default function DuelAdmin({ cards }: { cards: AdminCard[] }) {
   const saveLink = async () => {
     try {
       await call('/api/admin/links', 'POST', link);
-      toast.success(link.kind === 'COMBO' ? 'Combo enregistré' : 'Faiblesse enregistrée');
+      toast.success(link.kind === 'COMBO' ? 'Duo enregistré' : 'Bête noire enregistrée');
       setLink({ ...link, name: '' });
       void load();
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Erreur'); }
@@ -77,13 +77,13 @@ export default function DuelAdmin({ cards }: { cards: AdminCard[] }) {
   return (
     <div style={{ display: 'grid', gap: 24 }}>
       <section className="surface" style={{ padding: 16, borderRadius: 12 }}>
-        <h3 style={{ marginBottom: 8 }}>🔗 Combos et faiblesses</h3>
+        <h3 style={{ marginBottom: 8 }}>🔗 Duos et bêtes noires</h3>
         <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', marginBottom: 12 }}>
-          Combo : les deux cartes dans la même équipe donnent un bonus. Faiblesse : la carte A perd de l’attaque (et son action) si l’adversaire a la carte B.
+          Duo : les deux cartes dans la même équipe donnent un bonus. Bête noire : la carte A perd de l’attaque (et son action) si l’adversaire a la carte B.
         </p>
         <div style={{ ...row, marginBottom: 12 }}>
           <select value={link.kind} onChange={(e) => setLink({ ...link, kind: e.target.value })} style={input}>
-            <option value="COMBO">Combo</option><option value="WEAKNESS">Faiblesse</option>
+            <option value="COMBO">Duo</option><option value="WEAKNESS">Bête noire</option>
           </select>
           <select value={link.cardAId} onChange={(e) => setLink({ ...link, cardAId: e.target.value })} style={input}><option value="">Carte A…</option>{cardOptions}</select>
           <span>{link.kind === 'COMBO' ? '+' : 'craint'}</span>
@@ -103,10 +103,10 @@ export default function DuelAdmin({ cards }: { cards: AdminCard[] }) {
           <table className={styles.table}>
             <thead><tr><th>Type</th><th>Cartes</th><th>Nom</th><th>Effet</th><th></th></tr></thead>
             <tbody>
-              {links.length === 0 && <tr><td colSpan={5} style={{ color: 'var(--color-text-muted)' }}>Aucun combo pour l’instant.</td></tr>}
+              {links.length === 0 && <tr><td colSpan={5} style={{ color: 'var(--color-text-muted)' }}>Aucun duo pour l’instant.</td></tr>}
               {links.map((l) => (
                 <tr key={l.id}>
-                  <td>{l.kind === 'COMBO' ? '🔗 Combo' : '😱 Faiblesse'}</td>
+                  <td>{l.kind === 'COMBO' ? '🔗 Duo' : '😱 Bête noire'}</td>
                   <td>{l.cardA.name} {l.kind === 'COMBO' ? '+' : 'craint'} {l.cardB.name}</td>
                   <td>{l.name}</td>
                   <td>{l.kind === 'WEAKNESS' ? `−${l.value} ATT, action bloquée` : l.effect === 'CRIT' ? EFFECT_LABELS.CRIT : `${EFFECT_LABELS[l.effect]} ${l.value}`}</td>

@@ -1,8 +1,7 @@
 import { Prisma, Rarity } from '@prisma/client';
 import { prisma } from './db';
-import {
-  DEFAULT_CRAFT_COSTS, DEFAULT_PACK_ODDS, DEFAULT_PITY_THRESHOLD, PACK_ODDS_CONFIG_KEYS, PackOdds, Weights,
-} from './game-constants';
+import { DEFAULT_CRAFT_COSTS, DEFAULT_PITY_THRESHOLD } from './game-constants';
+import { mergePacks, PACK_KEYS, type PackDef, type PackKey, type PackOverrides } from './packs';
 
 export type Tx = Prisma.TransactionClient;
 
@@ -28,11 +27,9 @@ export async function getCraftCosts(): Promise<Record<Rarity, number | null>> {
   return { ...DEFAULT_CRAFT_COSTS, ...(await getConfig<Partial<Record<Rarity, number | null>>>('CRAFT_COSTS', {})) };
 }
 
-/** Pondérations de tirage en vigueur (config admin, sinon valeurs par défaut). Seule source pour le tirage ET l'affichage. */
-export async function getPackOdds(): Promise<PackOdds> {
-  const read = (k: keyof PackOdds) => getConfig<Weights>(PACK_ODDS_CONFIG_KEYS[k], DEFAULT_PACK_ODDS[k]);
-  const [slot12, slot3, premium] = await Promise.all([read('slot12'), read('slot3'), read('premium')]);
-  return { slot12, slot3, premium };
+/** Boosters en vigueur (réglages de l'admin par-dessus ceux du code). Seule source pour le tirage, les prix ET l'affichage. */
+export async function getPacks(): Promise<Record<PackKey, PackDef>> {
+  return mergePacks(await getConfig<PackOverrides | null>('PACKS', null));
 }
 
 export async function getPityThreshold(): Promise<number> {
@@ -41,10 +38,10 @@ export async function getPityThreshold(): Promise<number> {
 }
 
 /**
- * Nombre de boosters standard/bienvenue ouverts depuis la dernière carte Ultra Rare+ obtenue
+ * Nombre de boosters (hors Premium) ouverts depuis la dernière carte Ultra Rare+ obtenue
  * (tirée, fabriquée ou reçue). Calculé depuis l'historique : aucune colonne à migrer.
  */
-export async function packsSinceLastHit(userId: string): Promise<number> {
+export async function packsSinceLastHit(userId: string, packs: Record<PackKey, PackDef>): Promise<number> {
   const lastHit = await prisma.userCard.aggregate({
     where: { ownerId: userId, pulledRarity: { in: HIT_RARITIES } },
     _max: { acquiredAt: true },
@@ -53,7 +50,7 @@ export async function packsSinceLastHit(userId: string): Promise<number> {
     where: {
       ownerId: userId,
       status: 'OPENED',
-      packType: { in: ['STANDARD', 'WELCOME'] },
+      packType: { in: PACK_KEYS.filter((k) => packs[k].pity) },
       ...(lastHit._max.acquiredAt ? { openedAt: { gt: lastHit._max.acquiredAt } } : {}),
     },
   });

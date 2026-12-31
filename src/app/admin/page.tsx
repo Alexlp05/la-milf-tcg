@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import DuelAdmin from './DuelAdmin';
 import styles from './admin.module.css';
-import { DEFAULT_CRAFT_COSTS, DEFAULT_PITY_THRESHOLD, RARITY_LABELS } from '@/lib/game-constants';
+import { DEFAULT_CRAFT_COSTS, DEFAULT_DUST_VALUES, DEFAULT_PITY_THRESHOLD, RARITY_LABELS, RARITY_ORDER, type RarityKey } from '@/lib/game-constants';
+import { DEFAULT_PACKS, PACK_KEYS, mergePacks, packHitChance, type PackKey } from '@/lib/packs';
+import { ALBUMS, nextCardId } from '@/lib/albums';
 import { useFeedback } from '@/components/ui/Feedback';
 
 interface User {
@@ -40,7 +42,7 @@ export default function AdminPage() {
   const [config, setConfig] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
-  const [sendPack, setSendPack] = useState<{ userId: string | 'all'; type: 'STANDARD' | 'PREMIUM' | 'WELCOME'; count: number } | null>(null);
+  const [sendPack, setSendPack] = useState<{ userId: string | 'all'; type: PackKey; count: number } | null>(null);
   const [editingCard, setEditingCard] = useState<CardRow | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<any>({ id:'', name:'', title:'', type:'PERSONNAGE', overallScore:50, illustrationUrl:'', iconUrl:'', actionDescription:'', actionValue:0, loreAlbum:'', family:'', secret:false, scarcity:{ COMMUNE:'', RARE:'', ULTRA_RARE:20, SHINY:3, GOLD:1 }, illustrations:{ COMMUNE:'', RARE:'', ULTRA_RARE:'', SHINY:'', GOLD:'' } });
@@ -65,6 +67,11 @@ export default function AdminPage() {
       fetchUsers(); fetchCards(); fetchConfig();
     }
   }, [status, session]);
+
+  /** Modifie un booster dans les réglages, sans toucher aux autres (enregistré par « Sauvegarder drops »). */
+  const setPack = (key: PackKey, change: { cost?: number; slots?: Partial<Record<RarityKey, number>>[] }) =>
+    setConfig((c: any) => ({ ...c, PACKS: { ...c.PACKS, [key]: { ...c.PACKS?.[key], ...change } } }));
+  const numberInput = { width: 60, padding: 6, border: '1px solid var(--color-line-strong)', borderRadius: 6 };
 
   if (status === 'loading') return <div className={styles.loading}>Chargement...</div>;
   if (!session || (session.user as any).role !== 'ADMIN') {
@@ -114,7 +121,7 @@ export default function AdminPage() {
     setUploading(false); setUploadingRarity(null);
   };
   const openCreate = () => {
-    setForm({ id:`card_${String(cards.length+1).padStart(3,'0')}`, name:'', title:'', type:'PERSONNAGE', overallScore:50, illustrationUrl:'', iconUrl:'', actionDescription:'', actionValue:0, loreAlbum:'', family:'', secret:false, scarcity:{ COMMUNE:'', RARE:'', ULTRA_RARE:20, SHINY:3, GOLD:1 }, illustrations:{ COMMUNE:'', RARE:'', ULTRA_RARE:'', SHINY:'', GOLD:'' }});
+    setForm({ id:'', name:'', title:'', type:'PERSONNAGE', overallScore:50, illustrationUrl:'', iconUrl:'', actionDescription:'', actionValue:0, loreAlbum:'', family:'', secret:false, scarcity:{ COMMUNE:'', RARE:'', ULTRA_RARE:20, SHINY:3, GOLD:1 }, illustrations:{ COMMUNE:'', RARE:'', ULTRA_RARE:'', SHINY:'', GOLD:'' }});
     setEditingCard(null); setShowCreate(true);
   };
   const openEdit = (row: CardRow) => {
@@ -209,7 +216,7 @@ export default function AdminPage() {
         <div className={styles.tabs}>
           <button className={`${styles.tab} ${activeTab==='users'?styles.active:''}`} onClick={()=>setActiveTab('users')}>👥 Joueurs</button>
           <button className={`${styles.tab} ${activeTab==='cards'?styles.active:''}`} onClick={()=>setActiveTab('cards')}>🎴 Cartes & Stocks</button>
-          <button className={`${styles.tab} ${activeTab==='duels'?styles.active:''}`} onClick={()=>setActiveTab('duels')}>⚔️ Combos & secrets</button>
+          <button className={`${styles.tab} ${activeTab==='duels'?styles.active:''}`} onClick={()=>setActiveTab('duels')}>⚔️ Duos & secrets</button>
         </div>
 
         {activeTab==='users' && (
@@ -218,7 +225,7 @@ export default function AdminPage() {
               <div className={styles.modalOverlay} onClick={()=>setSendPack(null)}>
                 <div className={styles.modalContent} onClick={e=>e.stopPropagation()}>
                   <h3>{sendPack.userId==='all'?'Envoyer à tous':'Envoyer un booster'}</h3>
-                  <div className={styles.modalField}><label>Type</label><select value={sendPack.type} onChange={e=>setSendPack({...sendPack, type:e.target.value as any})}><option value="STANDARD">Standard</option><option value="PREMIUM">Premium</option><option value="WELCOME">Bienvenue</option></select></div>
+                  <div className={styles.modalField}><label>Type</label><select value={sendPack.type} onChange={e=>setSendPack({...sendPack, type:e.target.value as any})}>{PACK_KEYS.map(k=><option key={k} value={k}>{DEFAULT_PACKS[k].name} ({DEFAULT_PACKS[k].slots.length} cartes)</option>)}</select></div>
                   <div className={styles.modalField}><label>Quantité</label><input type="number" min={1} max={50} value={sendPack.count} onChange={e=>setSendPack({...sendPack,count:parseInt(e.target.value)||1})}/></div>
                   <div className={styles.modalActions}><button className={styles.cancelBtn} onClick={()=>setSendPack(null)}>Annuler</button><button className={styles.confirmBtn} onClick={()=>handleSendPack(sendPack.userId)} disabled={actionLoading==='sendpack'}>{actionLoading==='sendpack'?'Envoi...':`Envoyer`}</button></div>
                 </div>
@@ -296,32 +303,29 @@ export default function AdminPage() {
             </div>
 
             <div className="surface" style={{padding:16, marginBottom:16}}>
-              <h3 style={{marginBottom:8}}>🎲 Drop rates (modifiable)</h3>
+              <h3 style={{marginBottom:8}}>🎲 Boosters et taux (modifiables)</h3>
               {!config ? <div>Chargement...</div> : (
                 <>
-                  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
-                    <div><label style={{fontSize:'0.8rem'}}>Slots 1-2 (COMMUNE/RARE)</label>
-                      <div style={{display:'flex',gap:8,marginTop:4}}>
-                        <input type="number" value={config.SLOT_1_2_WEIGHTS?.COMMUNE ?? 90} onChange={e=>setConfig({...config, SLOT_1_2_WEIGHTS:{...config.SLOT_1_2_WEIGHTS, COMMUNE:Number(e.target.value)}})} style={{width:80,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6}}/> COMMUNE
-                        <input type="number" value={config.SLOT_1_2_WEIGHTS?.RARE ?? 10} onChange={e=>setConfig({...config, SLOT_1_2_WEIGHTS:{...config.SLOT_1_2_WEIGHTS, RARE:Number(e.target.value)}})} style={{width:80,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6}}/> RARE
-                      </div>
-                    </div>
-                    <div><label style={{fontSize:'0.8rem'}}>Hit (RARE/ULTRA/SHINY/GOLD)</label>
-                      <div style={{display:'flex',gap:6,marginTop:4,flexWrap:'wrap'}}>
-                        {['RARE','ULTRA_RARE','SHINY','GOLD'].map(k=>(
-                          <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" value={config.SLOT_3_WEIGHTS?.[k] ?? 0} onChange={e=>setConfig({...config, SLOT_3_WEIGHTS:{...config.SLOT_3_WEIGHTS,[k]:Number(e.target.value)}})} style={{width:60,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6,marginLeft:4}}/></label>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                  {Object.values(mergePacks(config.PACKS)).map(p=>(
+                    <details key={p.key} style={{marginBottom:8,padding:'8px 10px',border:'1px solid var(--color-line)',borderRadius:8}}>
+                      <summary style={{cursor:'pointer',fontWeight:700}}>{p.name} · {p.slots.length} cartes{p.cost!==null && ` · ${p.cost} ✨`} · {Math.round(packHitChance(p))} % d’Ultra Rare ou mieux</summary>
+                      {p.cost!==null && <label style={{display:'block',fontSize:'0.75rem',marginTop:8}}>Prix <input type="number" min={1} value={p.cost} onChange={e=>setPack(p.key,{cost:Math.max(1,Number(e.target.value)||1)})} style={numberInput}/></label>}
+                      {p.slots.map((w,i)=>(
+                        <div key={i} style={{display:'flex',gap:6,marginTop:8,flexWrap:'wrap',alignItems:'center',fontSize:'0.75rem'}}>
+                          <strong style={{width:56}}>Carte {i+1}</strong>
+                          {RARITY_ORDER.map(r=><label key={r}>{RARITY_LABELS[r]} <input type="number" min={0} value={w[r] ?? 0} onChange={e=>setPack(p.key,{slots:p.slots.map((x,n)=>n===i?{...x,[r]:Math.max(0,Number(e.target.value)||0)}:x)})} style={numberInput}/></label>)}
+                        </div>
+                      ))}
+                    </details>
+                  ))}
                   <div style={{marginTop:12}}><label style={{fontSize:'0.8rem'}}>Dust values</label>
                     <div style={{display:'flex',gap:6,marginTop:4,flexWrap:'wrap'}}>
-                      {['COMMUNE','RARE','ULTRA_RARE','SHINY','GOLD'].map(k=>(
-                        <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" value={config.DUST_VALUES?.[k] ?? 0} onChange={e=>setConfig({...config, DUST_VALUES:{...config.DUST_VALUES,[k]:Number(e.target.value)}})} style={{width:60,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6,marginLeft:4}}/></label>
+                      {RARITY_ORDER.map(k=>(
+                        <label key={k} style={{fontSize:'0.75rem'}}>{k}<input type="number" value={config.DUST_VALUES?.[k] ?? DEFAULT_DUST_VALUES[k]} onChange={e=>setConfig({...config, DUST_VALUES:{...DEFAULT_DUST_VALUES,...config.DUST_VALUES,[k]:Number(e.target.value)}})} style={{width:60,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6,marginLeft:4}}/></label>
                       ))}
                     </div>
                   </div>
-                  <div style={{marginTop:12}}><label style={{fontSize:'0.8rem'}}>🎯 Anti-malchance : Ultra Rare+ garantie au plus tard tous les N boosters standard</label>
+                  <div style={{marginTop:12}}><label style={{fontSize:'0.8rem'}}>🎯 Anti-malchance : Ultra Rare+ garantie au plus tard tous les N boosters (hors Premium)</label>
                     <div style={{marginTop:4}}><input type="number" min={1} value={config.PITY_THRESHOLD ?? DEFAULT_PITY_THRESHOLD} onChange={e=>setConfig({...config, PITY_THRESHOLD:Math.max(1, Number(e.target.value)||1)})} style={{width:80,padding:6,border:'1px solid var(--color-line-strong)',borderRadius:6}}/> boosters</div>
                   </div>
                   <div style={{marginTop:12}}><label style={{fontSize:'0.8rem'}}>🔨 Coûts de fabrication (vide = non fabricable)</label>
@@ -360,16 +364,16 @@ export default function AdminPage() {
                 <div className={styles.modalContent} onClick={e=>e.stopPropagation()} style={{maxWidth:600, maxHeight:'90vh', overflowY:'auto'}}>
                   <h3>{editingCard?'Éditer':'Nouvelle'} carte</h3>
                   <div style={{display:'grid',gap:8,marginTop:12}}>
-                    <input placeholder="ID (card_009)" value={form.id} onChange={e=>setForm({...form,id:e.target.value})} disabled={!!editingCard} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
+                    <input placeholder="ID : choisis la catégorie" value={form.id} onChange={e=>setForm({...form,id:e.target.value})} disabled={!!editingCard} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <input placeholder="Nom" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <input placeholder="Titre" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <select value={form.type} onChange={e=>setForm({...form,type:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}><option>PERSONNAGE</option><option>OBJET</option><option>LIEU</option><option>SOUVENIR</option><option>REFERENCE</option></select>
-                    <input list="card-families" placeholder="Famille (ex. Biarritz 2026) — optionnel" value={form.family} onChange={e=>setForm({...form,family:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
+                    <input list="card-families" placeholder="Catégorie de l’album" value={form.family} onChange={e=>setForm({...form,family:e.target.value,id:editingCard?form.id:(nextCardId(e.target.value,cards.map(c=>c.card.id))??form.id)})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <label style={{display:'flex',gap:8,alignItems:'center',fontSize:'0.85rem'}}>
                       <input type="checkbox" checked={!!form.secret} onChange={e=>setForm({...form,secret:e.target.checked})}/>
                       🥚 Carte secrète : jamais en booster ni en fabrication, seulement via un easter egg
                     </label>
-                    <datalist id="card-families">{[...new Set(cards.map(c=>c.card.family).filter(Boolean))].map(f=><option key={f} value={f as string}/>)}</datalist>
+                    <datalist id="card-families">{ALBUMS.map(a=><option key={a.family} value={a.family}/>)}</datalist>
                     <input type="number" placeholder="Score 0-100" value={form.overallScore} onChange={e=>setForm({...form,overallScore:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <input placeholder="Illustration URL" value={form.illustrationUrl} onChange={e=>setForm({...form,illustrationUrl:e.target.value})} style={{padding:8,border:'1px solid var(--color-line-strong)',borderRadius:6}}/>
                     <div style={{display:'flex',gap:8,alignItems:'center'}}>

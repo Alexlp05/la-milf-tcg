@@ -1,3 +1,5 @@
+import type { PackTone } from '@/lib/packs';
+
 /*
  * Le booster du Casier : un sachet de pièce à conviction, scellé par une bande rouge,
  * avec le paquet de cartes à l'intérieur. La couleur du paquet dit le type de booster.
@@ -8,12 +10,14 @@ const SPARK_PATH = 'M0-6 1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z';
 const TEETH_TOP = 'l1.5-2l1.5 2'.repeat(12);
 const TEETH_BOTTOM = 'l-1.5 2l-1.5-2'.repeat(12);
 
-export type BagTone = 'standard' | 'premium' | 'welcome';
+export type BagTone = PackTone;
 
 const PACK: Record<BagTone, { body: string; band: string }> = {
   standard: { body: '#ff3d8b', band: '#c9246a' },
   premium: { body: '#ffe34d', band: '#d9a91f' },
   welcome: { body: '#33e1ff', band: '#1a9fc0' },
+  viree: { body: '#7ee04a', band: '#4f9e27' },
+  refs: { body: '#a78bff', band: '#6c4fd0' },
 };
 
 export function EvidenceBag({ tone = 'standard', size = 80, className }: { tone?: BagTone; size?: number; className?: string }) {

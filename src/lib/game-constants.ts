@@ -10,36 +10,17 @@ export const RARITY_LABELS: Record<RarityKey, string> = {
 /** Raretés « hit » : Ultra Rare ou mieux. */
 export const HIT_RARITY_KEYS: RarityKey[] = ['ULTRA_RARE', 'SHINY', 'GOLD'];
 
-export const DEFAULT_DUST_VALUES: Record<RarityKey, number> = { COMMUNE: 5, RARE: 25, ULTRA_RARE: 100, SHINY: 250, GOLD: 500 };
+/** Poussière rendue au recyclage. Un booster entièrement recyclé doit rapporter moins que son prix (voir scripts/equilibrage). */
+export const DEFAULT_DUST_VALUES: Record<RarityKey, number> = { COMMUNE: 5, RARE: 15, ULTRA_RARE: 60, SHINY: 150, GOLD: 400 };
 
 /** Coût de fabrication par rareté. null = non fabricable (le Gold reste à tirer). */
-export const DEFAULT_CRAFT_COSTS: Record<RarityKey, number | null> = { COMMUNE: 40, RARE: 150, ULTRA_RARE: 800, SHINY: 2500, GOLD: null };
+export const DEFAULT_CRAFT_COSTS: Record<RarityKey, number | null> = { COMMUNE: 30, RARE: 100, ULTRA_RARE: 500, SHINY: 1500, GOLD: null };
 
-/** Un hit (Ultra Rare ou mieux) est garanti au plus tard tous les N boosters standard. */
-export const DEFAULT_PITY_THRESHOLD = 10;
+/** Un hit (Ultra Rare ou mieux) est garanti au plus tard tous les N boosters (hors Premium). */
+export const DEFAULT_PITY_THRESHOLD = 5;
 
 /** Pondérations de tirage par emplacement (pas forcément sur 100). */
 export type Weights = Partial<Record<RarityKey, number>>;
-
-/** Pondérations de tirage en vigueur : emplacements 1-2 et 3 des boosters standard/bienvenue, et booster premium. */
-export interface PackOdds {
-  slot12: Weights;
-  slot3: Weights;
-  premium: Weights;
-}
-
-export const DEFAULT_PACK_ODDS: PackOdds = {
-  slot12: { COMMUNE: 100 },
-  slot3: { RARE: 70, ULTRA_RARE: 20, SHINY: 8, GOLD: 2 },
-  premium: { ULTRA_RARE: 60, SHINY: 30, GOLD: 10 },
-};
-
-/** Clés game_config correspondant à chaque champ de PackOdds. */
-export const PACK_ODDS_CONFIG_KEYS: Record<keyof PackOdds, string> = {
-  slot12: 'SLOT_1_2_WEIGHTS',
-  slot3: 'SLOT_3_WEIGHTS',
-  premium: 'PREMIUM_WEIGHTS',
-};
 
 const positiveEntries = (w: Weights) =>
   RARITY_ORDER.map((r) => [r, Number(w[r] ?? 0)] as const).filter(([, v]) => Number.isFinite(v) && v > 0);
@@ -59,11 +40,6 @@ export function toPercentages(w: Weights): [RarityKey, number][] {
 /** « Rare 70 % · Ultra Rare 20 % · Shiny 8 % · Gold 2 % » */
 export function describeOdds(w: Weights): string {
   return toPercentages(w).map(([r, p]) => `${RARITY_LABELS[r]} ${formatPercent(p)}`).join(' · ');
-}
-
-/** Chance (en %) qu'un emplacement donne un Ultra Rare ou mieux. */
-export function hitChance(w: Weights): number {
-  return toPercentages(w).reduce((s, [r, p]) => s + (HIT_RARITY_KEYS.includes(r) ? p : 0), 0);
 }
 
 /** Récompenses des duels en poussière (surchargées par la clé game_config DUEL_REWARDS). */

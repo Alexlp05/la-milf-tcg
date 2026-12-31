@@ -7,7 +7,10 @@
 //     propositions, puis les deux choix sont révélés (on peut donc contrer l'adversaire).
 //  3. Combat en 3 assauts : les deux équipes frappent en même temps (dé, coups critiques) ;
 //     avant chaque assaut, chacun peut jouer son Joker, une seule fois.
+//     Le perso affronte aussi un clan : chaque catégorie de persos en craint une autre (voir albums.ts).
 //  4. K.O. si les PV tombent à 0, sinon victoire aux points (le plus de PV restants).
+
+import { albumOf } from './albums';
 
 export type Side = 'A' | 'B'; // A = celui qui défie, B = celui qui est défié
 export const SIDES: Side[] = ['A', 'B'];
@@ -60,7 +63,7 @@ export interface LinkRule {
 export type Team = Record<Role, DuelCard>;
 
 export interface StatLine {
-  kind: 'BASE' | 'FAMILY' | 'COMBO' | 'ACTION' | 'WEAKNESS';
+  kind: 'BASE' | 'FAMILY' | 'COMBO' | 'ACTION' | 'WEAKNESS' | 'CLAN' | 'OUTSIDER'; // FAMILY : anciens duels seulement
   label: string;
   stat: 'ATT' | 'DEF' | 'HP' | 'CRIT';
   value: number;
@@ -139,11 +142,13 @@ export const TIMING = {
 };
 
 /** Bonus de rareté : attaque (perso) ou défense (lieu, la moitié). */
-export const RARITY_POWER: Record<DuelRarity, number> = { COMMUNE: 0, RARE: 4, ULTRA_RARE: 8, SHINY: 12, GOLD: 16 };
-const RARITY_RANK: Record<DuelRarity, number> = { COMMUNE: 0, RARE: 1, ULTRA_RARE: 2, SHINY: 3, GOLD: 4 };
-export const FAMILY_BONUS = { pair: 10, full: 20, fullDef: 8 };
-export const BASE_CRIT = 0.1;
-export const CRIT_PER_RANK = 0.05;
+export const RARITY_POWER: Record<DuelRarity, number> = { COMMUNE: 0, RARE: 2, ULTRA_RARE: 4, SHINY: 6, GOLD: 8 };
+/** Chance de coup critique selon la rareté du perso : une Commune n'a rien à perdre, c'est elle qui surprend. */
+export const CRIT_CHANCE: Record<DuelRarity, number> = { COMMUNE: 0.3, RARE: 0.22, ULTRA_RARE: 0.14, SHINY: 0.12, GOLD: 0.1 };
+/** Attaque perdue par un perso face au clan qu'il craint. */
+export const CLAN_MALUS = 12;
+/** L'outsider (le perso le moins bien noté) récupère cette part de l'écart de note en attaque. */
+export const OUTSIDER_SHARE = 0.5;
 export const CRIT_MULTIPLIER = 1.5;
 export const DICE = { min: 0.8, max: 1.2 };
 /** Part de l'attaque portée à chaque assaut (attaque ÷ HIT_DIVISOR × dé). */
@@ -187,22 +192,6 @@ export function teamStats(team: Team, foe: Team, links: LinkRule[]): TeamStats {
   // Cartes qui participent à un combo : si le perso en fait partie, son action se déclenche.
   const inCombo = new Set<string>();
 
-  // Combo de famille : la famille la plus représentée dans l'équipe.
-  const byFamily = new Map<string, DuelCard[]>();
-  for (const c of teamCards(team)) if (c.family) byFamily.set(c.family, [...(byFamily.get(c.family) ?? []), c]);
-  const best = [...byFamily.entries()].sort((x, y) => y[1].length - x[1].length)[0];
-  if (best && best[1].length >= 2) {
-    const [family, cards] = best;
-    const keys = cards.map((c) => c.key);
-    if (cards.length >= 3) {
-      lines.push({ kind: 'FAMILY', label: `Full famille « ${family} »`, stat: 'ATT', value: FAMILY_BONUS.full, cards: keys });
-      lines.push({ kind: 'FAMILY', label: `Full famille « ${family} »`, stat: 'DEF', value: FAMILY_BONUS.fullDef, cards: keys });
-    } else {
-      lines.push({ kind: 'FAMILY', label: `Combo famille « ${family} »`, stat: 'ATT', value: FAMILY_BONUS.pair, cards: keys });
-    }
-    keys.forEach((k) => inCombo.add(k));
-  }
-
   // Combos nommés : les deux cartes dans cette équipe.
   const mine = teamCards(team);
   const byCard = (cardId: string) => mine.find((c) => c.cardId === cardId);
@@ -235,6 +224,15 @@ export function teamStats(team: Team, foe: Team, links: LinkRule[]): TeamStats {
     blocked.add(a.key);
   }
 
+  // Clan : le perso d'en face appartient à la catégorie que craint le mien.
+  const fears = albumOf(perso.family)?.fears;
+  if (fears && foe.PERSO.family === fears.family) {
+    lines.push({ kind: 'CLAN', label: fears.label, stat: 'ATT', value: -CLAN_MALUS, cards: [perso.key, foe.PERSO.key] });
+  }
+
+  const gap = Math.round((foe.PERSO.score - perso.score) * OUTSIDER_SHARE);
+  if (gap > 0) lines.push({ kind: 'OUTSIDER', label: 'Outsider : rien à perdre', stat: 'ATT', value: gap, cards: [perso.key] });
+
   if (inCombo.has(perso.key) && !blocked.has(perso.key) && perso.action) {
     lines.push({ kind: 'ACTION', label: 'Action du perso', stat: 'ATT', value: perso.action, cards: [perso.key] });
   }
@@ -244,7 +242,7 @@ export function teamStats(team: Team, foe: Team, links: LinkRule[]): TeamStats {
     att: Math.max(10, sum('ATT')),
     def: Math.max(0, sum('DEF')),
     hp: START_HP + sum('HP'),
-    crit: Math.min(0.6, BASE_CRIT + CRIT_PER_RANK * RARITY_RANK[perso.rarity]),
+    crit: CRIT_CHANCE[perso.rarity],
     critFirst,
     joker: jokerDamage(joker),
     lines,

@@ -10,8 +10,12 @@ import { useFeedback } from '@/components/ui/Feedback';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { useSignal } from '@/components/duel/useSignal';
 import styles from '@/components/duel/duel.module.css';
-import { ROLE_LABELS } from '@/lib/duel-engine';
+import { CLAN_MALUS, ROLE_LABELS } from '@/lib/duel-engine';
+import { ALBUMS } from '@/lib/albums';
 import type { DuelLobby, DuelModeKey, DuelSummary } from '@/lib/duel-types';
+
+/** « La Milf craint La Ménagerie, … » : la ronde des clans, lue dans la même table que le moteur. */
+const CLAN_RULES = ALBUMS.filter((a) => a.fears).map((a) => `${a.family} craint ${a.fears!.family}`).join(', ');
 
 /** Couleur de la médaille des trois premiers (comme le classement général). */
 const MEDALS = ['var(--medal-gold)', 'var(--medal-silver)', 'var(--medal-bronze)'];
@@ -81,7 +85,7 @@ export default function DuelLobbyPage() {
                 <div>
                   <h2 className={`neon ${styles.heroTitle}`}>Duel en direct</h2>
                   <p className={styles.heroText}>
-                    Un perso, un objet, un lieu et un joker, choisis en secret. Des combos, un peu de chance, 3 assauts.
+                    Un perso, un objet, un lieu et un joker, choisis en secret. Des duos, des bêtes noires, un peu de chance, 3 assauts.
                     Victoire : +{data.rewards.win} <Dust /> (+{data.rewards.ko} par K.O.).
                   </p>
                 </div>
@@ -210,8 +214,10 @@ export default function DuelLobbyPage() {
                 <ol>
                   <li><strong>Draft</strong> : 4 choix secrets de 20 s (perso, objet, lieu, joker), révélés à chaque étape. Sans choix, le jeu choisit pour toi.</li>
                   <li><strong>Attaque</strong> : la note du perso, plus la moitié de celle de l’objet. <strong>Défense</strong> : un cinquième de la note du lieu. La rareté ajoute un bonus.</li>
-                  <li><strong>Combos</strong> : 2 cartes de la même famille donnent +10 ATT, 3 cartes donnent +20 ATT et +8 DEF. Certaines paires de cartes ont un combo nommé. Si ton perso est dans un combo, son action se déclenche.</li>
-                  <li><strong>Faiblesses</strong> : certaines cartes en craignent d’autres. Face à elles, −ATT et l’action est bloquée.</li>
+                  <li><strong>Duos</strong> : certaines paires de cartes ont une histoire ensemble. Réunies dans ton équipe, elles donnent de l’attaque, de la défense, des PV ou un premier coup critique. Si ton perso est dans un duo, son action se déclenche.</li>
+                  <li><strong>Clans</strong> : {CLAN_RULES}. Face au clan qu’il craint, un perso perd {CLAN_MALUS} ATT.</li>
+                  <li><strong>Bêtes noires</strong> : chaque perso craint une carte précise. Si elle est en face, il perd de l’attaque et son action est bloquée.</li>
+                  <li><strong>Outsider</strong> : le perso le moins bien noté récupère en attaque la moitié de l’écart de note, et une Commune fait plus souvent des coups critiques.</li>
                   <li><strong>Combat</strong> : 100 PV chacun, 3 assauts simultanés. Les dégâts valent l’attaque divisée par 3, multipliée par un dé, moins la défense adverse. Il y a des coups critiques.</li>
                   <li><strong>Joker</strong> : une seule fois, en Attaque (dégâts qui ignorent la défense) ou en Parade (tu ne prends rien sur cet assaut). S’il n’est pas joué avant, il part en attaque au dernier assaut.</li>
                   <li><strong>Fin</strong> : K.O. ou, après 3 assauts, le plus de PV restants. Victoire +{data.rewards.win} poussière (+{data.rewards.ko} par K.O.), nul +{data.rewards.draw}, défaite +{data.rewards.loss}, {data.rewards.dailyCap} duels récompensés par jour.</li>

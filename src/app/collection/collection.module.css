@@ -54,21 +54,8 @@
   text-shadow: 0 0 8px var(--neon-yellow);
 }
 
-/* ---------- Contenu : la vue (onglets) se range juste au-dessus de l'étagère ---------- */
-.content {
-  padding: var(--space-md);
-  max-width: 1100px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-}
-.progressPanel { order: 0; }
-.search { order: 1; }
-.filterGroup { order: 2; }
-.resetBtn { order: 3; }
-.playerView { order: 3; align-self: flex-start; margin-bottom: 4px; }
-.viewModes { order: 4; }
-.grid { order: 5; }
+/* ---------- Contenu ---------- */
+.content { padding: var(--space-md); max-width: 1100px; margin: 0 auto; }
 
 /* ---------- Progression ---------- */
 .progressPanel { margin-bottom: 14px; }
@@ -95,14 +82,6 @@
   background: repeating-linear-gradient(-45deg, var(--neon-yellow) 0 8px, var(--ink) 8px 14px);
   transition: width var(--transition-slow);
 }
-.progressNote {
-  font-family: var(--font-type);
-  font-size: 0.74rem;
-  color: var(--color-text-muted);
-  margin-top: 6px;
-}
-.progressNote strong { font-family: var(--font-body); color: var(--color-text-secondary); }
-
 /* ---------- Recherche et filtres ---------- */
 .search {
   composes: input from global;
@@ -110,41 +89,21 @@
   border-radius: var(--radius-full);
 }
 
-.filterGroup { margin-bottom: 10px; }
-.filterGroupHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.filterGroupLabel {
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: var(--color-text-muted);
-  letter-spacing: 0.14em;
-}
-.clearLink {
-  font-family: var(--font-type);
-  font-size: 0.75rem;
-  color: var(--neon-pink);
-  text-decoration: underline;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
 .filters {
   display: flex;
   gap: 8px;
-  margin-bottom: var(--space-sm);
+  margin-bottom: 4px;
   overflow-x: auto;
   padding: 2px 2px 6px;
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 .filters::-webkit-scrollbar { display: none; }
-.filtersTight { margin-bottom: 0; }
-.filterCount { opacity: 0.7; }
-
 .filterBtn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 38px;
   padding: 5px 12px;
   border-radius: var(--radius-full);
   background: var(--night-2);
@@ -160,8 +119,7 @@
   --acc: var(--neon-pink);
 }
 .filterBtn:hover { color: var(--paper); transform: translateY(-1px); }
-.filterBtn.active,
-.filterBtn.activeInk {
+.filterBtn.active {
   background: var(--neon-pink);
   color: var(--ink);
   box-shadow: 2px 3px 0 var(--ink), 0 0 12px rgba(255, 61, 139, 0.5);
@@ -169,7 +127,6 @@
 }
 
 /* Filtres de rareté : la couleur du néon vient de la classe globale .rarity-XXX */
-.rarityFilter { gap: 6px; }
 .filterBtn.rarityOn {
   background: var(--ink);
   color: #fff;
@@ -179,15 +136,14 @@
 }
 
 .resetBtn {
-  width: 100%;
-  padding: 8px;
-  margin-bottom: 12px;
-  border: 2px dashed var(--night-line);
+  margin-top: 10px;
+  padding: 10px 18px;
+  border: 2px dashed #5b5242;
   border-radius: var(--radius-full);
   background: none;
   font-family: var(--font-type);
-  font-size: 0.82rem;
-  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  color: var(--ink);
 }
 
 /* ---------- Onglets du dossier ---------- */
@@ -197,11 +153,11 @@
   margin-top: 10px;
   padding: 0 4px;
 }
-.viewModeBtn,
-.viewModeBtn:hover {
+.viewModeBtn {
   flex: 1;
   min-width: 0;
   justify-content: center;
+  min-height: 44px;
   padding: 6px 4px 3px;
   border: 2.5px solid var(--ink);
   border-bottom: 0;
@@ -228,45 +184,88 @@
   z-index: 1;
 }
 
-/* ---------- L'étagère : le dossier kraft qui range les fiches ---------- */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 16px 10px;
-  justify-items: center;
-  padding: 14px 8px 16px;
+/* ---------- L'étagère : le dossier kraft qui range les fiches, une section par catégorie ---------- */
+.shelf {
+  padding: 4px 10px 18px;
   background: var(--kraft);
+  color: var(--ink);
   border: 3px solid var(--ink);
-  border-radius: 0 12px 12px 12px;
+  border-radius: 0 0 12px 12px;
   box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.6);
 }
-
-@media (min-width: 768px) {
-  .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-lg); padding: 20px; }
+.section { padding: 16px 0 14px; }
+.section + .section { border-top: 2px dashed rgba(11, 12, 16, 0.35); }
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  color: var(--ink);
 }
-
-.emptyState {
-  grid-column: 1 / -1;
-  padding: var(--space-xl) var(--space-md);
+.sectionHead small { display: block; margin-top: 2px; font-family: var(--font-type); font-size: 0.76rem; color: #5b5242; }
+.sectionHead b { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; font-size: 1rem; --if2: var(--medal-gold); }
+.sectionDone { color: var(--color-danger-deep); }
+.moreLink {
+  display: block;
+  min-height: 40px;
+  margin: 10px auto 0;
+  padding: 6px 12px;
+  background: none;
+  border: none;
   font-family: var(--font-type);
-  color: #5b5242;
-  text-align: center;
+  font-size: 0.82rem;
+  color: #4a4234;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 10px; justify-items: center; }
+@media (min-width: 768px) {
+  .shelf { padding: 8px 20px 24px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 24px 16px; }
+}
+
+/* Toutes les variantes : un dossier par carte, ses versions côte à côte */
+.folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 312px), 1fr)); gap: 14px; }
+.folder {
+  padding: 10px 8px 12px;
+  background: rgba(244, 236, 217, 0.55);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+}
+.folderDone { background: var(--paper); }
+.folderHead { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.95rem; line-height: 1.2; }
+.folderHead strong { flex: 1; min-width: 0; }
+.folderNumber { padding: 1px 6px; background: var(--ink); color: var(--paper); border-radius: 4px; font-family: var(--font-type); font-size: 0.78rem; }
+.folderCount { font-family: var(--font-display); font-size: 0.85rem; }
+.versions { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 14px 8px; }
+
+.emptyState { padding: var(--space-xl) var(--space-md); font-family: var(--font-type); color: #4a4234; text-align: center; }
+.emptyState a { color: var(--color-danger-deep); text-decoration: underline; }
 
 .cardItem {
   position: relative;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
   transition: transform var(--transition-base);
 }
 .cardItem:hover { transform: translateY(-4px) rotate(-1deg); }
-.cardItemMissing { opacity: 0.95; }
-.lockedWrap { position: relative; }
 
 /* Aperçu admin d'une carte non obtenue : la plaque « Pas encore » */
 .lockedBadge {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: 42px;
   transform: translateX(-50%) rotate(-2deg);
   display: inline-flex;
   align-items: center;
@@ -284,25 +283,14 @@
   --acc: var(--neon-pink);
 }
 
-.caption { text-align: center; margin-top: 8px; line-height: 1.15; color: var(--ink); max-width: 140px; }
-.captionName {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-.captionMissing { font-family: var(--font-display); font-size: 0.78rem; color: #5b5242; }
-.captionMeta {
-  font-family: var(--font-type);
-  font-size: 0.64rem;
-  color: #5b5242;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.caption { display: block; margin-top: 10px; max-width: 140px; text-align: center; line-height: 1.2; color: var(--ink); }
+.captionName { display: block; font-size: 0.85rem; font-weight: 800; }
+.captionMeta { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 3px; font-family: var(--font-type); font-size: 0.74rem; color: #4a4234; }
+
+/* Versions d'une carte : pastille pleine si on l'a, cerclée sinon */
+.pips { display: inline-flex; align-items: center; gap: 4px; }
+.pips i { box-shadow: 0 0 0 1.5px var(--ink); }
+.pipOff.pipOff { background: transparent; box-shadow: 0 0 0 1.5px currentColor; opacity: 0.55; }
 
 .quantityBadge {
   position: absolute;
@@ -405,11 +393,6 @@
   .modalInfoSide { overflow-y: auto; }
 }
 
-.infoRarity {
-  composes: tape from global;
-  margin-bottom: var(--space-sm);
-}
-
 .infoTitle {
   font-size: 1.8rem;
   line-height: 1.05;
@@ -488,73 +471,40 @@
   border: 2px dashed var(--night-line);
   border-radius: 12px;
 }
-.dustInfo { font-size: 0.84rem; color: var(--color-text-secondary); }
+/* Le texte se resserre, jamais le bouton. */
+.dustAction button { flex-shrink: 0; }
+.dustInfo { min-width: 0; font-size: 0.84rem; color: var(--color-text-secondary); }
 .dustBtn {
   composes: btn btn-sm btn-secondary from global;
   white-space: nowrap;
 }
 
-/* Atelier (fabrication) */
-.craftSection {
-  padding: 12px;
+.craftBtn {
+  composes: btn btn-sm btn-primary from global;
+  white-space: nowrap;
+}
+
+/* Versions de la carte, en onglets */
+.versionTabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--space-md); }
+.missingNote { margin-bottom: var(--space-md); font-size: 0.9rem; line-height: 1.45; color: var(--color-text-secondary); }
+
+/* En duel : duos et bêtes noires */
+.duelSection {
+  margin-bottom: var(--space-md);
+  padding: 10px 12px;
   background: #15161f;
   border: 3px solid var(--ink);
   border-radius: 12px;
   box-shadow: var(--ink-ring);
 }
-.craftHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-.craftTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  --if: var(--paper);
-  --if2: var(--kraft);
-}
-.craftBalance {
-  font-family: var(--font-neon);
-  font-size: 0.95rem;
-  color: #fff;
-  text-shadow: 0 0 8px var(--neon-yellow);
-}
-.craftRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-top: 2px dashed var(--night-line);
-}
-.craftRarity {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 0.85rem;
-  font-weight: 800;
-}
-.craftMeta {
-  font-family: var(--font-type);
-  font-size: 0.7rem;
-  font-weight: 400;
-  color: var(--color-text-muted);
-}
-.craftBtn {
-  composes: btn btn-sm btn-primary from global;
-  white-space: nowrap;
-}
-.craftError {
-  margin-top: 6px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #ff8a80;
-}
+.duelTitle { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-family: var(--font-display); font-weight: 400; font-size: 0.95rem; }
+.duelSection ul { margin: 0; padding: 0; list-style: none; }
+.duelSection li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--night-line); font-size: 0.88rem; line-height: 1.25; }
+.duelSection li:first-child { border-top: 0; }
+.duelSection small { display: block; font-family: var(--font-type); font-size: 0.78rem; color: var(--color-text-secondary); }
+.duelSection b { flex-shrink: 0; font-size: 0.82rem; }
+.duelGood b { color: var(--color-success-bright); }
+.duelBad b { color: var(--color-danger-light); }
 
 .loading {
   padding: var(--space-2xl);

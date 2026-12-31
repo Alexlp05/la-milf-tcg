@@ -2,21 +2,17 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { EvidenceBag, type BagTone } from '@/components/brand/EvidenceBag';
+import { EvidenceBag } from '@/components/brand/EvidenceBag';
 import { Icon } from '@/components/ui/Icon';
 import styles from './open-pack.module.css';
 import CardFrame, { CardData, CardRarity, RevealPhase } from '@/components/card/CardFrame';
-import { PackOdds, RARITY_LABELS, formatPercent, hitChance } from '@/lib/game-constants';
+import { RARITY_LABELS, formatPercent } from '@/lib/game-constants';
+import { DEFAULT_PACKS, packHitChance, type PackDef, type PackKey } from '@/lib/packs';
 
 /** Ligne d'info d'un booster, calculée sur les taux réellement en vigueur. */
-function packMeta(packType: BoosterPack['packType'], odds: PackOdds | null): string {
-  if (packType === 'PREMIUM') {
-    if (!odds) return '2 cartes';
-    const chance = hitChance(odds.premium);
-    return chance >= 100 ? '2 cartes • Ultra Rare ou mieux garanti' : `2 cartes • ${formatPercent(chance)} d’Ultra Rare ou mieux chacune`;
-  }
-  const base = packType === 'WELCOME' ? '3 cartes • offert' : '3 cartes';
-  return odds ? `${base} • ${formatPercent(hitChance(odds.slot3))} d’Ultra Rare ou mieux` : base;
+function packMeta(def: PackDef): string {
+  const chance = packHitChance(def);
+  return `${def.slots.length} cartes • ${chance >= 99.5 ? 'Ultra Rare ou mieux garantie' : `${formatPercent(chance)} de chance d’Ultra Rare ou mieux`}`;
 }
 
 interface PulledCard {
@@ -27,7 +23,7 @@ interface PulledCard {
   maxMint?: number;
   dustValue: number;
 }
-interface BoosterPack { id: string; packType: 'STANDARD' | 'PREMIUM' | 'WELCOME'; }
+interface BoosterPack { id: string; packType: PackKey; }
 
 type PackState = 'SELECTING' | 'TEARING' | 'PILE' | 'FINISHED';
 
@@ -39,7 +35,7 @@ const REVEAL: Record<CardRarity, { title: string; neon: string }> = {
   SHINY: { title: 'Avis de recherche', neon: '#d8f6ff' },
   GOLD: { title: 'Exemplaire en or', neon: '#ffc531' },
 };
-const BAG_TONE: Record<BoosterPack['packType'], BagTone> = { STANDARD: 'standard', PREMIUM: 'premium', WELCOME: 'welcome' };
+const TONE_CLASS: Record<PackDef['tone'], string> = { standard: '', premium: styles.packPremium, welcome: styles.packWelcome, viree: styles.packViree, refs: styles.packRefs };
 const CONFETTI = Array.from({ length: 22 }, (_, i) => i);
 
 export default function OpenPackPage() {
@@ -56,10 +52,10 @@ export default function OpenPackPage() {
   const [active, setActive] = useState<number>(0);
   const [selectedFinished, setSelectedFinished] = useState<PulledCard | null>(null);
   const [pity, setPity] = useState<{ remaining: number; threshold: number; triggered?: boolean } | null>(null);
-  const [odds, setOdds] = useState<PackOdds | null>(null);
+  const [defs, setDefs] = useState<Record<PackKey, PackDef>>(DEFAULT_PACKS);
 
   useEffect(() => {
-    fetch('/api/boosters/open').then(r=>r.json()).then(d=> { setPacks(d.packs||[]); if (d.pity) setPity(d.pity); if (d.odds) setOdds(d.odds); }).catch(()=>{});
+    fetch('/api/boosters/open').then(r=>r.json()).then(d=> { setPacks(d.packs||[]); if (d.pity) setPity(d.pity); if (d.packDefs) setDefs(d.packDefs); }).catch(()=>{});
   }, []);
 
   const handleOpenPack = async () => {
@@ -93,7 +89,7 @@ export default function OpenPackPage() {
     }
   };
 
-  const packLabels: Record<string,string> = { STANDARD:'Standard', PREMIUM:'Premium', WELCOME:'Bienvenue' };
+  const opening = defs[packs.find(p=>p.id===selectedPackId)?.packType ?? 'STANDARD'];
   const remainingPacks = packs.filter(p => p.id !== selectedPackId);
 
   return (
@@ -121,15 +117,14 @@ export default function OpenPackPage() {
               </div>
             )}
             {error && <div className={styles.error}>{error}</div>}
-            {packs.length===0 ? <div className={styles.emptyState}><p>Aucun booster disponible.</p><p className={styles.emptySub}>Demande à un admin via /admin</p></div> : (
+            {packs.length===0 ? <div className={styles.emptyState}><p>Aucun booster disponible.</p><p className={styles.emptySub}>Recycle tes doublons et passe à la boutique, ou attends le prochain cadeau.</p></div> : (
               <div className={styles.packList}>
                 {packs.map(p=>{
-                  const typeClass = p.packType==='PREMIUM' ? styles.packPremium : p.packType==='WELCOME' ? styles.packWelcome : '';
-                  const meta = packMeta(p.packType, odds);
+                  const def = defs[p.packType];
                   return (
-                    <button key={p.id} className={`${styles.packOption} ${typeClass} ${selectedPackId===p.id?styles.selected:''}`} onClick={()=>setSelectedPackId(p.id)} disabled={loading}>
-                      <EvidenceBag tone={BAG_TONE[p.packType]} size={44} className={styles.optionIcon} />
-                      <div className={styles.optionInfo}><div className={styles.optionTitle}>{packLabels[p.packType]}</div><div className={styles.optionId}>#{p.id.slice(0,8)}</div><div className={styles.optionMeta}>{meta}</div></div>
+                    <button key={p.id} className={`${styles.packOption} ${TONE_CLASS[def.tone]} ${selectedPackId===p.id?styles.selected:''}`} onClick={()=>setSelectedPackId(p.id)} disabled={loading}>
+                      <EvidenceBag tone={def.tone} size={44} className={styles.optionIcon} />
+                      <div className={styles.optionInfo}><div className={styles.optionTitle}>{def.name}</div><div className={styles.optionId}>{def.tagline}</div><div className={styles.optionMeta}>{packMeta(def)}</div></div>
                       {selectedPackId===p.id ? <div className={styles.checkmark}>✓</div> : <div className={styles.chooseTag}>Choisir</div>}
                     </button>
                   );
@@ -142,7 +137,7 @@ export default function OpenPackPage() {
 
         {packState==='TEARING' && (
           <div className={`${styles.packContainer} ${styles.packTearing}`}>
-            <div className={styles.boosterPack}><EvidenceBag tone={BAG_TONE[packs.find(p=>p.id===selectedPackId)?.packType || 'STANDARD']} size={190} className={styles.packBag} /><div className={styles.packTitle}>{selectedPackId ? packLabels[packs.find(p=>p.id===selectedPackId)?.packType || 'STANDARD'] : 'Standard'}</div><div className={styles.packInstruction}>Ouverture du scellé…</div></div>
+            <div className={styles.boosterPack}><EvidenceBag tone={opening.tone} size={190} className={styles.packBag} /><div className={styles.packTitle}>{opening.name}</div><div className={styles.packInstruction}>Ouverture du scellé…</div></div>
           </div>
         )}
 

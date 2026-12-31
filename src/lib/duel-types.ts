@@ -22,12 +22,12 @@ export interface DuelCardView {
   title?: string;
   illustrationUrl?: string;
   actionDescription?: string;
-  /** Draft : ce que cette carte ferait avec mon équipe (famille, combo nommé) ou face aux choix adverses déjà révélés. */
+  /** Draft : ce que cette carte ferait avec mon équipe (clan craint, duo) ou face aux choix adverses déjà révélés. */
   hints?: DraftHint[];
 }
 
 export interface DraftHint {
-  kind: 'FAMILY' | 'COMBO' | 'WEAKNESS' | 'COUNTER'; // COUNTER : une carte adverse craint celle-ci
+  kind: 'CLAN' | 'COMBO' | 'WEAKNESS' | 'COUNTER'; // COUNTER : une carte adverse craint celle-ci
   label: string;
 }
 

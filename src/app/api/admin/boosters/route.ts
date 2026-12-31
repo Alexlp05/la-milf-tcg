@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
-import { PackType } from '@prisma/client';
+import { PACK_KEYS, type PackKey } from '@/lib/packs';
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
@@ -22,7 +22,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'userId ou allUsers requis' }, { status: 400 });
   }
 
-  const type = (packType || 'STANDARD') as PackType;
+  const type = (packType || 'STANDARD') as PackKey;
+  if (!PACK_KEYS.includes(type)) return NextResponse.json({ error: 'Type de booster inconnu' }, { status: 400 });
   const num = Math.max(1, Math.min(count || 1, 50));
 
   let targetUsers: string[] = [];

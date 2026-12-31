@@ -6,6 +6,8 @@ import { prisma } from './db';
 import { GameError, Tx, getConfig, withTransaction } from './game';
 import { DEFAULT_DUEL_REWARDS } from './game-constants';
 import * as E from './duel-engine';
+import { albumOf } from './albums';
+import { buildDraftOffers, toDuelCard } from './duel-offers';
 import type {
   AssaultView, DraftHint, DuelCardView, DuelLobby, DuelOutcome, DuelRewards, DuelSummary, DuelView, StatLineView, TeamStatsView, WeekRankingEntry,
 } from './duel-types';
@@ -53,33 +55,6 @@ export async function loadLinks(): Promise<E.LinkRule[]> {
   return rows.map((r) => ({ id: r.id, kind: r.kind, a: r.cardAId, b: r.cardBId, name: r.name, effect: r.effect, value: r.value }));
 }
 
-const DRAFT_RARITY_WEIGHTS: Record<Rarity, number> = { COMMUNE: 45, RARE: 30, ULTRA_RARE: 15, SHINY: 7, GOLD: 3 };
-
-function sample<T>(list: T[], n: number): T[] {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a.slice(0, n);
-}
-
-function weightedRarity(available: Rarity[]): Rarity {
-  const pool = available.length ? available : (['COMMUNE'] as Rarity[]);
-  const total = pool.reduce((s, r) => s + DRAFT_RARITY_WEIGHTS[r], 0);
-  let x = randomInt(Math.max(1, total));
-  for (const r of pool) {
-    if (x < DRAFT_RARITY_WEIGHTS[r]) return r;
-    x -= DRAFT_RARITY_WEIGHTS[r];
-  }
-  return pool[0];
-}
-
-type CardStats = { id: string; type: E.DuelCardType; family: string | null; overallScore: number; actionValue: number };
-const toDuelCard = (key: string, c: CardStats, rarity: Rarity, instanceId?: string): E.DuelCard => ({
-  key, cardId: c.id, rarity, type: c.type, family: c.family, score: c.overallScore, action: c.actionValue, ...(instanceId ? { instanceId } : {}),
-});
-
 /** Variantes possédées par un joueur (une ligne par carte × rareté), de la plus forte à la plus faible. */
 async function ownedVariants(userId: string) {
   const rows = await prisma.userCard.findMany({
@@ -102,29 +77,26 @@ export async function deckMissing(userId: string): Promise<E.Role[]> {
 }
 
 async function buildOffers(mode: DuelMode, users: Record<E.Side, string>): Promise<Record<E.Side, E.DuelCard[][]>> {
-  const offers: Record<E.Side, E.DuelCard[][]> = { A: [], B: [] };
   if (mode === 'DRAFT') {
-    const cards = await prisma.card.findMany({
-      where: { secret: false },
-      select: { id: true, type: true, family: true, overallScore: true, actionValue: true, scarcityLimits: { select: { rarity: true } } },
+    const [cards, links] = await Promise.all([
+      prisma.card.findMany({
+        where: { secret: false },
+        select: { id: true, type: true, family: true, overallScore: true, actionValue: true, scarcityLimits: { select: { rarity: true } } },
+      }),
+      loadLinks(),
+    ]);
+    const missing = E.ROLES.find((role) => !cards.some((c) => E.ROLE_TYPES[role].includes(c.type)));
+    if (missing) throw new GameError(`Pas encore de carte « ${E.ROLE_LABELS[missing]} » dans la série : draft impossible`);
+    return buildDraftOffers(cards.map(({ scarcityLimits, ...c }) => ({ ...c, rarities: scarcityLimits.map((x) => x.rarity) })), links, randomInt);
+  }
+  const offers: Record<E.Side, E.DuelCard[][]> = { A: [], B: [] };
+  for (const side of E.SIDES) {
+    const owned = await ownedVariants(users[side]);
+    offers[side] = E.ROLES.map((role, step) => {
+      const list = owned.filter((v) => E.ROLE_TYPES[role].includes(v.card.type)).slice(0, 40);
+      if (!list.length) throw new GameError(`Il manque une carte « ${E.ROLE_LABELS[role]} » pour jouer en mode deck`);
+      return list.map((v, i) => toDuelCard(`${side}${step}${i}`, v.card, v.pulledRarity, v.instanceId));
     });
-    for (const side of E.SIDES) {
-      offers[side] = E.ROLES.map((role, step) => {
-        const candidates = cards.filter((c) => E.ROLE_TYPES[role].includes(c.type));
-        if (!candidates.length) throw new GameError(`Pas encore de carte « ${E.ROLE_LABELS[role]} » dans la série : draft impossible`);
-        return sample(candidates, E.OFFERS_PER_STEP)
-          .map((c, i) => toDuelCard(`${side}${step}${i}`, c, weightedRarity(c.scarcityLimits.map((s) => s.rarity))));
-      });
-    }
-  } else {
-    for (const side of E.SIDES) {
-      const owned = await ownedVariants(users[side]);
-      offers[side] = E.ROLES.map((role, step) => {
-        const list = owned.filter((v) => E.ROLE_TYPES[role].includes(v.card.type)).slice(0, 40);
-        if (!list.length) throw new GameError(`Il manque une carte « ${E.ROLE_LABELS[role]} » pour jouer en mode deck`);
-        return list.map((v, i) => toDuelCard(`${side}${step}${i}`, v.card, v.pulledRarity, v.instanceId));
-      });
-    }
   }
   return offers;
 }
@@ -387,19 +359,20 @@ export async function duelView(row: Row, userId: string): Promise<DuelView> {
       }),
     };
   };
-  // Indices de draft : familles et combos nommés que la carte formerait (noms gardés secrets si une carte est inconnue).
+  // Indices de draft : clan craint, duos et bêtes noires que la carte formerait (noms gardés secrets si une carte est inconnue).
   const myCards = Object.values(s.team[side]).filter((c): c is E.DuelCard => !!c);
   const foeCards = Object.values(s.team[foe]).filter((c): c is E.DuelCard => !!c);
   const known = (...cardIds: string[]) => cardIds.every((id) => owned.has(id));
   const hintsFor = (o: E.DuelCard): DraftHint[] => {
     const hints: DraftHint[] = [];
-    if (o.family && myCards.some((c) => c.family === o.family)) hints.push({ kind: 'FAMILY', label: `Famille ${o.family}` });
+    const fears = o.type === 'PERSONNAGE' ? albumOf(o.family)?.fears : undefined;
+    if (fears) hints.push({ kind: 'CLAN', label: `Craint ${fears.family}` });
     for (const l of links) {
       if (l.kind === 'COMBO') {
         const mate = l.a === o.cardId ? l.b : l.b === o.cardId ? l.a : null;
-        if (mate && myCards.some((c) => c.cardId === mate)) hints.push({ kind: 'COMBO', label: known(l.a, l.b) ? l.name : 'Combo secret' });
+        if (mate && myCards.some((c) => c.cardId === mate)) hints.push({ kind: 'COMBO', label: known(l.a, l.b) ? l.name : 'Duo secret' });
       } else if (l.a === o.cardId && foeCards.some((c) => c.cardId === l.b)) {
-        hints.push({ kind: 'WEAKNESS', label: known(l.a, l.b) ? l.name : 'Faiblesse secrète' });
+        hints.push({ kind: 'WEAKNESS', label: known(l.a, l.b) ? l.name : 'Bête noire secrète' });
       } else if (l.b === o.cardId && foeCards.some((c) => c.cardId === l.a)) {
         hints.push({ kind: 'COUNTER', label: known(l.a, l.b) ? l.name : 'Point faible adverse' });
       }
@@ -414,7 +387,7 @@ export async function duelView(row: Row, userId: string): Promise<DuelView> {
     lines: t.lines.map(({ linkId, ...l }): StatLineView => {
       // Combo ou faiblesse nommés entre des cartes que je n'ai jamais eues : le nom reste secret.
       const secret = !!linkId && l.cards.some((k) => lockedKeys.has(k));
-      return secret ? { ...l, label: l.kind === 'WEAKNESS' ? 'Faiblesse secrète' : 'Combo secret', secret } : l;
+      return secret ? { ...l, label: l.kind === 'WEAKNESS' ? 'Bête noire secrète' : 'Duo secret', secret } : l;
     }),
   });
   const assaults: AssaultView[] = s.assaults.map((a) => ({

@@ -2,6 +2,7 @@ import { NextAuthOptions } from 'next-auth';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import GoogleProvider from 'next-auth/providers/google';
 import { prisma } from './db';
+import { STARTER_PACKS } from './packs';
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma) as NextAuthOptions['adapter'],
@@ -84,14 +85,9 @@ export const authOptions: NextAuthOptions = {
           },
         });
       }
-      // Give 3 welcome packs to new user (will be PENDING until approved, but created now)
-      // Packs are usable only after APPROVED, so safe to grant now
-      const welcomeCount = 3;
+      // Boosters d'arrivée : créés tout de suite, ouvrables une fois le compte approuvé.
       await prisma.boosterPack.createMany({
-        data: Array.from({ length: welcomeCount }, () => ({
-          ownerId: user.id,
-          packType: 'WELCOME',
-        })),
+        data: STARTER_PACKS.map((packType) => ({ ownerId: user.id, packType })),
       });
     },
   },

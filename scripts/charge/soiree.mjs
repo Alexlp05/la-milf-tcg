@@ -15,6 +15,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import net from 'node:net';
 import { PrismaClient } from '@prisma/client';
 import { encode } from 'next-auth/jwt';
+import { ALBUMS } from '../../src/lib/albums.ts';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -62,11 +63,13 @@ const TYPES = ['PERSONNAGE', 'OBJET', 'LIEU', 'SOUVENIR', 'REFERENCE'];
 const SUPPLY = { COMMUNE: null, RARE: 12, ULTRA_RARE: 5, SHINY: 2, GOLD: 1 };
 const START_DUST = 6000;
 const START_PACKS = 25;
+/** Nombre de cartes attendu par booster (écrit ici exprès : le test vérifie l'app, il ne la recopie pas). */
+const CARDS_IN = { WELCOME: 5, STANDARD: 4, VIREE: 3, REFS: 3, PREMIUM: 3 };
 
 async function seed(db) {
   const cards = Array.from({ length: 25 }, (_, i) => ({
     id: `test_${String(i).padStart(2, '0')}`, name: `Carte ${i}`, title: 'Test', type: TYPES[i % 5], overallScore: 40 + ((i * 7) % 60),
-    actionDescription: 'Test', actionValue: 10 + (i % 20), loreAlbum: 'Test', family: `Famille ${i % 6}`, secret: false,
+    actionDescription: 'Test', actionValue: 10 + (i % 20), loreAlbum: 'Test', family: ALBUMS[i % ALBUMS.length].family, secret: false,
   }));
   cards.push({ ...cards[0], id: 'test_secret', name: 'Secrète', secret: true, family: null });
   await db.card.createMany({ data: cards });
@@ -80,7 +83,7 @@ async function seed(db) {
   }));
   await db.user.createMany({ data: users });
   await db.boosterPack.createMany({
-    data: users.flatMap((u) => Array.from({ length: START_PACKS }, (_, i) => ({ ownerId: u.id, packType: i % 5 === 0 ? 'PREMIUM' : 'STANDARD' }))),
+    data: users.flatMap((u) => Array.from({ length: START_PACKS }, (_, i) => ({ ownerId: u.id, packType: ['PREMIUM', 'STANDARD', 'VIREE', 'STANDARD', 'WELCOME'][i % 5] }))),
   });
   return users.slice(0, PLAYERS);
 }
@@ -122,7 +125,7 @@ async function openPack(db, p) {
 }
 
 async function buy(db, p) {
-  const r = await call(p, 'acheter', 'POST', '/api/shop/buy', { packType: 'STANDARD', count: 1 + rand(3) });
+  const r = await call(p, 'acheter', 'POST', '/api/shop/buy', { packType: choose(['STANDARD', 'STANDARD', 'VIREE']), count: 1 + rand(3) });
   if (r.ok) { bump(ledger.spent, p.id, r.data.cost); ledger.bought += r.data.packs; }
 }
 
@@ -230,7 +233,7 @@ async function verify(db, players) {
   check('Un booster ouvert une seule fois', [...ledger.opened].filter(([, n]) => n > 1).map(([k]) => k), opened.length);
   check('Boosters ouverts = réponses reçues', opened.length === ledger.opened.size ? [] : [`${opened.length} ≠ ${ledger.opened.size}`], opened.length);
   check('Boosters achetés tous livrés', packs.length === 20 * START_PACKS + ledger.bought ? [] : [`${packs.length} ≠ ${20 * START_PACKS + ledger.bought}`], ledger.bought);
-  const due = opened.reduce((s, p) => s + (p.packType === 'PREMIUM' ? 2 : 3), 0) + ledger.crafted + eggs.length;
+  const due = opened.reduce((s, p) => s + CARDS_IN[p.packType], 0) + ledger.crafted + eggs.length;
   check('Aucune carte perdue ni créée en trop', cards.length === due ? [] : [`${cards.length} ≠ ${due}`], cards.length);
 
   const done = trades.filter((t) => t.status === 'ACCEPTED');

@@ -4,9 +4,10 @@ import { Rarity } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import {
-  DEFAULT_DUST_VALUES, GameError, HIT_RARITIES, Tx, errorResponse, getConfig, getPackOdds, getPityThreshold,
+  DEFAULT_DUST_VALUES, GameError, HIT_RARITIES, Tx, errorResponse, getConfig, getPacks, getPityThreshold,
   mintCard, packsSinceLastHit, pityRemaining, withTransaction,
 } from '@/lib/game';
+import { drawSlot, type Candidate } from '@/lib/packs';
 import { isFeedWorthy, recordFamilyCompletions } from '@/lib/social';
 
 type Weights = Partial<Record<Rarity, number>>;
@@ -18,45 +19,27 @@ function loadScarcity(tx: Tx) {
 }
 
 const keyOf = (r: { cardId: string; rarity: Rarity }) => `${r.cardId}-${r.rarity}`;
-const hasStock = (r: ScarcityRow) => r.maxSupply === null || r.currentSupply < r.maxSupply;
-
-/**
- * Tire une carte selon les poids, en ne gardant que les raretés qui ont encore du stock
- * (une rareté épuisée est re-tirée, comme avant). Renvoie null si plus rien n'est disponible.
- */
-function pickCandidate(rows: ScarcityRow[], weights: Weights, exclude: Set<string>): ScarcityRow | null {
-  const available = rows.filter((r) => hasStock(r) && !exclude.has(keyOf(r)));
-  const pool = (Object.entries(weights) as [Rarity, number][])
-    .filter(([rarity, w]) => w > 0 && available.some((r) => r.rarity === rarity));
-  const total = pool.reduce((s, [, w]) => s + w, 0);
-  if (total <= 0) return null;
-  let roll = Math.random() * total;
-  let rarity = pool[pool.length - 1][0];
-  for (const [r, w] of pool) {
-    roll -= w;
-    if (roll <= 0) { rarity = r; break; }
-  }
-  const candidates = available.filter((r) => r.rarity === rarity);
-  return candidates[Math.floor(Math.random() * candidates.length)];
-}
+const toCandidate = (r: ScarcityRow): Candidate & { row: ScarcityRow } => ({
+  row: r, cardId: r.cardId, rarity: r.rarity, family: r.card.family, inStock: r.maxSupply === null || r.currentSupply < r.maxSupply,
+});
 
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
 
-    const [packs, sinceHit, threshold, odds] = await Promise.all([
+    const packDefs = await getPacks();
+    const [packs, sinceHit, threshold] = await Promise.all([
       prisma.boosterPack.findMany({
         where: { ownerId: session.user.id, status: 'UNOPENED' },
         select: { id: true, packType: true, grantedAt: true },
         orderBy: { grantedAt: 'desc' },
       }),
-      packsSinceLastHit(session.user.id),
+      packsSinceLastHit(session.user.id, packDefs),
       getPityThreshold(),
-      getPackOdds(),
     ]);
 
-    return NextResponse.json({ packs, odds, pity: { remaining: pityRemaining(sinceHit, threshold), threshold } });
+    return NextResponse.json({ packs, packDefs, pity: { remaining: pityRemaining(sinceHit, threshold), threshold } });
   } catch (e) {
     return errorResponse(e, 'List packs error');
   }
@@ -74,11 +57,11 @@ export async function POST(req: NextRequest) {
     const { packId } = await req.json().catch(() => ({}));
     if (typeof packId !== 'string') return NextResponse.json({ error: 'packId requis' }, { status: 400 });
 
-    const [{ slot12, slot3, premium }, dustValues, threshold, sinceHit] = await Promise.all([
-      getPackOdds(),
+    const packDefs = await getPacks();
+    const [dustValues, threshold, sinceHit] = await Promise.all([
       getConfig<Record<Rarity, number>>('DUST_VALUES', DEFAULT_DUST_VALUES),
       getPityThreshold(),
-      packsSinceLastHit(userId),
+      packsSinceLastHit(userId, packDefs),
     ]);
 
     const result = await withTransaction(async (tx) => {
@@ -91,42 +74,44 @@ export async function POST(req: NextRequest) {
       if (claimed.count !== 1) throw new GameError('Booster invalide ou déjà ouvert');
       const pack = await tx.boosterPack.findUniqueOrThrow({ where: { id: packId }, select: { packType: true } });
 
-      const isPremium = pack.packType === 'PREMIUM';
-      const countsForPity = !isPremium;
-      const pityTriggered = countsForPity && sinceHit >= threshold - 1;
-
-      const slotWeights: Weights[] = isPremium ? [premium, premium] : [slot12, slot12, slot3];
+      const def = packDefs[pack.packType];
+      const last = def.slots.length - 1;
+      const pityTriggered = def.pity && sinceHit >= threshold - 1;
+      const slotWeights: Weights[] = [...def.slots];
       if (pityTriggered) {
-        const hitOnly = Object.fromEntries(Object.entries(slot3).filter(([r, w]) => HIT_RARITIES.includes(r as Rarity) && (w ?? 0) > 0)) as Weights;
-        slotWeights[2] = Object.keys(hitOnly).length > 0 ? hitOnly : premium;
+        const hitOnly = Object.fromEntries(Object.entries(def.slots[last]).filter(([r]) => HIT_RARITIES.includes(r as Rarity))) as Weights;
+        slotWeights[last] = Object.keys(hitOnly).length > 0 ? hitOnly : { ULTRA_RARE: 100 };
       }
 
-      const rows = await loadScarcity(tx);
+      const rows = (await loadScarcity(tx)).map(toCandidate);
       const owned = await tx.userCard.findMany({ where: { ownerId: userId, isDusted: false }, select: { cardId: true, pulledRarity: true } });
       const ownedKeys = new Set(owned.map((c) => `${c.cardId}-${c.pulledRarity}`));
       const ownedCardIds = new Set(owned.map((c) => c.cardId));
 
-      // Tirage provisoire de chaque emplacement, puis création dans un ordre stable (limite les interblocages).
+      // Tirage provisoire de chaque emplacement (jamais deux fois la même carte dans un booster),
+      // puis création dans un ordre stable (limite les interblocages).
+      const inPack = new Set<string>();
       const slots = slotWeights.map((weights, index) => {
-        let candidate = pickCandidate(rows, weights, new Set());
-        // Hit garanti mais plus aucun Ultra Rare+ en stock : on revient au tirage normal.
-        if (!candidate && pityTriggered && index === 2) candidate = pickCandidate(rows, slot3, new Set());
+        const candidate = drawSlot(rows, def, index, weights, Math.random, ownedKeys, inPack)
+          // Hit garanti mais plus aucun Ultra Rare+ en stock : on revient au tirage normal.
+          ?? drawSlot(rows, def, index, def.slots[index], Math.random, ownedKeys, inPack);
         if (!candidate) throw new GameError('Impossible de générer les cartes (stock épuisé)', 409);
+        inPack.add(candidate.cardId);
         return { index, weights, candidate };
       });
 
       const minted = new Map<number, { row: ScarcityRow; card: NonNullable<Awaited<ReturnType<typeof mintCard>>> }>();
+      const tried = new Set<string>(); // variantes épuisées entre-temps par un autre joueur
       for (const slot of [...slots].sort((a, b) => keyOf(a.candidate).localeCompare(keyOf(b.candidate)))) {
-        const tried = new Set<string>();
-        let candidate: ScarcityRow | null = slot.candidate;
+        let candidate: (typeof rows)[number] | null = slot.candidate;
         while (candidate) {
-          tried.add(keyOf(candidate));
           const card = await mintCard(tx, {
             cardId: candidate.cardId, rarity: candidate.rarity, ownerId: userId,
             dustValue: dustValues?.[candidate.rarity] ?? 0, acquiredAt: now,
           });
-          if (card) { minted.set(slot.index, { row: candidate, card }); break; }
-          candidate = pickCandidate(rows, slot.weights, tried); // pris entre-temps par un autre joueur
+          if (card) { minted.set(slot.index, { row: candidate.row, card }); inPack.add(candidate.cardId); break; }
+          tried.add(keyOf(candidate));
+          candidate = drawSlot(rows, def, slot.index, slot.weights, Math.random, ownedKeys, new Set([...inPack, ...tried]));
         }
         if (!candidate) throw new GameError('Impossible de générer les cartes (stock épuisé)', 409);
       }
@@ -170,10 +155,10 @@ export async function POST(req: NextRequest) {
       await recordFamilyCompletions(tx, userId, cards.filter((c) => c.isNewCard).map((c) => c.card.id));
 
       const gotHit = cards.some((c) => HIT_RARITIES.includes(c.rarity));
-      const nextSinceHit = gotHit ? 0 : sinceHit + (countsForPity ? 1 : 0);
+      const nextSinceHit = gotHit ? 0 : sinceHit + (def.pity ? 1 : 0);
       return {
         cards,
-        pity: { triggered: pityTriggered && HIT_RARITIES.includes(cards[2]?.rarity), remaining: pityRemaining(nextSinceHit, threshold), threshold },
+        pity: { triggered: pityTriggered && HIT_RARITIES.includes(cards[last]?.rarity), remaining: pityRemaining(nextSinceHit, threshold), threshold },
       };
     });
 

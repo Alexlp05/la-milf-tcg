@@ -18,7 +18,7 @@ export async function GET() {
       orderBy: { acquiredAt: 'desc' },
     });
 
-    // Toutes les variantes (carte × rareté) = 8 × 5 = 40 à collectionner
+    // Toutes les variantes (carte × rareté) à collectionner
     const allVariants = await prisma.cardScarcity.findMany({
       where: { card: { secret: false } },
       orderBy: [{ cardId: 'asc' }, { rarity: 'asc' }],
@@ -90,8 +90,28 @@ export async function GET() {
         .map(v => ({ rarity: v.rarity, illustrationUrl: v.illustrationUrl || card.illustrationUrl })),
     }]));
 
+    // Duels : duos et bêtes noires des cartes possédées. L'autre carte et le nom du lien restent cachés tant qu'elle est inconnue.
+    const ownedIds = [...ownedCardIds];
+    const links = await prisma.cardLink.findMany({
+      where: { OR: [{ cardAId: { in: ownedIds } }, { cardBId: { in: ownedIds } }] },
+      include: { cardA: { select: { name: true, secret: true } }, cardB: { select: { name: true, secret: true } } },
+      orderBy: { id: 'asc' },
+    });
+    const duel: Record<string, { duos: object[]; fears: object[]; fearedBy: object[] }> = {};
+    for (const l of links) {
+      for (const [id, otherId, other] of [[l.cardAId, l.cardBId, l.cardB], [l.cardBId, l.cardAId, l.cardA]] as const) {
+        const known = ownedCardIds.has(otherId);
+        if (!ownedCardIds.has(id) || (other.secret && !known)) continue; // une carte secrète ne se devine pas ici
+        const info = (duel[id] ??= { duos: [], fears: [], fearedBy: [] });
+        const line = { card: known ? other.name : null, name: known ? l.name : null, value: Math.abs(l.value) };
+        if (l.kind === 'COMBO') info.duos.push({ ...line, effect: l.effect });
+        else (id === l.cardAId ? info.fears : info.fearedBy).push(line);
+      }
+    }
+
     return NextResponse.json({
       collection: Object.values(grouped),
+      duel,
       stats: {
         totalCards: userCards.length,
         uniqueCards: Object.keys(grouped).length,

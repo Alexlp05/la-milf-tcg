@@ -21,7 +21,7 @@ export function roleGain(card: DuelCardView, role: Role): string {
 /** Icône dessinée de chaque rôle du draft. */
 export const ROLE_ICONS: Record<Role, IconName> = { PERSO: 'profile', OBJET: 'bag', LIEU: 'pin', JOKER: 'burst' };
 
-const HINT_ICONS: Record<DraftHint['kind'], IconName> = { FAMILY: 'folder', COMBO: 'plus', WEAKNESS: 'ban', COUNTER: 'target' };
+const HINT_ICONS: Record<DraftHint['kind'], IconName> = { CLAN: 'ban', COMBO: 'plus', WEAKNESS: 'ban', COUNTER: 'target' };
 
 export function DuelCard({
   card, role, size = 'md', selected, dimmed, onClick, disabled, flip,

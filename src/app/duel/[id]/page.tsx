@@ -314,7 +314,7 @@ function AssaultCard({ a, foeName }: { a: AssaultView; foeName: string }) {
 }
 
 function StatDetails({ stats, title }: { stats: TeamStatsView; title: string }) {
-  const kinds = { BASE: '', FAMILY: 'Famille · ', COMBO: 'Combo · ', ACTION: 'Action · ', WEAKNESS: 'Faiblesse · ' };
+  const kinds = { BASE: '', FAMILY: 'Famille · ', COMBO: 'Duo · ', ACTION: 'Action · ', WEAKNESS: 'Bête noire · ', CLAN: 'Clan · ', OUTSIDER: '' };
   return (
     <div className={styles.statDetail}>
       <strong>{title}</strong>
@@ -379,7 +379,7 @@ function Combat({ view, serverNow, busy, send, onRematch }: {
 
       {view.stats && (
         <details className={styles.details}>
-          <summary>Combos et détail des stats</summary>
+          <summary>Duos, bêtes noires et détail des stats</summary>
           <StatDetails stats={view.stats.me} title="Ton équipe" />
           <StatDetails stats={view.stats.foe} title={`Équipe de ${view.foe.name}`} />
         </details>

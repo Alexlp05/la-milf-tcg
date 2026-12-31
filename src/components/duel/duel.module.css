@@ -58,7 +58,7 @@ button.dcard:disabled { cursor: default; }
   animation: hintPop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
   --if: var(--paper); --if2: var(--kraft); --acc: var(--neon-pink);
 }
-.hint_FAMILY { background: var(--kraft); color: var(--ink); }
+.hint_CLAN { background: var(--kraft); color: var(--ink); --acc: var(--stamp); }
 .hint_COMBO { background: var(--color-success-bright); color: var(--ink); --acc: var(--paper); }
 .hint_COUNTER { background: var(--neon-cyan); color: var(--ink); --acc: var(--stamp); }
 .hint_WEAKNESS { background: var(--stamp); color: var(--paper); --acc: var(--paper); }
