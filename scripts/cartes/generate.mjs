@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   BUDGET_USD, DEFAULT_MODEL, ROOT, STYLE_GUIDE, addSpending, cardDir, costOf, die, generateImage, listPhotos, listStyleRefs,
-  nextIndex, parseArgs, pool, readBudget, readCard, toCardWebp, toInlineImage,
+  nextIndex, parseArgs, pool, readBudget, readCard, toCardWebp, toInlineImage, toBaseImage,
 } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -65,17 +65,18 @@ const [styleImgs, photoImgs] = await Promise.all([inline(styleRefs), inline(phot
 let jobs; // [{ prompt, images, out }]
 if (args.variant) {
   const rarity = String(args.variant).toUpperCase();
-  if (!['SHINY', 'GOLD'].includes(rarity)) die('--variant attend SHINY ou GOLD');
+  if (!['SHINY', 'GOLD', 'ULTRA_RARE'].includes(rarity)) die('--variant attend SHINY, GOLD ou ULTRA_RARE');
+  const palette = card.illustration?.palettes?.[rarity]; // consigne propre à la carte : couleurs du shiny, effets de l'ultra rare
   if (!(rarity in (card.scarcity ?? {}))) die(`Cette carte n’a pas la rareté ${rarity} dans scarcity : inutile de payer cette image.`);
   const from = Number(args.from ?? card.illustration?.choice);
   const base = path.join(dir, 'propositions', `${from}.webp`);
   if (!from || !fs.existsSync(base)) die(`Proposition de départ introuvable (--from ${args.from ?? '?'}) : choisis-en une avec --from N ou illustration.choice.`);
-  const prompt = [section(`VARIANTE ${rarity}`), section('CADRAGE'), ...photoRules(), subject,
+  const prompt = [section(`VARIANTE ${rarity}`), palette ? `For this card:\n${palette}` : '', section('CADRAGE'), ...photoRules(), subject,
     legend(true, 'the card illustration to transform.')].filter(Boolean).join('\n\n');
   const out = path.join(dir, 'variantes');
   const n = Number(args.n ?? 1);
   const first = nextIndex(out, `${rarity}-`);
-  const baseImg = await toInlineImage(base);
+  const baseImg = await toBaseImage(base);
   jobs = Array.from({ length: n }, (_, k) => ({ prompt, images: [baseImg, ...styleImgs, ...photoImgs], out: path.join(out, `${rarity}-${first + k}.webp`) }));
 } else if (args.edit) {
   const from = Number(args.edit);
@@ -86,7 +87,7 @@ if (args.variant) {
   const prompt = [`Edit the first image: ${instruction}.`, 'Keep everything else identical: composition, style, characters, faces and framing.',
     section('CADRAGE'), ...photoRules(), subject, legend(true, 'the illustration to edit.')].filter(Boolean).join('\n\n');
   const out = path.join(dir, 'propositions');
-  jobs = [{ prompt, images: [await toInlineImage(base), ...styleImgs, ...photoImgs], out: path.join(out, `${nextIndex(out)}.webp`) }];
+  jobs = [{ prompt, images: [await toBaseImage(base), ...styleImgs, ...photoImgs], out: path.join(out, `${nextIndex(out)}.webp`) }];
 } else {
   const type = card.type ?? 'PERSONNAGE';
   const scene = card.illustration?.scene;

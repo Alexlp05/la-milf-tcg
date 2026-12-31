@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { A_FAIRE, RARITIES, ROLES, ROLE_OF_TYPE, parseArgs, readIdea } from './lib.mjs';
 import { PrismaClient } from '@prisma/client';
+import { ALBUMS } from '../../src/lib/albums.ts';
 
 const args = parseArgs(process.argv.slice(2));
 const prisma = new PrismaClient();
@@ -34,11 +35,15 @@ const drafts = fs.existsSync(A_FAIRE)
   })
   : [];
 
-const maxId = Math.max(0, ...cards.map((c) => num(c.id)), ...drafts.map((d) => num(d.id)));
-const families = [...new Set(cards.map((c) => c.family).filter(Boolean))];
+const used = new Set([...cards.map((c) => num(c.id)), ...drafts.filter((d) => !d.slug.startsWith('essai-')).map((d) => num(d.id))]);
 
-console.log(`Cartes en jeu : ${cards.length} · prochain identifiant libre : card_${String(maxId + 1).padStart(3, '0')}`);
-console.log(`Familles existantes : ${families.length ? families.join(' · ') : '(aucune)'}`);
+console.log(`Cartes en jeu : ${cards.length}`);
+console.log('Catégories (champ « family », orthographe exacte) et prochain identifiant libre :');
+for (const a of ALBUMS) {
+  let n = a.from;
+  while (used.has(n)) n++;
+  console.log(`  ${a.family.padEnd(14)} ${String(cards.filter((c) => c.family === a.family).length).padStart(3)} carte(s) · prochaine : card_${String(n).padStart(3, '0')}`);
+}
 if (args.full) console.log(JSON.stringify(cards, null, 2));
 else for (const c of cards) console.log(`  ${c.id} [${c.type}] ${c.name} — ${c.title}${c.family ? ` (${c.family})` : ''}${c.secret ? ' 🥚 secrète' : ''}`);
 

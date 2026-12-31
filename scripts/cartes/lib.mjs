@@ -166,6 +166,18 @@ export async function toInlineImage(file) {
   return { mime_type: 'image/jpeg', data: buf.toString('base64') };
 }
 
+/**
+ * Carte 5:7 à retoucher → élargie en 3:4 par des bords en miroir. Sans ça, Gemini étire l'image de 5 %
+ * en largeur à chaque passage (têtes déformées) ; toCardWebp recoupe ensuite ces bords.
+ */
+export async function toBaseImage(file) {
+  const sharp = await loadSharp();
+  const { width, height } = await sharp(file).metadata();
+  const pad = Math.max(0, Math.round((height * 3 / 4 - width) / 2));
+  const buf = await sharp(file).extend({ left: pad, right: pad, extendWith: 'mirror' }).jpeg({ quality: 95 }).toBuffer();
+  return { mime_type: 'image/jpeg', data: buf.toString('base64') };
+}
+
 /** Image générée (3:4) → recadrage centré au format carte 5:7, export WebP 1000×1400. */
 export async function toCardWebp(buf, outFile) {
   const sharp = await loadSharp();

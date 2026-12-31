@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { PrismaClient } from '@prisma/client';
+import { ALBUMS, albumOf } from '../../src/lib/albums.ts';
 import { PUBLIEES, RARITIES, ROOT, TYPES, cardDir, die, parseArgs, readCard } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -20,6 +21,13 @@ const problems = [];
 const isInt = (v) => Number.isInteger(v);
 if (!/^card_\d{3,}$/.test(card.id ?? '')) problems.push('id doit ressembler à card_011');
 for (const k of ['name', 'actionDescription', 'loreAlbum']) if (!card[k]?.trim?.()) problems.push(`${k} manquant`);
+const album = albumOf(card.family?.trim());
+if (!album) problems.push(`family doit être une catégorie de l'album : ${ALBUMS.map((a) => a.family).join(', ')}`);
+else {
+  const n = Number(String(card.id).slice(5));
+  const end = ALBUMS[ALBUMS.indexOf(album) + 1]?.from ?? Infinity;
+  if (n < album.from || n >= end) problems.push(`numéro hors de la plage de « ${album.family} » (à partir de ${album.from}) : voir list.mjs`);
+}
 if (typeof card.title !== 'string') problems.push('title manquant ("" pour une carte sans titre)');
 if (!TYPES.includes(card.type)) problems.push(`type doit valoir ${TYPES.join(', ')}`);
 if (!isInt(card.overallScore) || card.overallScore < 0 || card.overallScore > 100) problems.push('overallScore : entier de 0 à 100');
