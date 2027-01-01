@@ -37,7 +37,6 @@
 .cardIcon { transform: rotate(-6deg); filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, 0.55)); }
 .standard { background: radial-gradient(circle at 16% 40%, rgba(255, 61, 139, 0.24), transparent 55%), var(--night); }
 .viree { background: radial-gradient(circle at 16% 40%, rgba(126, 224, 74, 0.2), transparent 55%), var(--night); }
-.refs { background: radial-gradient(circle at 16% 40%, rgba(167, 139, 255, 0.24), transparent 55%), var(--night); }
 .premium {
   background: radial-gradient(circle at 16% 40%, rgba(255, 227, 77, 0.2), transparent 55%), var(--night);
   box-shadow: var(--ink-ring), 0 0 0 2px rgba(255, 227, 77, 0.55), 0 0 22px rgba(255, 227, 77, 0.25), var(--shadow-card);

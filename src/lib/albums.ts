@@ -10,7 +10,7 @@ export interface Album {
   hint: string;
   /**
    * Part de la catégorie quand une rareté sort, à comparer aux autres catégories qui ont cette rareté.
-   * Dix refs de plus se partagent la part des refs : elles ne diluent pas les membres.
+   * Dix souvenirs de plus se partagent la part des souvenirs : ils ne diluent pas les membres.
    */
   share: number;
   /** Duels : le clan que craignent les persos de cette catégorie. */
@@ -24,9 +24,8 @@ export const ALBUMS: Album[] = [
   { family: 'Les Objets', from: 51, hint: 'Ce qui traîne sur la table', share: 14 },
   { family: 'La Ménagerie', from: 71, hint: 'Les animaux', share: 14, fears: { family: 'Les Milfettes', label: 'Câlins forcés' } },
   { family: 'Les Figures', from: 81, hint: 'Les rencontres', share: 12 },
-  { family: 'Les Souvenirs', from: 101, hint: 'Les soirs dont on reparle', share: 16 },
+  { family: 'Les Souvenirs', from: 101, hint: 'Les soirs et les vidéos dont on reparle', share: 16 },
   { family: 'Le Mercato', from: 131, hint: 'L’effectif de Saint-Jean', share: 18, fears: { family: 'La Milf', label: 'Les vrais titulaires' } },
-  { family: 'Les Refs', from: 151, hint: 'Les vidéos et les phrases cultes', share: 18 },
 ];
 
 const BY_FAMILY = new Map(ALBUMS.map((a) => [a.family, a]));

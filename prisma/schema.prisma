@@ -194,7 +194,6 @@ enum PackType {
   PREMIUM
   WELCOME
   VIREE // lieux, objets, animaux, souvenirs
-  REFS // vidéos et phrases cultes
 }
 
 enum PackStatus {

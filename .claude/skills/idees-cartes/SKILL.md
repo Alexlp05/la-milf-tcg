@@ -23,7 +23,7 @@ Réponds en français et tutoie l'utilisateur. Ce skill prépare le travail de `
      - une chose : `OBJET` ;
      - un moment, une vidéo, une soirée : `SOUVENIR` ;
      - une phrase culte, un running gag, un mème de la bande : `REFERENCE`.
-   - **Famille** : la catégorie de l'album, à l'orthographe exacte de `src/lib/albums.ts` (`list.mjs` les affiche) : La Milf, Les Milfettes, Les Lieux, Les Objets, La Ménagerie (animaux), Les Figures (rencontres), Les Souvenirs, Le Mercato, Les Refs (vidéos et phrases cultes). N'en invente pas d'autre sans l'accord de l'utilisateur.
+   - **Famille** : la catégorie de l'album, à l'orthographe exacte de `src/lib/albums.ts` (`list.mjs` les affiche) : La Milf, Les Milfettes, Les Lieux, Les Objets, La Ménagerie (animaux), Les Figures (rencontres), Les Souvenirs (moments, vidéos et phrases cultes), Le Mercato. N'en invente pas d'autre sans l'accord de l'utilisateur.
    - **Slug** : le nom du dossier, en minuscules, sans accent, mots séparés par des tirets (`plage-plougoulm`).
 4. **Équilibre de la série** : il faut au moins 3 cartes par rôle pour que le draft propose un choix, idéalement 8 objets, 8 lieux et 8 jokers (souvenirs et références). Les persos sont toujours nombreux. S'il manque un rôle, propose des idées tirées de la liste elle-même : un objet caché dans un surnom (« X la cagette » donne la cagette), l'accessoire d'une anecdote, une phrase culte. Signale ces cartes comme des ajouts dans le résumé.
 5. **Pistes de duel** : relie les idées qui vont ensemble avec un combo évident (une personne et son animal, un surnom et son objet, une personne et son moment culte), et une faiblesse si une rivalité est connue. Cite l'autre carte par son slug.

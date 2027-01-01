@@ -35,7 +35,7 @@ const REVEAL: Record<CardRarity, { title: string; neon: string }> = {
   SHINY: { title: 'Avis de recherche', neon: '#d8f6ff' },
   GOLD: { title: 'Exemplaire en or', neon: '#ffc531' },
 };
-const TONE_CLASS: Record<PackDef['tone'], string> = { standard: '', premium: styles.packPremium, welcome: styles.packWelcome, viree: styles.packViree, refs: styles.packRefs };
+const TONE_CLASS: Record<PackDef['tone'], string> = { standard: '', premium: styles.packPremium, welcome: styles.packWelcome, viree: styles.packViree };
 const CONFETTI = Array.from({ length: 22 }, (_, i) => i);
 
 export default function OpenPackPage() {

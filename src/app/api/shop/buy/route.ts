@@ -5,14 +5,14 @@ import { prisma } from '@/lib/db';
 import { PACK_KEYS, type PackDef } from '@/lib/packs';
 import { GameError, errorResponse, getPacks, getPityThreshold, withTransaction } from '@/lib/game';
 
-/** Boosters en vente : un prix, et assez de cartes dans ses catégories (le booster Refs attend sa collection). */
+/** Boosters en vente : un prix, et assez de cartes dans ses catégories (une catégorie vide ne se vend pas). */
 async function packsForSale(): Promise<PackDef[]> {
   const [packs, families] = await Promise.all([
     getPacks(),
     prisma.card.groupBy({ by: ['family'], where: { secret: false }, _count: { _all: true } }),
   ]);
   return PACK_KEYS.map((k) => packs[k]).filter((p) => p.cost !== null
-    && families.reduce((n, f) => n + (!p.families || p.families.includes(f.family ?? '') ? f._count._all : 0), 0) >= (p.minCards ?? 1));
+    && families.reduce((n, f) => n + (!p.families || p.families.includes(f.family ?? '') ? f._count._all : 0), 0) >= 1);
 }
 
 export async function POST(req: NextRequest) {

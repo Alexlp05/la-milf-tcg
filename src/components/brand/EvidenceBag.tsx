@@ -17,7 +17,6 @@ const PACK: Record<BagTone, { body: string; band: string }> = {
   premium: { body: '#ffe34d', band: '#d9a91f' },
   welcome: { body: '#33e1ff', band: '#1a9fc0' },
   viree: { body: '#7ee04a', band: '#4f9e27' },
-  refs: { body: '#a78bff', band: '#6c4fd0' },
 };
 
 export function EvidenceBag({ tone = 'standard', size = 80, className }: { tone?: BagTone; size?: number; className?: string }) {

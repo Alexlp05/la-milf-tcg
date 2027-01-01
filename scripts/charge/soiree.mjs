@@ -64,7 +64,7 @@ const SUPPLY = { COMMUNE: null, RARE: 12, ULTRA_RARE: 5, SHINY: 2, GOLD: 1 };
 const START_DUST = 6000;
 const START_PACKS = 25;
 /** Nombre de cartes attendu par booster (écrit ici exprès : le test vérifie l'app, il ne la recopie pas). */
-const CARDS_IN = { WELCOME: 5, STANDARD: 4, VIREE: 3, REFS: 3, PREMIUM: 3 };
+const CARDS_IN = { WELCOME: 5, STANDARD: 4, VIREE: 3, PREMIUM: 3 };
 
 async function seed(db) {
   const cards = Array.from({ length: 25 }, (_, i) => ({

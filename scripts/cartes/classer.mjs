@@ -95,8 +95,8 @@ try {
   if (!GO) process.exit(0);
 
   // ---------------------------------------------------------------- base, tout ou rien
-  // Nouveaux types de boosters : ajout seul, hors transaction (Postgres l'exige avant de pouvoir les utiliser).
-  for (const v of ['VIREE', 'REFS']) await prisma.$executeRawUnsafe(`ALTER TYPE "PackType" ADD VALUE IF NOT EXISTS '${v}'`);
+  // Type de booster Virée : ajout seul, hors transaction (Postgres l'exige avant de pouvoir les utiliser).
+  await prisma.$executeRawUnsafe(`ALTER TYPE "PackType" ADD VALUE IF NOT EXISTS 'VIREE'`);
   await prisma.$transaction(async (tx) => {
     // En deux temps (identifiants provisoires) pour ne jamais percuter une carte pas encore déplacée.
     for (const from of map.keys()) await tx.$executeRawUnsafe('update cards set id = $1 where id = $2', `tmp_${from}`, from);

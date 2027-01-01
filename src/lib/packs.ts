@@ -3,13 +3,13 @@
 //
 // Une carte se tire en trois temps :
 //  1. la rareté, selon les taux de l'emplacement ;
-//  2. la catégorie, selon sa part (albums.ts) : ajouter dix refs ne dilue pas les membres ;
+//  2. la catégorie, selon sa part (albums.ts) : ajouter dix souvenirs ne dilue pas les membres ;
 //  3. la carte, avec une préférence pour celles que le joueur n'a pas encore.
 import { albumOf } from './albums';
 import { HIT_RARITY_KEYS, RARITY_ORDER, toPercentages, type RarityKey, type Weights } from './game-constants';
 
-export type PackKey = 'WELCOME' | 'STANDARD' | 'VIREE' | 'REFS' | 'PREMIUM';
-export type PackTone = 'standard' | 'premium' | 'welcome' | 'viree' | 'refs';
+export type PackKey = 'WELCOME' | 'STANDARD' | 'VIREE' | 'PREMIUM';
+export type PackTone = 'standard' | 'premium' | 'welcome' | 'viree';
 
 export interface PackDef {
   key: PackKey;
@@ -26,8 +26,6 @@ export interface PackDef {
   lastFrom?: string[];
   /** Compte pour la garantie anti-malchance. */
   pity: boolean;
-  /** Nombre de cartes nécessaires dans ses catégories pour être proposé en boutique. */
-  minCards?: number;
 }
 
 const MEMBERS = ['La Milf', 'Les Milfettes'];
@@ -45,12 +43,7 @@ export const DEFAULT_PACKS: Record<PackKey, PackDef> = {
   VIREE: {
     key: 'VIREE', name: 'Virée', tagline: 'Lieux, objets, animaux et souvenirs', tone: 'viree', cost: 120, pity: true,
     slots: [{ COMMUNE: 60, RARE: 40 }, { RARE: 100 }, { RARE: 55, ULTRA_RARE: 40, SHINY: 5 }],
-    families: ['Les Lieux', 'Les Objets', 'La Ménagerie', 'Les Figures', 'Les Souvenirs', 'Les Refs'],
-  },
-  REFS: {
-    key: 'REFS', name: 'Refs', tagline: 'Les vidéos et les phrases cultes', tone: 'refs', cost: 120, pity: true,
-    slots: [{ COMMUNE: 60, RARE: 40 }, { RARE: 100 }, { RARE: 55, ULTRA_RARE: 40, SHINY: 5 }],
-    families: ['Les Refs'], minCards: 8,
+    families: ['Les Lieux', 'Les Objets', 'La Ménagerie', 'Les Figures', 'Les Souvenirs'],
   },
   PREMIUM: {
     key: 'PREMIUM', name: 'Premium', tagline: 'Que du lourd', tone: 'premium', cost: 500, pity: false,
