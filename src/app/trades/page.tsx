@@ -21,7 +21,7 @@ const STATUS_LABEL: Record<TradeView['status'], string> = { PENDING: 'En attente
 
 /** Une tuile par exemplaire numéroté (on choisit son numéro), une seule pour les raretés illimitées. */
 function toPicks(groups: CollectionGroup[]): Pick[] {
-  return groups.flatMap((g) => (g.copies[0]?.mintNumber != null
+  return groups.filter((g) => g.tradable).flatMap((g) => (g.copies[0]?.mintNumber != null
     ? g.copies.map((c) => ({ ...c, rarity: g.rarity, card: g.card, quantity: 1 }))
     : [{ ...g.copies[0], rarity: g.rarity, card: g.card, quantity: g.copies.length }]));
 }

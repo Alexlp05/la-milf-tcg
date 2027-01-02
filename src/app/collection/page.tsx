@@ -38,6 +38,7 @@ export default function CollectionPage() {
   const [previews, setPreviews] = useState<Record<string, CardPreview>>({});
   const [duel, setDuel] = useState<Record<string, DuelInfo>>({});
   const [secrets, setSecrets] = useState({ found: 0, total: 0 });
+  const [reward, setReward] = useState<{ unlocked: boolean } | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [asPlayer, setAsPlayer] = useState(false); // admin : voir l'album masqué, comme un joueur
   const [craftCosts, setCraftCosts] = useState<CraftCosts>({});
@@ -71,7 +72,10 @@ export default function CollectionPage() {
     setDuel(col.duel ?? {});
     setIsAdmin(!!col.isAdmin);
     setSecrets(col.secrets ?? { found: 0, total: 0 });
+    setReward(col.albumReward ?? null);
     setStock(Object.fromEntries((col.allVariants ?? []).map((v: { cardId: string; rarity: CardRarity; remaining: number | null }) => [`${v.cardId}-${v.rarity}`, v.remaining])));
+    // Album complet : le serveur vérifie et offre la récompense, une seule fois.
+    if (col.albumReward && !col.albumReward.unlocked && col.missing?.length === 0 && (await claimEgg('album'))) await reload();
   };
   useEffect(() => { reload().catch(() => setFailed(true)).finally(() => setLoading(false)); }, []);
 
@@ -210,6 +214,12 @@ export default function CollectionPage() {
               <span className={styles.muted}>{ownedVersions}/{versions.length} variantes{secrets.total > 0 && ` · ${secrets.found}/${secrets.total} secrète${secrets.total > 1 ? 's' : ''}`}</span>
             </div>
             <div className={styles.progressTrack}><div className={styles.progressFill} style={{ width: `${progress}%` }} /></div>
+            {reward && (
+              <p className={`${styles.reward} ${reward.unlocked ? styles.rewardOn : ''}`}>
+                <Icon name={reward.unlocked ? 'medal' : 'lock'} size={18} />
+                {reward.unlocked ? 'Album complet : la carte Gold secrète est à toi.' : 'Réunis toutes les cartes pour débloquer une carte Gold secrète.'}
+              </p>
+            )}
           </div>
 
           <input className={styles.search} placeholder="Un nom, un titre, un numéro…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Rechercher une carte" />

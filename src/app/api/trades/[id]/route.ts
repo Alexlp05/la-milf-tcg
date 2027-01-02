@@ -40,6 +40,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         });
         if (accepted.count !== 1) throw new GameError('Déjà traité');
 
+        const secret = await tx.userCard.count({
+          where: { instanceId: { in: [trade.offeredInstanceId, trade.requestedInstanceId].filter((x): x is string => !!x) }, card: { secret: true } },
+        });
+        if (secret) throw new GameError('Une carte secrète ne s’échange pas');
+
         const fee = await tx.user.updateMany({
           where: { id: trade.fromUserId, dustBalance: { gte: trade.dustFee } },
           data: { dustBalance: { decrement: trade.dustFee } },

@@ -173,7 +173,7 @@ export async function getProfile(viewerId: string, userId: string): Promise<Play
   const [instances, board, familyCards] = await Promise.all([
     prisma.userCard.findMany({
       where: { ownerId: userId, isDusted: false },
-      select: { instanceId: true, cardId: true, pulledRarity: true, mintNumber: true, maxMint: true },
+      select: { instanceId: true, cardId: true, pulledRarity: true, mintNumber: true, maxMint: true, card: { select: { secret: true } } },
       orderBy: [{ cardId: 'asc' }, { mintNumber: 'asc' }],
     }),
     getLeaderboard(),
@@ -188,7 +188,7 @@ export async function getProfile(viewerId: string, userId: string): Promise<Play
   const groups = new Map<string, CollectionGroup>();
   for (const i of instances) {
     const key = `${i.cardId}-${i.pulledRarity}`;
-    if (!groups.has(key)) groups.set(key, { cardId: i.cardId, rarity: i.pulledRarity, card: show(i.cardId, i.pulledRarity), copies: [] });
+    if (!groups.has(key)) groups.set(key, { cardId: i.cardId, rarity: i.pulledRarity, card: show(i.cardId, i.pulledRarity), tradable: !i.card.secret, copies: [] });
     groups.get(key)!.copies.push({ instanceId: i.instanceId, mintNumber: i.mintNumber, maxMint: i.maxMint });
   }
   const collection = [...groups.values()].sort((a, b) =>

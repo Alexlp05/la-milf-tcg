@@ -6,6 +6,7 @@ import { RARITY_LABELS } from '@/lib/game-constants';
 import styles from './eggs.module.css';
 
 interface FoundCard {
+  trigger?: string;
   instanceId: string;
   rarity: CardRarity;
   mintNumber: number | null;
@@ -15,15 +16,17 @@ interface FoundCard {
 
 const EVENT = 'milf:egg';
 
-/** Signale un geste caché. Ne renvoie rien d'utile au code appelant : la célébration s'affiche d'elle-même. */
-export async function claimEgg(trigger: string, code?: string) {
+/** Signale un geste caché. La célébration s'affiche d'elle-même ; renvoie vrai si une carte vient d'être gagnée. */
+export async function claimEgg(trigger: string, code?: string): Promise<boolean> {
   try {
     const r = await fetch('/api/eggs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trigger, code }) });
-    if (!r.ok) return;
+    if (!r.ok) return false;
     const { found } = (await r.json()) as { found: FoundCard[] };
-    if (found?.length) window.dispatchEvent(new CustomEvent(EVENT, { detail: found }));
+    if (!found?.length) return false;
+    window.dispatchEvent(new CustomEvent(EVENT, { detail: found.map((f) => ({ ...f, trigger })) }));
+    return true;
   } catch {
-    // Silencieux : un easter egg raté ne doit rien afficher.
+    return false; // Silencieux : un easter egg raté ne doit rien afficher.
   }
 }
 
@@ -38,17 +41,18 @@ export function EggCelebration() {
 
   const current = queue[0];
   if (!current) return null;
+  const album = current.trigger === 'album';
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="egg-title">
       <div className={styles.burst} aria-hidden />
       <div className={styles.box}>
-        <p className={`tape ${styles.kicker}`}>Easter egg trouvé !</p>
-        <h2 id="egg-title" className={styles.title}>Une carte secrète rejoint ta collection</h2>
+        <p className={`tape ${styles.kicker}`}>{album ? 'Album complet !' : 'Easter egg trouvé !'}</p>
+        <h2 id="egg-title" className={styles.title}>{album ? 'Toute la bande est là' : 'Une carte secrète rejoint ta collection'}</h2>
         <div className={styles.card}>
           <CardFrame card={current.card} rarity={current.rarity} mintNumber={current.mintNumber ?? undefined} maxMint={current.maxMint ?? undefined} isFlipped revealPhase="DONE" />
         </div>
         <p className={styles.note}>
-          <strong>{current.card.name}</strong> en {RARITY_LABELS[current.rarity]}. Introuvable en booster : garde le secret… ou pas.
+          <strong>{current.card.name}</strong> en {RARITY_LABELS[current.rarity]}. {album ? 'Elle ne sort d’aucun booster : il fallait les avoir toutes.' : 'Introuvable en booster : garde le secret… ou pas.'}
         </p>
         <button className="btn btn-primary" onClick={() => setQueue((q) => q.slice(1))} autoFocus>Génial !</button>
       </div>

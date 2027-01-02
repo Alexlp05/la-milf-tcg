@@ -82,6 +82,19 @@
   background: repeating-linear-gradient(-45deg, var(--neon-yellow) 0 8px, var(--ink) 8px 14px);
   transition: width var(--transition-slow);
 }
+.reward {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-family: var(--font-type);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+}
+.reward svg { flex: none; }
+.rewardOn { color: var(--rarity-gold-bright); }
+
 /* ---------- Recherche et filtres ---------- */
 .search {
   composes: input from global;

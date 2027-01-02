@@ -55,7 +55,8 @@ export const EGG_TRIGGERS = {
   logo: 'Taper 7 fois de suite sur le logo de l’accueil',
   night: 'Ouvrir l’app entre 3 h et 4 h du matin',
   'duel-ko': 'Gagner un duel par K.O. dès le premier assaut',
+  album: 'Posséder toutes les cartes de l’album (hors cartes secrètes)',
 } as const;
 export type EggTrigger = keyof typeof EGG_TRIGGERS;
 /** Déclencheurs que le navigateur peut signaler (les autres sont vérifiés par le serveur). */
-export const CLIENT_EGG_TRIGGERS: EggTrigger[] = ['code', 'logo', 'night'];
+export const CLIENT_EGG_TRIGGERS: EggTrigger[] = ['code', 'logo', 'night', 'album'];

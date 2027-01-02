@@ -48,6 +48,15 @@ export async function grantEggs(tx: Tx, userId: string, eggIds: string[]): Promi
   return granted;
 }
 
+/** Le joueur possède-t-il chaque carte de l'album, peu importe la rareté ? Les cartes secrètes ne comptent pas. */
+export async function hasFullAlbum(userId: string, db: Tx = prisma): Promise<boolean> {
+  const [total, missing] = await Promise.all([
+    db.card.count({ where: { secret: false } }),
+    db.card.count({ where: { secret: false, instances: { none: { ownerId: userId, isDusted: false } } } }),
+  ]);
+  return total > 0 && missing === 0;
+}
+
 /** Easter eggs actifs pour un déclencheur, pas encore trouvés par ce joueur. */
 export async function eggsFor(userId: string, trigger: EggTrigger, code?: string, db: Tx = prisma): Promise<string[]> {
   const eggs = await db.easterEgg.findMany({
@@ -68,5 +77,6 @@ export async function claimFromClient(userId: string, trigger: string, code?: st
   if (trigger === 'night' && parisHour() !== 3) return [];
   const ids = await eggsFor(userId, trigger as EggTrigger, code);
   if (!ids.length) return [];
+  if (trigger === 'album' && !(await hasFullAlbum(userId))) return [];
   return withTransaction((tx) => grantEggs(tx, userId, ids));
 }

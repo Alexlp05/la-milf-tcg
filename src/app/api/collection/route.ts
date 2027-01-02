@@ -109,6 +109,12 @@ export async function GET() {
       }
     }
 
+    // Récompense de l'album complet : annoncée à tous, mais son contenu reste caché tant qu'on ne l'a pas.
+    const albumEgg = await prisma.easterEgg.findFirst({
+      where: { trigger: 'album', active: true },
+      select: { finds: { where: { userId: session.user.id }, select: { foundAt: true } } },
+    });
+
     return NextResponse.json({
       collection: Object.values(grouped),
       duel,
@@ -125,6 +131,7 @@ export async function GET() {
       previews,
       isAdmin,
       totalInGame: allCards.length,
+      albumReward: albumEgg ? { unlocked: albumEgg.finds.length > 0 } : null,
       secrets: { found: secretCards.filter(c => ownedCardIds.has(c.id)).length, total: secretCards.length },
       allVariants: allVariants.map(v => ({
         cardId: v.cardId,

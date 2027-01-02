@@ -70,6 +70,8 @@ export interface CollectionGroup {
   cardId: string;
   rarity: CardRarity;
   card: CardView;
+  /** Faux pour une carte secrète : elle ne se donne pas et ne s'échange pas. */
+  tradable: boolean;
   copies: CardCopy[];
 }
 

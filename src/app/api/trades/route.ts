@@ -74,8 +74,8 @@ export async function POST(req: NextRequest) {
     const [user, target, offered, requested] = await Promise.all([
       prisma.user.findUnique({ where: { id: me.id }, select: { dustBalance: true } }),
       prisma.user.findUnique({ where: { id: toUserId }, select: { status: true } }),
-      prisma.userCard.findUnique({ where: { instanceId: offeredInstanceId } }),
-      requestedInstanceId ? prisma.userCard.findUnique({ where: { instanceId: requestedInstanceId } }) : null,
+      prisma.userCard.findUnique({ where: { instanceId: offeredInstanceId }, include: { card: { select: { secret: true } } } }),
+      requestedInstanceId ? prisma.userCard.findUnique({ where: { instanceId: requestedInstanceId }, include: { card: { select: { secret: true } } } }) : null,
     ]);
     if (!user || user.dustBalance < fee) return NextResponse.json({ error: `Poussière insuffisante (il faut ${fee} ✨)` }, { status: 400 });
     if (target?.status !== 'APPROVED') return NextResponse.json({ error: 'Ce joueur ne peut pas échanger' }, { status: 400 });
@@ -83,6 +83,9 @@ export async function POST(req: NextRequest) {
     if (requestedInstanceId && (!requested || requested.ownerId !== toUserId || requested.isDusted)) {
       return NextResponse.json({ error: 'Il ne possède plus la carte demandée' }, { status: 400 });
     }
+
+    // Une carte secrète se mérite : elle ne se donne pas et ne s'échange pas.
+    if (offered.card.secret || requested?.card.secret) return NextResponse.json({ error: 'Une carte secrète ne s’échange pas' }, { status: 400 });
 
     const duplicate = await prisma.trade.findFirst({
       where: { status: 'PENDING', fromUserId: me.id, toUserId, offeredInstanceId, requestedInstanceId: requestedInstanceId || null },
